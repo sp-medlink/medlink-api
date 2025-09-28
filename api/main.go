@@ -1,0 +1,106 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gorilla/mux"
+	"github.com/justinas/alice"
+	"github.com/rs/cors"
+	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
+)
+
+func main() {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	conf, err := newConfig(ctx)
+	if err != nil {
+		slog.Error("Unable to get configuration", "error", err)
+		return
+	}
+
+	deps, err := NewDependencies(
+		ctx,
+		WithPostgres(conf.Postgres.Host, conf.Postgres.Port, conf.Postgres.User, conf.Postgres.Pass, conf.Postgres.DB),
+		WithJWTClient(conf.JWTSecret),
+		WithLogger(conf.ENV),
+	)
+	if err != nil {
+		slog.Error("Unable to initialize dependencies", "error", err)
+		return
+	}
+	defer deps.Close()
+
+	var ()
+
+	var (
+		standardMiddleware = standard.NewMiddleware(deps.logger)
+		corsMiddleware     = cors.New(cors.Options{
+			AllowOriginFunc: func(origin string) bool {
+				return true
+			},
+			AllowCredentials: true,
+			AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+			AllowedHeaders:   []string{"Origin", "Content-Type", "Authorization"},
+		}).Handler
+		/*
+			serverOpts = []kithttp.ServerOption{
+				kithttp.ServerErrorEncoder(kithelper.NewEncoder(deps.logger).ErrorEncoder),
+			}
+		*/
+	)
+
+	router := mux.NewRouter()
+
+	http.Handle("/", alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger).Then(router))
+
+	addr := ":" + conf.Port
+	server := &http.Server{
+		Addr: addr,
+	}
+
+	errs := make(chan error, 2)
+
+	go func() {
+		slog.Info(
+			"listening",
+			"address", addr,
+		)
+
+		if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			errs <- err
+		}
+		slog.Info("Stopped serving new connections")
+	}()
+
+	go func() {
+		c := make(chan os.Signal, 1)
+		signal.Notify(c, syscall.SIGINT, syscall.SIGTERM)
+		sig := <-c
+
+		slog.Info("received shutdown signal", "signal", sig)
+
+		shutdownCtx, shutdownRelease := context.WithTimeout(context.Background(), 10*time.Second)
+		defer shutdownRelease()
+
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			errs <- err
+			return
+		}
+
+		errs <- nil
+	}()
+
+	if err := <-errs; err != nil {
+		slog.Error("terminated with error", "err", err)
+	} else {
+		slog.Info("terminated gracefully")
+	}
+}
