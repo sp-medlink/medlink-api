@@ -8,14 +8,13 @@ import (
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("/login").Handler(kithttp.NewServer(
 		endpoints.signIn,
 		decodeSignIn,
-		kithelper.EncodeRedirectResponse,
+		kithttp.EncodeJSONResponse,
 		options...,
 	))
 }
