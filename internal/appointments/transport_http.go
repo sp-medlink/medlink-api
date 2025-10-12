@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
@@ -28,7 +29,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodDelete).Path("/appointments/{id}").Handler(kithttp.NewServer(
 		endpoints.deleteAppointment,
 		decodeDeleteAppointment,
-		kithttp.EncodeJSONResponse,
+		kithelper.EmptyResponse,
 		options...,
 	))
 }
