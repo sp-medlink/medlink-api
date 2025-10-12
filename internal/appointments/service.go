@@ -7,9 +7,8 @@ import (
 )
 
 type Service interface {
-	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
-	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
-	DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error
+	CreateAppointment(ctx context.Context, input CreateAppointmentInput) (*CreateAppointmentResponse, error)
+	UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error
 }
 
 type service struct {
@@ -37,51 +36,45 @@ func WithPostgres(pg *pgxpool.Pool) option {
 }
 */
 
-type GetManyAppointmentsInput struct {
-	UserID string `json:"user_id"`
+type CreateAppointmentInput struct {
+	UserID         string `json:"user_id"`
+	OrganizationID string `json:"organization_id"`
+	DoctorID       string `json:"doctor_id"`
+	Date           string `json:"date"`
+	Time           string `json:"time"`
 }
 
-type GetManyAppointmentsResponse struct {
-	Appointments []*domain.Appointment `json:"appointments"`
+type CreateAppointmentResponse struct {
+	ID string `json:"id"`
 }
 
-func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error) {
-	appointments, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{})
+func (s *service) CreateAppointment(ctx context.Context, input CreateAppointmentInput) (*CreateAppointmentResponse, error) {
+	_, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{})
 	if err != nil {
 		return nil, err
 	}
 
-	return &GetManyAppointmentsResponse{Appointments: appointments}, nil
-}
-
-type GetAppointmentInput struct {
-	ID string `json:"id"`
-}
-
-type GetAppointmentResponse struct {
-	Appointment *domain.Appointment `json:"appointment"`
-}
-
-func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
-	appointment, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{})
+	id, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{})
 	if err != nil {
 		return nil, err
 	}
 
-	return &GetAppointmentResponse{Appointment: appointment}, nil
+	return &CreateAppointmentResponse{ID: id}, nil
 }
 
-type DeleteAppointmentInput struct {
-	ID string `json:"id"`
+type UpdateAppointmentInput struct {
+	ID   string `json:"id"`
+	Date string `json:"date"`
+	Time string `json:"time"`
 }
 
-func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error {
+func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error {
 	_, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{})
 	if err != nil {
 		return err
 	}
 
-	if err := s.appointments.Delete(ctx, domain.DeleteAppointmentInput{}); err != nil {
+	if err := s.appointments.Update(ctx, domain.UpdateAppointmentInput{}); err != nil {
 		return err
 	}
 

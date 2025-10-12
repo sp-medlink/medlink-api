@@ -8,9 +8,9 @@ import (
 )
 
 type AppointmentsRepository interface {
-	GetMany(ctx context.Context, input GetManyAppointmentsInput) ([]*Appointment, error)
 	GetOne(ctx context.Context, input GetAppointmentInput) (*Appointment, error)
-	Delete(ctx context.Context, input DeleteAppointmentInput) error
+	Create(ctx context.Context, input CreateAppointmentInput) (string, error)
+	Update(ctx context.Context, input UpdateAppointmentInput) error
 }
 
 type Appointment struct {
@@ -24,16 +24,27 @@ type Appointment struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-type GetManyAppointmentsInput struct {
-	UserID string
+type CreateAppointmentInput struct {
+	UserID         string
+	OrganizationID string
+	DoctorID       string
+	Date           string
+	Time           string
+}
+
+type UpdateAppointmentInput struct {
+	ID   string
+	Date string
+	Time string
 }
 
 type GetAppointmentInput struct {
-	ID string
-}
-
-type DeleteAppointmentInput struct {
-	ID string
+	ID             string
+	UserID         string
+	OrganizationID string
+	DoctorID       string
+	Date           string
+	Time           string
 }
 
 var (

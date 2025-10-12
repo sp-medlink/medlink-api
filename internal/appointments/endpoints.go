@@ -8,33 +8,25 @@ import (
 )
 
 type endpoints struct {
-	getManyAppointments endpoint.Endpoint
-	getAppointment      endpoint.Endpoint
-	deleteAppointment   endpoint.Endpoint
+	createAppointment endpoint.Endpoint
+	updateAppointment endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getManyAppointments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.getManyAppointments"))(newEndpointGetManyAppointments(s)),
-		getAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.getAppointment"))(newEndpointGetAppointment(s)),
-		deleteAppointment:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.deleteAppointment"))(newEndpointDeleteAppointment(s)),
+		createAppointment: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.createAppointment"))(newEndpointCreateAppointment(s)),
+		updateAppointment: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.updateAppointment"))(newEndpointUpdateAppointment(s)),
 	}
 }
 
-func newEndpointGetManyAppointments(s Service) endpoint.Endpoint {
+func newEndpointCreateAppointment(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.GetManyAppointments(ctx, request.(GetManyAppointmentsInput))
+		return s.CreateAppointment(ctx, request.(CreateAppointmentInput))
 	}
 }
 
-func newEndpointGetAppointment(s Service) endpoint.Endpoint {
+func newEndpointUpdateAppointment(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.GetAppointment(ctx, request.(GetAppointmentInput))
-	}
-}
-
-func newEndpointDeleteAppointment(s Service) endpoint.Endpoint {
-	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.DeleteAppointment(ctx, request.(DeleteAppointmentInput))
+		return nil, s.UpdateAppointment(ctx, request.(UpdateAppointmentInput))
 	}
 }

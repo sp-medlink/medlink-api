@@ -2,44 +2,44 @@ package appointments
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/appointments").Handler(kithttp.NewServer(
-		endpoints.getManyAppointments,
-		decodeGetManyAppointments,
+	router.Methods(http.MethodPost).Path("/appointments").Handler(kithttp.NewServer(
+		endpoints.createAppointment,
+		decodeCreateAppointment,
 		kithttp.EncodeJSONResponse,
 		options...,
 	))
 
-	router.Methods(http.MethodGet).Path("/appointments/{id}").Handler(kithttp.NewServer(
-		endpoints.getAppointment,
-		decodeGetAppointment,
-		kithttp.EncodeJSONResponse,
-		options...,
-	))
-
-	router.Methods(http.MethodDelete).Path("/appointments/{id}").Handler(kithttp.NewServer(
-		endpoints.deleteAppointment,
-		decodeDeleteAppointment,
-		kithttp.EncodeJSONResponse,
+	router.Methods(http.MethodPut).Path("/appointments/{id}").Handler(kithttp.NewServer(
+		endpoints.updateAppointment,
+		decodeUpdateAppointment,
+		kithelper.EmptyResponse,
 		options...,
 	))
 }
 
-func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{}, error) {
-	var input GetManyAppointmentsInput
+func decodeCreateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
+	var input CreateAppointmentInput
+
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
+	}
+	defer r.Body.Close()
 
 	return input, nil
 }
 
-func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {
+func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
 	id, ok := mux.Vars(r)["id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
@@ -50,19 +50,14 @@ func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, erro
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetAppointmentInput{ID: id}, nil
-}
+	var input UpdateAppointmentInput
 
-func decodeDeleteAppointment(_ context.Context, r *http.Request) (interface{}, error) {
-	id, ok := mux.Vars(r)["id"]
-	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
 	}
+	defer r.Body.Close()
 
-	_, err := uuid.Parse(id)
-	if err != nil {
-		return nil, herodot.ErrBadRequest.WithReason(err.Error())
-	}
+	input.ID = id
 
-	return DeleteAppointmentInput{ID: id}, nil
+	return input, nil
 }
