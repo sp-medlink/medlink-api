@@ -9,6 +9,7 @@ import (
 type Service interface {
 	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
 	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
+	DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error
 }
 
 type service struct {
@@ -68,4 +69,21 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 	}
 
 	return &GetAppointmentResponse{Appointment: appointment}, nil
+}
+
+type DeleteAppointmentInput struct {
+	ID string `json:"id"`
+}
+
+func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error {
+	_, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{})
+	if err != nil {
+		return err
+	}
+
+	if err := s.appointments.Delete(ctx, domain.DeleteAppointmentInput{}); err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -10,6 +10,7 @@ import (
 type AppointmentsRepository interface {
 	GetMany(ctx context.Context, input GetManyAppointmentsInput) ([]*Appointment, error)
 	GetOne(ctx context.Context, input GetAppointmentInput) (*Appointment, error)
+	Delete(ctx context.Context, input DeleteAppointmentInput) error
 }
 
 type Appointment struct {
@@ -28,6 +29,10 @@ type GetManyAppointmentsInput struct {
 }
 
 type GetAppointmentInput struct {
+	ID string
+}
+
+type DeleteAppointmentInput struct {
 	ID string
 }
 
