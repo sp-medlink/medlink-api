@@ -1,4 +1,4 @@
-package organizations
+package appointments
 
 import (
 	"context"
@@ -11,28 +11,28 @@ import (
 )
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/organizations").Handler(kithttp.NewServer(
-		endpoints.getManyOrganizations,
-		decodeGetManyOrganizations,
+	router.Methods(http.MethodGet).Path("/appointments").Handler(kithttp.NewServer(
+		endpoints.getManyAppointments,
+		decodeGetManyAppointments,
 		kithttp.EncodeJSONResponse,
 		options...,
 	))
 
-	router.Methods(http.MethodGet).Path("/organizations/{id}").Handler(kithttp.NewServer(
-		endpoints.getOrganization,
-		decodeGetOrganization,
+	router.Methods(http.MethodGet).Path("/appointments/{id}").Handler(kithttp.NewServer(
+		endpoints.getAppointment,
+		decodeGetAppointment,
 		kithttp.EncodeJSONResponse,
 		options...,
 	))
 }
 
-func decodeGetManyOrganizations(_ context.Context, r *http.Request) (interface{}, error) {
-	var input GetManyOrganizationsInput
+func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{}, error) {
+	var input GetManyAppointmentsInput
 
 	return input, nil
 }
 
-func decodeGetOrganization(_ context.Context, r *http.Request) (interface{}, error) {
+func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {
 	id, ok := mux.Vars(r)["id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
@@ -43,5 +43,5 @@ func decodeGetOrganization(_ context.Context, r *http.Request) (interface{}, err
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetOrganizationInput{ID: id}, nil
+	return GetAppointmentInput{ID: id}, nil
 }
