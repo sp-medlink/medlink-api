@@ -58,12 +58,12 @@ func main() {
 	)
 
 	router := mux.NewRouter()
-
-	http.Handle("/", alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger).Then(router))
+	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger).Then(router)
 
 	addr := ":" + conf.Port
 	server := &http.Server{
-		Addr: addr,
+		Addr:    addr,
+		Handler: handler,
 	}
 
 	errs := make(chan error, 2)
