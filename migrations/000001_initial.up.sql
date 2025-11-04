@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS organizations (
     phone_number UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     rating NUMERIC(1,2) NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -69,6 +70,7 @@ CREATE TABLE IF NOT EXISTS departments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (org_id, name)
@@ -83,8 +85,9 @@ CREATE TABLE IF NOT EXISTS doctors (
     description TEXT NOT NULL DEFAULT '',
     work_hours_from TIME NOT NULL,
     work_hours_to TIME NOT NULL,
-    is_primary BOOLEAN DEFAULT TRUE,
     rating NUMERIC(1,2) NOT NULL DEFAULT 0,
+    is_primary BOOLEAN NOT NULL DEFAULT TRUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (user_id, department_id)
