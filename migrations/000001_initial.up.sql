@@ -5,10 +5,11 @@ CREATE TABLE IF NOT EXISTS users (
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     iin TEXT UNIQUE NOT NULL,
-    phone_number UNIQUE NOT NULL,
+    phone_number TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     birth_date DATE NOT NULL,
+    gender TEXT NOT NULL,
     address TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -16,7 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS user_avatars (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    avatar_path TEXT,
+    avatar_path TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (user_id, avatar_path)
@@ -47,11 +48,12 @@ CREATE TABLE IF NOT EXISTS organizations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     admin_id UUID REFERENCES users(id),
     name TEXT UNIQUE NOT NULL,
+    uin TEXT UNIQUE NOT NULL,
     address TEXT NOT NULL,
-    work_hours_from TIME NOT NULL,
-    work_hours_to TIME NOT NULL,
-    phone_number UNIQUE NOT NULL,
-    email TEXT UNIQUE NOT NULL,
+    phone_number TEXT UNIQUE NOT NULL,
+    email TEXT NOT NULL DEFAULT '',
+    launch_date DATE NOT NULL,
+    working_hours TEXT NOT NULL DEFAULT '',
     rating NUMERIC(1,2) NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -60,7 +62,7 @@ CREATE TABLE IF NOT EXISTS organizations (
 
 CREATE TABLE IF NOT EXISTS org_avatars (
     org_id UUID PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
-    avatar_path TEXT,
+    avatar_path TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (org_id, avatar_path)
@@ -83,8 +85,6 @@ CREATE TABLE IF NOT EXISTS doctors (
     position TEXT NOT NULL,
     experience TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
-    work_hours_from TIME NOT NULL,
-    work_hours_to TIME NOT NULL,
     rating NUMERIC(1,2) NOT NULL DEFAULT 0,
     is_primary BOOLEAN NOT NULL DEFAULT TRUE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -93,11 +93,21 @@ CREATE TABLE IF NOT EXISTS doctors (
     UNIQUE (user_id, department_id)
 );
 
+CREATE TABLE IF NOT EXISTS doctors_working_hours (
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    day_of_week INTEGER NOT NULL,
+    hours_from TIME NOT NULL,
+    hours_to TIME NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (doctor_id, day_of_week)
+);
+
 CREATE TABLE IF NOT EXISTS appointments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    patient_id UUID REFERENCES users(id) ON DELETE CASCADE,
     doctor_id UUID REFERENCES doctors(id) ON DELETE SET NULL,
-    department_id UUID REFERENCES departments(id) ON DELETE SET NULL,
     date DATE NOT NULL,
     time TIME NOT NULL,
     is_scheduled BOOLEAN NOT NULL DEFAULT TRUE,
