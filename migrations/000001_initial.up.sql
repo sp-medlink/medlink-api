@@ -86,7 +86,6 @@ CREATE TABLE IF NOT EXISTS doctors (
     experience TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
     rating NUMERIC(1,2) NOT NULL DEFAULT 0,
-    is_primary BOOLEAN NOT NULL DEFAULT TRUE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -102,6 +101,19 @@ CREATE TABLE IF NOT EXISTS doctors_working_hours (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (doctor_id, day_of_week)
+);
+
+CREATE TABLE IF NOT EXISTS nurses (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    experience TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    rating NUMERIC(1,2) NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (user_id, doctor_id)
 );
 
 CREATE TABLE IF NOT EXISTS appointments (
