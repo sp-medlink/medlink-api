@@ -7,12 +7,11 @@ import (
 )
 
 type config struct {
-	ENV              string `env:"ENV, default=prod"`
-	Port             string `env:"PORT, default=8888"`
-	APIHost          string `env:"API_HOST"`
-	JWTSecret        string `env:"JWT_SECRET"`
-	FrontendRedirect string `env:"FRONTEND_REDIRECT"`
-	Postgres         struct {
+	ENV       string `env:"ENV, default=prod"`
+	Port      string `env:"PORT, default=8888"`
+	APIHost   string `env:"API_HOST"`
+	JWTSecret string `env:"JWT_SECRET"`
+	Postgres  struct {
 		Host string `env:"HOST, default=postgres"`
 		Port string `env:"PORT, default=5432"`
 		User string `env:"USER, default=postgres"`

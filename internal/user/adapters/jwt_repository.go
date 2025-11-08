@@ -3,7 +3,7 @@ package adapters
 import (
 	"context"
 
-	"github.com/sp-medlink/medlink-api/internal/users/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/domain"
 	"github.com/sp-medlink/medlink-api/pkg/jwthelper"
 )
 

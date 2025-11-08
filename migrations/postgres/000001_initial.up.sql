@@ -38,7 +38,7 @@ INSERT INTO roles (id, name, description) VALUES (1, 'user', 'default user/patie
 
 CREATE TABLE IF NOT EXISTS user_roles (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role_id SERIAL NOT NULL DEFAULT 1 REFERENCES roles(id) ON DELETE SET DEFAULT,
+    role_id INTEGER NOT NULL DEFAULT 1 REFERENCES roles(id) ON DELETE SET DEFAULT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, role_id)

@@ -1,12 +1,19 @@
 package dynamic
 
+import (
+	"context"
+
+	"github.com/go-kit/kit/endpoint"
+	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/internal/auth/domain"
+)
+
 type contextKey string
 
 var (
 	ContextKeyUser = contextKey("user")
 )
 
-/*
 func GetCurrentUser(ctx context.Context) *domain.User {
 	user, ok := ctx.Value(ContextKeyUser).(*domain.User)
 	if !ok {
@@ -27,4 +34,3 @@ func RequireAuthMiddleware() endpoint.Middleware {
 		}
 	}
 }
-*/

@@ -1,4 +1,4 @@
-package users
+package user
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/users/adapters"
-	"github.com/sp-medlink/medlink-api/internal/users/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/adapters"
+	"github.com/sp-medlink/medlink-api/internal/user/domain"
 	"github.com/sp-medlink/medlink-api/pkg/jwthelper"
 	"golang.org/x/crypto/bcrypt"
 )
