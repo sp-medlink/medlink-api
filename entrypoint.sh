@@ -10,7 +10,7 @@ docker-compose up --no-start
 # Run database migrations
 docker-compose start postgres
 sleep 5
-migrate -database "postgresql://${PG_USER}:${PG_PASS}@localhost:${PG_PORT}/${PG_DB}?sslmode=disable" -path ./migrations up
+migrate -database "postgresql://${PG_USER}:${PG_PASS}@localhost:${PG_PORT}/${PG_DB}?sslmode=disable" -path ./migrations/postgres up
 sleep 5
 
 docker-compose start backend

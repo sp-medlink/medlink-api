@@ -10,9 +10,13 @@ import (
 	"syscall"
 	"time"
 
+	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
+	"github.com/sp-medlink/medlink-api/internal/auth"
+	"github.com/sp-medlink/medlink-api/internal/users"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
 )
 
@@ -38,10 +42,20 @@ func main() {
 	}
 	defer deps.Close()
 
-	var ()
+	var (
+		authSvc = auth.NewService(
+			auth.WithPostgres(deps.postgres),
+			auth.WithJWTClient(deps.jwt),
+		)
+
+		usersSvc = users.NewService(
+			users.WithPostgres(deps.postgres),
+			users.WithJWTClient(deps.jwt),
+		)
+	)
 
 	var (
-		standardMiddleware = standard.NewMiddleware(deps.logger)
+		standardMiddleware = standard.NewMiddleware(authSvc, deps.logger)
 		corsMiddleware     = cors.New(cors.Options{
 			AllowOriginFunc: func(origin string) bool {
 				return true
@@ -50,15 +64,20 @@ func main() {
 			AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 			AllowedHeaders:   []string{"Origin", "Content-Type", "Authorization"},
 		}).Handler
-		/*
-			serverOpts = []kithttp.ServerOption{
-				kithttp.ServerErrorEncoder(kithelper.NewEncoder(deps.logger).ErrorEncoder),
-			}
-		*/
+		serverOpts = []kithttp.ServerOption{
+			kithttp.ServerErrorEncoder(kithelper.NewEncoder(deps.logger).ErrorEncoder),
+		}
 	)
 
 	router := mux.NewRouter()
-	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger).Then(router)
+
+	users.RegisterHTTPHandlers(
+		router.PathPrefix("/user").Subrouter(),
+		users.MakeEndpoints(usersSvc),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.Authenticate).Then(router)
 
 	addr := ":" + conf.Port
 	server := &http.Server{

@@ -37,8 +37,8 @@ INSERT INTO roles (id, name, description) VALUES (1, 'user', 'default user/patie
                                                  (4, 'admin', 'platform admin role') ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS user_roles (
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    role_id SERIAL DEFAULT 1 REFERENCES roles(id) ON DELETE SET DEFAULT,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role_id SERIAL NOT NULL DEFAULT 1 REFERENCES roles(id) ON DELETE SET DEFAULT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, role_id)
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS user_roles (
 
 CREATE TABLE IF NOT EXISTS organizations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    admin_id UUID REFERENCES users(id),
+    admin_id UUID NOT NULL REFERENCES users(id),
     name TEXT UNIQUE NOT NULL,
     uin TEXT UNIQUE NOT NULL,
     address TEXT NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS org_avatars (
 
 CREATE TABLE IF NOT EXISTS departments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    org_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
+    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -80,8 +80,8 @@ CREATE TABLE IF NOT EXISTS departments (
 
 CREATE TABLE IF NOT EXISTS doctors (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    department_id UUID REFERENCES departments(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    department_id UUID NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
     position TEXT NOT NULL,
     experience TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS doctors (
 );
 
 CREATE TABLE IF NOT EXISTS doctors_working_hours (
-    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    doctor_id UUID NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
     day_of_week INTEGER NOT NULL,
     hours_from TIME NOT NULL,
     hours_to TIME NOT NULL,
@@ -105,8 +105,8 @@ CREATE TABLE IF NOT EXISTS doctors_working_hours (
 
 CREATE TABLE IF NOT EXISTS nurses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    doctor_id UUID REFERENCES doctors(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doctor_id UUID NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
     experience TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
     rating NUMERIC(1,2) NOT NULL DEFAULT 0,
@@ -118,8 +118,8 @@ CREATE TABLE IF NOT EXISTS nurses (
 
 CREATE TABLE IF NOT EXISTS appointments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    patient_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    doctor_id UUID REFERENCES doctors(id) ON DELETE SET NULL,
+    patient_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doctor_id UUID NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000' REFERENCES doctors(id) ON DELETE SET DEFAULT,
     date DATE NOT NULL,
     time TIME NOT NULL,
     is_scheduled BOOLEAN NOT NULL DEFAULT TRUE,

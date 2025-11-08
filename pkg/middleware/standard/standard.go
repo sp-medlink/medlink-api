@@ -1,11 +1,19 @@
 package standard
 
-import "log/slog"
+import (
+	"log/slog"
+
+	"github.com/sp-medlink/medlink-api/internal/auth"
+)
 
 type middleware struct {
-	logger *slog.Logger
+	service auth.Service
+	logger  *slog.Logger
 }
 
-func NewMiddleware(logger *slog.Logger) *middleware {
-	return &middleware{logger: logger}
+func NewMiddleware(s auth.Service, logger *slog.Logger) *middleware {
+	return &middleware{
+		service: s,
+		logger:  logger,
+	}
 }
