@@ -46,7 +46,6 @@ CREATE TABLE IF NOT EXISTS user_roles (
 
 CREATE TABLE IF NOT EXISTS organizations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    admin_id UUID NOT NULL REFERENCES users(id),
     name TEXT UNIQUE NOT NULL,
     uin TEXT UNIQUE NOT NULL,
     address TEXT NOT NULL,
@@ -58,6 +57,12 @@ CREATE TABLE IF NOT EXISTS organizations (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE org_admins (
+    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (org_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS org_avatars (
@@ -89,18 +94,19 @@ CREATE TABLE IF NOT EXISTS doctors_departments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     doctor_id UUID NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
     department_id UUID NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     position TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     rating NUMERIC(3,2) NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (doctor_id, department_id)
+    UNIQUE (doctor_id, department_id, org_id)
 );
 
 CREATE TABLE IF NOT EXISTS doctors_schedule (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    doctor_department_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
+    doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     weekday INTEGER NOT NULL,
     hours_from TIME NOT NULL,
     hours_to TIME NOT NULL,
@@ -112,13 +118,13 @@ CREATE TABLE IF NOT EXISTS doctors_schedule (
 CREATE TABLE IF NOT EXISTS appointments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    doctor_department_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
+    doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     date DATE NOT NULL,
     time TIME NOT NULL,
     is_scheduled BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (user_id, doctor_department_id, date, time)
+    UNIQUE (doctor_dep_id, date, time)
 );
 
 COMMIT;
