@@ -35,7 +35,7 @@ func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
 		"u.created_at",
 		"u.updated_at",
 	).From("users u").
-		Join("user_roles ur ON u.id = ur.user_id").
+		Join("users_roles ur ON u.id = ur.user_id").
 		Join("roles r ON ur.role_id = r.id").
 		GroupBy("u.id", "u.created_at", "u.updated_at")
 

@@ -16,7 +16,9 @@ import (
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/auth"
 	"github.com/sp-medlink/medlink-api/internal/login"
+	"github.com/sp-medlink/medlink-api/internal/profile"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
+	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
 )
 
@@ -52,6 +54,10 @@ func main() {
 			login.WithPostgres(deps.postgres),
 			login.WithJWTClient(deps.jwt),
 		)
+
+		personalProfileSvc = profile.NewService(
+			profile.WithPostgres(deps.postgres),
+		)
 	)
 
 	var (
@@ -77,7 +83,13 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.Authenticate).Then(router)
+	profile.RegisterHTTPHandlers(
+		router.PathPrefix("/user").Subrouter(),
+		profile.MakeEndpoints(personalProfileSvc, dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.RequestAuthenticator).Then(router)
 
 	addr := ":" + conf.Port
 	server := &http.Server{

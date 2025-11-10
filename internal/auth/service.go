@@ -12,7 +12,7 @@ import (
 )
 
 type Service interface {
-	Authenticate(ctx context.Context, input AuthenticateInput) (*AuthenticateResponse, error)
+	AuthenticateRequest(ctx context.Context, input AuthenticateInput) (*AuthenticateResponse, error)
 }
 
 type service struct {
@@ -53,7 +53,7 @@ type AuthenticateResponse struct {
 	User *domain.User `json:"user"`
 }
 
-func (s *service) Authenticate(ctx context.Context, input AuthenticateInput) (*AuthenticateResponse, error) {
+func (s *service) AuthenticateRequest(ctx context.Context, input AuthenticateInput) (*AuthenticateResponse, error) {
 	claims, err := s.jwtTokens.ParseToken(ctx, domain.ParseTokenInput{
 		Token: input.Token,
 	})

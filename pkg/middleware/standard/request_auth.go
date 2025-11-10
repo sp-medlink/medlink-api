@@ -11,7 +11,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-func (m *middleware) Authenticate(next http.Handler) http.Handler {
+func (m *middleware) RequestAuthenticator(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		headerVal := r.Header.Get("Authorization")
 		if headerVal == "" || !strings.HasPrefix(headerVal, "Bearer ") {
@@ -22,7 +22,7 @@ func (m *middleware) Authenticate(next http.Handler) http.Handler {
 		c := herodot.StatusCodeCarrier(nil)
 
 		token := strings.TrimPrefix(headerVal, "Bearer ")
-		resp, err := m.service.Authenticate(r.Context(), auth.AuthenticateInput{Token: token})
+		resp, err := m.service.AuthenticateRequest(r.Context(), auth.AuthenticateInput{Token: token})
 		if errors.As(err, &c) {
 			kithelper.WriteErrorCode(w, c.StatusCode(), err)
 			return
