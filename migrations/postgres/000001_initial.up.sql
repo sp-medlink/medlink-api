@@ -108,11 +108,13 @@ CREATE TABLE IF NOT EXISTS doctors_schedule (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     weekday INTEGER NOT NULL,
-    hours_from TIME NOT NULL,
-    hours_to TIME NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (doctor_dep_id, weekday, start_time),
+    UNIQUE (doctor_dep_id, weekday, end_time)
 );
 
 CREATE TABLE IF NOT EXISTS appointments (
