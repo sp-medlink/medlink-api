@@ -1,4 +1,4 @@
-package user
+package login
 
 import (
 	"context"
@@ -14,8 +14,8 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		signUp: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("users.signUp"))(newEndpointSignUp(s)),
-		signIn: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("users.signIn"))(newEndpointSignIn(s)),
+		signUp: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("login.signUp"))(newEndpointSignUp(s)),
+		signIn: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("login.signIn"))(newEndpointSignIn(s)),
 	}
 }
 

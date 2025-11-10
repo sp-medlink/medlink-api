@@ -15,7 +15,7 @@ import (
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/auth"
-	"github.com/sp-medlink/medlink-api/internal/user"
+	"github.com/sp-medlink/medlink-api/internal/login"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
 )
@@ -48,9 +48,9 @@ func main() {
 			auth.WithJWTClient(deps.jwt),
 		)
 
-		userSvc = user.NewService(
-			user.WithPostgres(deps.postgres),
-			user.WithJWTClient(deps.jwt),
+		loginSvc = login.NewService(
+			login.WithPostgres(deps.postgres),
+			login.WithJWTClient(deps.jwt),
 		)
 	)
 
@@ -71,9 +71,9 @@ func main() {
 
 	router := mux.NewRouter()
 
-	user.RegisterHTTPHandlers(
+	login.RegisterHTTPHandlers(
 		router.PathPrefix("/user").Subrouter(),
-		user.MakeEndpoints(userSvc),
+		login.MakeEndpoints(loginSvc),
 		kithelper.ServerOptions(serverOpts),
 	)
 

@@ -9,7 +9,6 @@ import (
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/auth"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
-	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
 )
 
 func (m *middleware) Authenticate(next http.Handler) http.Handler {
@@ -32,7 +31,7 @@ func (m *middleware) Authenticate(next http.Handler) http.Handler {
 			return
 		}
 
-		ctx := context.WithValue(r.Context(), dynamic.ContextKeyUser, resp.User)
+		ctx := context.WithValue(r.Context(), auth.ContextKeyUser, resp.User)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

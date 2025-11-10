@@ -4,8 +4,9 @@ import (
 	"context"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/user/domain"
+	"github.com/sp-medlink/medlink-api/internal/login/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -19,19 +20,18 @@ func NewUsersRepositoryPg(pg *pgxpool.Pool) *UsersRepositoryPg {
 	return &UsersRepositoryPg{pg: pg}
 }
 
-func (r *UsersRepositoryPg) Create(ctx context.Context, input domain.CreateUserInput) (string, error) {
-	sql, args, err := createUser(input).ToSql()
+func (r *UsersRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateUserInput) (string, error) {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	userId, err := pgxhelper.CreateReturning[string](ctx, trans, createUser(input))
 	if err != nil {
 		return "", err
 	}
 
-	var userID string
-	err = r.pg.QueryRow(ctx, sql, args...).Scan(&userID)
-	if err != nil {
-		return "", err
-	}
-
-	return userID, nil
+	return userId, nil
 }
 
 func createUser(input domain.CreateUserInput) squirrel.InsertBuilder {

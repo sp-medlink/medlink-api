@@ -72,3 +72,18 @@ func (s *service) Authenticate(ctx context.Context, input AuthenticateInput) (*A
 
 	return &AuthenticateResponse{User: user}, nil
 }
+
+type contextKey string
+
+var (
+	ContextKeyUser = contextKey("user")
+)
+
+func GetCurrentUser(ctx context.Context) *domain.User {
+	user, ok := ctx.Value(ContextKeyUser).(*domain.User)
+	if !ok {
+		return nil
+	}
+
+	return user
+}

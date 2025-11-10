@@ -24,6 +24,21 @@ func Create(ctx context.Context, querier Querier, stmt squirrel.InsertBuilder) e
 	return nil
 }
 
+func CreateReturning[T any](ctx context.Context, querier Querier, stmt squirrel.InsertBuilder) (T, error) {
+	var defaultT T
+
+	sql, args, err := stmt.ToSql()
+	if err != nil {
+		return defaultT, err
+	}
+
+	if err := querier.QueryRow(ctx, sql, args...).Scan(&defaultT); err != nil {
+		return defaultT, err
+	}
+
+	return defaultT, nil
+}
+
 func Delete(ctx context.Context, querier Querier, stmt squirrel.Sqlizer) error {
 	sql, args, err := stmt.ToSql()
 	if err != nil {

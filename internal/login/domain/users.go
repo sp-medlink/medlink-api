@@ -4,11 +4,12 @@ import (
 	"context"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
 type UsersRepository interface {
-	Create(ctx context.Context, input CreateUserInput) (string, error)
+	Create(ctx context.Context, tx pgx.Tx, input CreateUserInput) (string, error)
 	GetOne(ctx context.Context, input GetUserInput) (*User, error)
 }
 

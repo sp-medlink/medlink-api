@@ -1,14 +1,16 @@
-package user
+package login
 
 import (
 	"context"
 	"errors"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/user/adapters"
-	"github.com/sp-medlink/medlink-api/internal/user/domain"
+	"github.com/sp-medlink/medlink-api/internal/login/adapters"
+	"github.com/sp-medlink/medlink-api/internal/login/domain"
 	"github.com/sp-medlink/medlink-api/pkg/jwthelper"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -18,8 +20,11 @@ type Service interface {
 }
 
 type service struct {
-	users     domain.UsersRepository
-	jwtTokens domain.AccessTokensRepository
+	pg           *pgxpool.Pool
+	users        domain.UsersRepository
+	usersAvatars domain.UsersAvatarsRepository
+	usersRoles   domain.UsersRolesRepository
+	jwtTokens    domain.AccessTokensRepository
 }
 
 var _ Service = (*service)(nil)
@@ -37,7 +42,9 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
+		d.pg = pg
 		d.users = adapters.NewUsersRepositoryPg(pg)
+		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
 	}
 }
 
@@ -69,25 +76,49 @@ func (s *service) SignUp(ctx context.Context, input SignUpInput) (*SignUpRespons
 		return nil, err
 	}
 
-	userId, err := s.users.Create(ctx, domain.CreateUserInput{
-		FirstName:      input.FirstName,
-		LastName:       input.LastName,
-		IIN:            input.IIN,
-		PhoneNumber:    input.PhoneNumber,
-		Email:          input.Email,
-		HashedPassword: string(hashedPwd),
-		BirthDate:      input.BirthDate,
-		Gender:         input.Gender,
-		Address:        input.Address,
-	})
-	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) {
-			if pgErr.Code == "23505" {
-				return nil, domain.ErrUserExists
+	var userId string
+
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		userId, err = s.users.Create(ctx, tx, domain.CreateUserInput{
+			FirstName:      input.FirstName,
+			LastName:       input.LastName,
+			IIN:            input.IIN,
+			PhoneNumber:    input.PhoneNumber,
+			Email:          input.Email,
+			HashedPassword: string(hashedPwd),
+			BirthDate:      input.BirthDate,
+			Gender:         input.Gender,
+			Address:        input.Address,
+		})
+		if err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) {
+				if pgErr.Code == "23505" {
+					return domain.ErrUserExists
+				}
 			}
+
+			return err
 		}
 
+		/*
+			if err := s.usersAvatars.Create(ctx, tx, domain.CreateUserAvatarInput{
+				UserID:     userId,
+				AvatarPath: "",
+			}); err != nil {
+				return err
+			}
+		*/
+
+		if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
+			UserID: userId,
+			RoleID: 1,
+		}); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
 		return nil, err
 	}
 
