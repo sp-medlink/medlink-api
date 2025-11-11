@@ -15,6 +15,7 @@ INSERT INTO roles (id, name, description) VALUES (1, 'user', 'default user/patie
 
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    avatar_path TEXT NOT NULL DEFAULT '',
     first_name TEXT NOT NULL,
     last_name TEXT NOT NULL,
     iin TEXT UNIQUE NOT NULL,
@@ -24,13 +25,6 @@ CREATE TABLE IF NOT EXISTS users (
     birth_date DATE NOT NULL,
     gender TEXT NOT NULL,
     address TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS users_avatars (
-    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    avatar_path TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -45,11 +39,11 @@ CREATE TABLE IF NOT EXISTS users_roles (
 
 CREATE TABLE IF NOT EXISTS organizations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    avatar_path TEXT NOT NULL DEFAULT '',
     name TEXT UNIQUE NOT NULL,
     uin TEXT UNIQUE NOT NULL,
     address TEXT NOT NULL,
     phone_number TEXT UNIQUE NOT NULL,
-    email TEXT NOT NULL DEFAULT '',
     launch_date DATE NOT NULL,
     working_hours TEXT NOT NULL DEFAULT '',
     rating NUMERIC(3,2) NOT NULL DEFAULT 0,
@@ -58,16 +52,9 @@ CREATE TABLE IF NOT EXISTS organizations (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS orgs_avatars (
-    org_id UUID PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
-    avatar_path TEXT NOT NULL DEFAULT '',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
 CREATE TABLE IF NOT EXISTS orgs_admins (
     org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    admin_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (org_id, user_id)
@@ -77,10 +64,12 @@ CREATE TABLE IF NOT EXISTS departments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
+    code TEXT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (org_id, name)
+    UNIQUE (org_id, name),
+    UNIQUE (org_id, code)
 );
 
 CREATE TABLE IF NOT EXISTS doctors (
@@ -95,14 +84,13 @@ CREATE TABLE IF NOT EXISTS doctors_departments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     doctor_id UUID NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
     department_id UUID NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
-    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     position TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     rating NUMERIC(3,2) NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (doctor_id, department_id, org_id)
+    UNIQUE (doctor_id, department_id)
 );
 
 CREATE TABLE IF NOT EXISTS doctors_schedule (

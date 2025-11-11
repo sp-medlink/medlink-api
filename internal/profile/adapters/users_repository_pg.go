@@ -31,7 +31,7 @@ func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInpu
 func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"u.id",
-		"COALESCE(ua.avatar_path, '')",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"u.iin",
@@ -44,12 +44,11 @@ func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
 		"u.created_at",
 		"u.updated_at",
 	).From("users u").
-		LeftJoin("users_avatars ua ON u.id = ua.user_id").
 		Join("users_roles ur ON u.id = ur.user_id").
 		Join("roles r ON ur.role_id = r.id").
 		GroupBy(
 			"u.id",
-			"ua.avatar_path",
+			"u.avatar_path",
 			"u.first_name",
 			"u.last_name",
 			"u.iin",

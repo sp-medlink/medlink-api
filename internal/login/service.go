@@ -20,11 +20,10 @@ type Service interface {
 }
 
 type service struct {
-	pg           *pgxpool.Pool
-	users        domain.UsersRepository
-	usersAvatars domain.UsersAvatarsRepository
-	usersRoles   domain.UsersRolesRepository
-	jwtTokens    domain.AccessTokensRepository
+	pg         *pgxpool.Pool
+	users      domain.UsersRepository
+	usersRoles domain.UsersRolesRepository
+	jwtTokens  domain.AccessTokensRepository
 }
 
 var _ Service = (*service)(nil)
@@ -100,15 +99,6 @@ func (s *service) SignUp(ctx context.Context, input SignUpInput) (*SignUpRespons
 
 			return err
 		}
-
-		/*
-			if err := s.usersAvatars.Create(ctx, tx, domain.CreateUserAvatarInput{
-				UserID:     userId,
-				AvatarPath: "",
-			}); err != nil {
-				return err
-			}
-		*/
 
 		if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 			UserID: userId,

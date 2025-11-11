@@ -4,12 +4,13 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/auth"
 	"github.com/sp-medlink/medlink-api/internal/profile/adapters"
 	"github.com/sp-medlink/medlink-api/internal/profile/domain"
 )
 
 type Service interface {
-	GetPersonalProfile(ctx context.Context, input GetPersonalProfileInput) (*GetPersonalProfileResponse, error)
+	GetPersonalProfile(ctx context.Context) (*GetPersonalProfileResponse, error)
 }
 
 type service struct {
@@ -35,17 +36,13 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-type GetPersonalProfileInput struct {
-	UserID string `json:"user_id"`
-}
-
 type GetPersonalProfileResponse struct {
 	User *domain.User `json:"user"`
 }
 
-func (s *service) GetPersonalProfile(ctx context.Context, input GetPersonalProfileInput) (*GetPersonalProfileResponse, error) {
+func (s *service) GetPersonalProfile(ctx context.Context) (*GetPersonalProfileResponse, error) {
 	user, err := s.users.GetOne(ctx, domain.GetUserInput{
-		ID: input.UserID,
+		ID: auth.GetCurrentUser(ctx).ID,
 	})
 	if err != nil {
 		return nil, err
