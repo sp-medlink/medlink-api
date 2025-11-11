@@ -16,6 +16,7 @@ import (
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/auth"
 	"github.com/sp-medlink/medlink-api/internal/login"
+	"github.com/sp-medlink/medlink-api/internal/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/profile"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
@@ -58,6 +59,10 @@ func main() {
 		personalProfileSvc = profile.NewService(
 			profile.WithPostgres(deps.postgres),
 		)
+
+		orgMgmtSvc = orgmgmt.NewService(
+			orgmgmt.WithPostgres(deps.postgres),
+		)
 	)
 
 	var (
@@ -86,6 +91,14 @@ func main() {
 	profile.RegisterHTTPHandlers(
 		router.PathPrefix("/user").Subrouter(),
 		profile.MakeEndpoints(personalProfileSvc, dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	orgmgmt.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me").Subrouter(),
+		orgmgmt.MakeEndpoints(orgMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"org_admin": struct{}{},
+		})),
 		kithelper.ServerOptions(serverOpts),
 	)
 
