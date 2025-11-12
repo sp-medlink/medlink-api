@@ -1,4 +1,4 @@
-package docprofile
+package personaldoc
 
 import (
 	"context"
@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/auth"
-	"github.com/sp-medlink/medlink-api/internal/docprofile/adapters"
-	"github.com/sp-medlink/medlink-api/internal/docprofile/domain"
+	"github.com/sp-medlink/medlink-api/internal/personaldoc/adapters"
+	"github.com/sp-medlink/medlink-api/internal/personaldoc/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -78,7 +78,7 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 			UserID: auth.GetCurrentUser(ctx).ID,
 			RoleID: 4,
 		})
-		if err != nil {
+		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 			return err
 		}
 		if userRole == nil {
@@ -103,10 +103,10 @@ type GetDoctorResponse struct {
 }
 
 func (s *service) GetDoctor(ctx context.Context) (*GetDoctorResponse, error) {
-	org, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		return nil, err
 	}
 
-	return &GetDoctorResponse{Doctor: org}, nil
+	return &GetDoctorResponse{Doctor: doc}, nil
 }

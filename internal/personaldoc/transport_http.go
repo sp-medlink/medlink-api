@@ -1,4 +1,4 @@
-package docprofile
+package personaldoc
 
 import (
 	"context"

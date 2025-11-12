@@ -1,4 +1,4 @@
-package profile
+package personal
 
 import (
 	"net/http"

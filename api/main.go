@@ -15,11 +15,14 @@ import (
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/auth"
+	"github.com/sp-medlink/medlink-api/internal/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/depmgmt"
-	"github.com/sp-medlink/medlink-api/internal/docprofile"
+	"github.com/sp-medlink/medlink-api/internal/docdep"
 	"github.com/sp-medlink/medlink-api/internal/login"
 	"github.com/sp-medlink/medlink-api/internal/orgmgmt"
-	"github.com/sp-medlink/medlink-api/internal/profile"
+	"github.com/sp-medlink/medlink-api/internal/personal"
+	"github.com/sp-medlink/medlink-api/internal/personaldoc"
+	"github.com/sp-medlink/medlink-api/internal/schedule"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
@@ -53,13 +56,17 @@ func main() {
 			auth.WithJWTClient(deps.jwt),
 		)
 
+		docAuthSvc = authdoc.NewService(
+			authdoc.WithPostgres(deps.postgres),
+		)
+
 		loginSvc = login.NewService(
 			login.WithPostgres(deps.postgres),
 			login.WithJWTClient(deps.jwt),
 		)
 
-		personalProfileSvc = profile.NewService(
-			profile.WithPostgres(deps.postgres),
+		personalProfileSvc = personal.NewService(
+			personal.WithPostgres(deps.postgres),
 		)
 
 		orgMgmtSvc = orgmgmt.NewService(
@@ -70,8 +77,16 @@ func main() {
 			depmgmt.WithPostgres(deps.postgres),
 		)
 
-		docPersonalProfileSvc = docprofile.NewService(
-			docprofile.WithPostgres(deps.postgres),
+		docPersonalProfileSvc = personaldoc.NewService(
+			personaldoc.WithPostgres(deps.postgres),
+		)
+
+		docDepMgmtSvc = docdep.NewService(
+			docdep.WithPostgres(deps.postgres),
+		)
+
+		docScheduleMgmtSvc = schedule.NewService(
+			schedule.WithPostgres(deps.postgres),
 		)
 	)
 
@@ -98,9 +113,9 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	profile.RegisterHTTPHandlers(
+	personal.RegisterHTTPHandlers(
 		router.PathPrefix("/user").Subrouter(),
-		profile.MakeEndpoints(personalProfileSvc, dynamic.RequireUserMiddleware()),
+		personal.MakeEndpoints(personalProfileSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -120,9 +135,25 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	docprofile.RegisterHTTPHandlers(
+	personaldoc.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/doctor").Subrouter(),
-		docprofile.MakeEndpoints(docPersonalProfileSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		personaldoc.MakeEndpoints(docPersonalProfileSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	docdep.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/doctor/departments").Subrouter(),
+		docdep.MakeEndpoints(docDepMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		}), dynamic.DoctorAuthMiddleware(docAuthSvc)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	schedule.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/doctor/departments/{doc_dep_id}").Subrouter(),
+		schedule.MakeEndpoints(docScheduleMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),

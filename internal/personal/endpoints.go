@@ -1,4 +1,4 @@
-package profile
+package personal
 
 import (
 	"context"
@@ -13,7 +13,7 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getPersonalProfile: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("profile.getPersonalProfile"))(newEndpointGetPersonalProfile(s)),
+		getPersonalProfile: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("personal.getPersonalProfile"))(newEndpointGetPersonalProfile(s)),
 	}
 }
 

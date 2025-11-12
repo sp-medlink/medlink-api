@@ -1,4 +1,4 @@
-package docprofile
+package personaldoc
 
 import (
 	"context"
@@ -14,8 +14,8 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDoctor: kithelper.ChainMiddlewares([]endpoint.Middleware{middlewares[0]}, kithelper.OperationNameMiddleware("docprofile.createDoctor"))(newEndpointCreateDoctor(s)),
-		getDoctor:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docprofile.getDoctor"))(newEndpointGetDoctor(s)),
+		createDoctor: kithelper.ChainMiddlewares([]endpoint.Middleware{middlewares[0]}, kithelper.OperationNameMiddleware("personaldoc.createDoctor"))(newEndpointCreateDoctor(s)),
+		getDoctor:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("personaldoc.getDoctor"))(newEndpointGetDoctor(s)),
 	}
 }
 

@@ -4,9 +4,8 @@ import (
 	"context"
 
 	"github.com/Masterminds/squirrel"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/docprofile/domain"
+	"github.com/sp-medlink/medlink-api/internal/authdoc/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -18,29 +17,6 @@ var _ domain.DoctorsRepository = (*DoctorsRepositoryPg)(nil)
 
 func NewDoctorsRepositoryPg(pg *pgxpool.Pool) *DoctorsRepositoryPg {
 	return &DoctorsRepositoryPg{pg: pg}
-}
-
-func (r *DoctorsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateDoctorInput) (string, error) {
-	var trans pgxhelper.Querier = tx
-	if trans == nil {
-		trans = r.pg
-	}
-
-	docId, err := pgxhelper.CreateReturning[string](ctx, trans, createDoctor(input))
-	if err != nil {
-		return "", err
-	}
-
-	return docId, nil
-}
-
-func createDoctor(input domain.CreateDoctorInput) squirrel.InsertBuilder {
-	return pgxhelper.Builder.
-		Insert("doctors").
-		SetMap(squirrel.Eq{
-			"user_id":    input.UserID,
-			"experience": input.Experience,
-		}).Suffix("RETURNING id")
 }
 
 func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*domain.Doctor, error) {

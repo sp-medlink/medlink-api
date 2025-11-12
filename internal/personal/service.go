@@ -1,12 +1,12 @@
-package profile
+package personal
 
 import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/auth"
-	"github.com/sp-medlink/medlink-api/internal/profile/adapters"
-	"github.com/sp-medlink/medlink-api/internal/profile/domain"
+	"github.com/sp-medlink/medlink-api/internal/personal/adapters"
+	"github.com/sp-medlink/medlink-api/internal/personal/domain"
 )
 
 type Service interface {

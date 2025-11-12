@@ -39,6 +39,6 @@ type GetManyDepartmentsInput struct {
 }
 
 var (
-	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: Department exists")
-	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
+	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: DoctorDepartment exists")
+	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
 )

@@ -95,7 +95,7 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 			UserID: auth.GetCurrentUser(ctx).ID,
 			RoleID: 3,
 		})
-		if err != nil {
+		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 			return err
 		}
 		if userRole == nil {
