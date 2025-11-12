@@ -1,0 +1,34 @@
+package domain
+
+import (
+	"context"
+
+	"github.com/ory/herodot"
+)
+
+type DepartmentsRepository interface {
+	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
+	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
+}
+
+type Department struct {
+	ID               string `json:"id"`
+	OrganizationID   string `json:"organization_id"`
+	OrganizationName string `json:"organization_name"`
+	Name             string `json:"name"`
+	Code             string `json:"code"`
+	CreatedAt        string `json:"created_at"`
+	UpdatedAt        string `json:"updated_at"`
+}
+
+type GetDepartmentInput struct {
+	DepartmentID string
+}
+
+type GetManyDepartmentsInput struct {
+	OrganizationID string
+}
+
+var (
+	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Doctor not found")
+)

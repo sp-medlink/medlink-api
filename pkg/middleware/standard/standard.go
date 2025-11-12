@@ -3,7 +3,7 @@ package standard
 import (
 	"log/slog"
 
-	"github.com/sp-medlink/medlink-api/internal/auth"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 type middleware struct {

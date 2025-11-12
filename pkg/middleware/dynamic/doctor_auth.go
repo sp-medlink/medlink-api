@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/go-kit/kit/endpoint"
-	"github.com/sp-medlink/medlink-api/internal/authdoc"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 )
 
 func DoctorAuthMiddleware(s authdoc.Service) endpoint.Middleware {

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/auth"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 

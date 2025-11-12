@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-kit/kit/endpoint"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/auth"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 func RequireUserMiddleware() endpoint.Middleware {

@@ -1,0 +1,44 @@
+package domain
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/ory/herodot"
+)
+
+type DepartmentsRepository interface {
+	Create(ctx context.Context, tx pgx.Tx, input CreateDepartmentInput) (string, error)
+	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
+	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
+}
+
+type Department struct {
+	ID               string `json:"id"`
+	OrganizationID   string `json:"organization_id"`
+	OrganizationName string `json:"organization_name"`
+	Name             string `json:"name"`
+	Code             string `json:"code"`
+	IsActive         bool   `json:"is_active"`
+	CreatedAt        string `json:"created_at"`
+	UpdatedAt        string `json:"updated_at"`
+}
+
+type CreateDepartmentInput struct {
+	OrganizationID string
+	Name           string
+	Code           string
+}
+
+type GetDepartmentInput struct {
+	DepartmentID string
+}
+
+type GetManyDepartmentsInput struct {
+	OrganizationID string
+}
+
+var (
+	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: Doctor exists")
+	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Doctor not found")
+)
