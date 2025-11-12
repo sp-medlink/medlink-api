@@ -26,12 +26,12 @@ func (r *DepartmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input d
 		trans = r.pg
 	}
 
-	orgId, err := pgxhelper.CreateReturning[string](ctx, trans, createDepartment(input))
+	depId, err := pgxhelper.CreateReturning[string](ctx, trans, createDepartment(input))
 	if err != nil {
 		return "", err
 	}
 
-	return orgId, nil
+	return depId, nil
 }
 
 func createDepartment(input domain.CreateDepartmentInput) squirrel.InsertBuilder {
@@ -45,12 +45,12 @@ func createDepartment(input domain.CreateDepartmentInput) squirrel.InsertBuilder
 }
 
 func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*domain.Department, error) {
-	org, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
+	dep, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
 	if err != nil {
 		return nil, err
 	}
 
-	return &org, nil
+	return &dep, nil
 }
 
 func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
@@ -72,12 +72,12 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 }
 
 func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDepartmentsInput) ([]*domain.Department, error) {
-	orgs, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
+	deps, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
 	if err != nil {
 		return nil, err
 	}
 
-	return orgs, nil
+	return deps, nil
 }
 
 func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.SelectBuilder {

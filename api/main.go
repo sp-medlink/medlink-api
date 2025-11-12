@@ -16,6 +16,7 @@ import (
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/auth"
 	"github.com/sp-medlink/medlink-api/internal/depmgmt"
+	"github.com/sp-medlink/medlink-api/internal/docprofile"
 	"github.com/sp-medlink/medlink-api/internal/login"
 	"github.com/sp-medlink/medlink-api/internal/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/profile"
@@ -68,6 +69,10 @@ func main() {
 		depMgmtSvc = depmgmt.NewService(
 			depmgmt.WithPostgres(deps.postgres),
 		)
+
+		docPersonalProfileSvc = docprofile.NewService(
+			docprofile.WithPostgres(deps.postgres),
+		)
 	)
 
 	var (
@@ -111,6 +116,14 @@ func main() {
 		router.PathPrefix("/user/me/organizations/{org_id}/departments").Subrouter(),
 		depmgmt.MakeEndpoints(depMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"org_admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	docprofile.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/doctor").Subrouter(),
+		docprofile.MakeEndpoints(docPersonalProfileSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),
 	)
