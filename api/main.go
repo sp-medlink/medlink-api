@@ -15,6 +15,7 @@ import (
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/auth"
+	"github.com/sp-medlink/medlink-api/internal/depmgmt"
 	"github.com/sp-medlink/medlink-api/internal/login"
 	"github.com/sp-medlink/medlink-api/internal/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/profile"
@@ -46,7 +47,7 @@ func main() {
 	defer deps.Close()
 
 	var (
-		authSvc = auth.NewService(
+		reqAuthSvc = auth.NewService(
 			auth.WithPostgres(deps.postgres),
 			auth.WithJWTClient(deps.jwt),
 		)
@@ -63,10 +64,14 @@ func main() {
 		orgMgmtSvc = orgmgmt.NewService(
 			orgmgmt.WithPostgres(deps.postgres),
 		)
+
+		depMgmtSvc = depmgmt.NewService(
+			depmgmt.WithPostgres(deps.postgres),
+		)
 	)
 
 	var (
-		standardMiddleware = standard.NewMiddleware(authSvc, deps.logger)
+		standardMiddleware = standard.NewMiddleware(reqAuthSvc, deps.logger)
 		corsMiddleware     = cors.New(cors.Options{
 			AllowOriginFunc: func(origin string) bool {
 				return true
@@ -95,15 +100,22 @@ func main() {
 	)
 
 	orgmgmt.RegisterHTTPHandlers(
-		router.PathPrefix("/user/me").Subrouter(),
+		router.PathPrefix("/user/me/organizations").Subrouter(),
 		orgmgmt.MakeEndpoints(orgMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"org_admin": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.RequestAuthenticator).Then(router)
+	depmgmt.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/organizations/{org_id}/departments").Subrouter(),
+		depmgmt.MakeEndpoints(depMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"org_admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
 
+	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.RequestAuthenticator).Then(router)
 	addr := ":" + conf.Port
 	server := &http.Server{
 		Addr:    addr,
@@ -111,7 +123,6 @@ func main() {
 	}
 
 	errs := make(chan error, 2)
-
 	go func() {
 		slog.Info(
 			"listening",

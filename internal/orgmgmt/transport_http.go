@@ -13,21 +13,21 @@ import (
 )
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodPost).Path("/organizations").Handler(kithttp.NewServer(
+	router.Methods(http.MethodPost).Path("").Handler(kithttp.NewServer(
 		endpoints.createOrganization,
 		decodeCreateOrganization,
 		kithttp.EncodeJSONResponse,
 		options...,
 	))
 
-	router.Methods(http.MethodGet).Path("/organizations/{id}").Handler(kithttp.NewServer(
+	router.Methods(http.MethodGet).Path("/{id}").Handler(kithttp.NewServer(
 		endpoints.getOrganization,
 		decodeGetOrganization,
 		kithttp.EncodeJSONResponse,
 		options...,
 	))
 
-	router.Methods(http.MethodGet).Path("/organizations").Handler(kithttp.NewServer(
+	router.Methods(http.MethodGet).Path("").Handler(kithttp.NewServer(
 		endpoints.getManyOrganizations,
 		kithelper.EmptyRequest,
 		kithttp.EncodeJSONResponse,

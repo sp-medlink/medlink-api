@@ -68,8 +68,8 @@ CREATE TABLE IF NOT EXISTS departments (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (org_id, name),
-    UNIQUE (org_id, code)
+    UNIQUE (org_id, code),
+    UNIQUE (org_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS doctors (
