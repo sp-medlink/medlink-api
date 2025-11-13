@@ -40,5 +40,5 @@ type UpdateAppointmentInput struct {
 }
 
 var (
-	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: AppointmentID not found")
 )

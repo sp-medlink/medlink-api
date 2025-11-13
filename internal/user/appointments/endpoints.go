@@ -1,0 +1,56 @@
+package appointments
+
+import (
+	"context"
+
+	"github.com/go-kit/kit/endpoint"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
+)
+
+type endpoints struct {
+	createAppointment      endpoint.Endpoint
+	getAppointment         endpoint.Endpoint
+	getAppointmentsHistory endpoint.Endpoint
+	updateAppointment      endpoint.Endpoint
+	deleteAppointment      endpoint.Endpoint
+}
+
+func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
+	return endpoints{
+		createAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.createAppointment"))(newEndpointCreateAppointment(s)),
+		getAppointment:         kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.getAppointment"))(newEndpointGetAppointment(s)),
+		getAppointmentsHistory: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.getAppointmentsHistory"))(newEndpointGetAppointmentsHistory(s)),
+		updateAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.updateAppointment"))(newEndpointUpdateAppointment(s)),
+		deleteAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("appointments.deleteAppointment"))(newEndpointDeleteAppointment(s)),
+	}
+}
+
+func newEndpointCreateAppointment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.CreateAppointment(ctx, request.(CreateAppointmentInput))
+	}
+}
+
+func newEndpointGetAppointment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetAppointment(ctx, request.(GetAppointmentInput))
+	}
+}
+
+func newEndpointGetAppointmentsHistory(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetAppointmentsHistory(ctx)
+	}
+}
+
+func newEndpointUpdateAppointment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.UpdateAppointment(ctx, request.(UpdateAppointmentInput))
+	}
+}
+
+func newEndpointDeleteAppointment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.DeleteAppointment(ctx, request.(DeleteAppointmentInput))
+	}
+}

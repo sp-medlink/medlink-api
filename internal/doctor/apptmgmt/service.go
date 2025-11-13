@@ -84,7 +84,7 @@ func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointment
 	}
 
 	if appt.IsOnSchedule == input.IsOnSchedule {
-		return herodot.ErrConflict.WithReason("Appointment already has the given status")
+		return herodot.ErrConflict.WithReason("AppointmentID already has the given status")
 	}
 
 	return s.appointments.Update(ctx, domain.UpdateAppointmentInput{

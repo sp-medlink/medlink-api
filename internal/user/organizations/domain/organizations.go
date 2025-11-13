@@ -34,5 +34,5 @@ type GetManyOrganizationsInput struct {
 }
 
 var (
-	ErrOrgNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrOrgNotFound = herodot.ErrNotFound.WithReason("DATABASE: AppointmentID not found")
 )
