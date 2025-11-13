@@ -26,53 +26,78 @@ func NewDoctorsRepositoryPg(pg *pgxpool.Pool) *DoctorsRepositoryPg {
 }
 
 func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*domain.Doctor, error) {
-	dep, err := pgxhelper.NewRL[domain.Doctor](domain.ErrDoctorNotFound).GetOne(ctx, r.pg, selectDoctor(input))
+	doc, err := pgxhelper.NewRL[domain.Doctor](domain.ErrDoctorNotFound).GetOne(ctx, r.pg, selectDoctor(input))
 	if err != nil {
 		return nil, err
 	}
 
-	return &dep, nil
+	return &doc, nil
 }
 
 func selectDoctor(input domain.GetDoctorInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
-		"d.id",
-		"o.id",
-		"o.name",
-		"d.name",
-		"d.code",
-		"d.created_at",
-		"d.updated_at",
-	).From("departments d").
-		Join("organizations o ON o.id = d.org_id")
+		"dd.id",
+		"doc.id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"doc.experience",
+		"dep.id",
+		"dep.name",
+		"org.id",
+		"org.name",
+		"dd.position",
+		"dd.description",
+		"dd.rating",
+		"dd.created_at",
+		"dd.updated_at",
+	).From("doctors_departments dd").
+		Join("doctors doc ON doc.id = dd.doctor_id").
+		Join("users u ON u.id = doc.user_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations org ON org.id = dep.org_id")
 
-	stmt = stmt.Where(squirrel.Eq{"d.id": input.DoctorDepartmentID})
+	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
 
 	return stmt
 }
 
 func (r *DoctorsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorsInput) ([]*domain.Doctor, error) {
-	deps, err := pgxhelper.NewRL[domain.Doctor](domain.ErrDoctorNotFound).GetMany(ctx, r.pg, selectManyDoctors(input))
+	docs, err := pgxhelper.NewRL[domain.Doctor](domain.ErrDoctorNotFound).GetMany(ctx, r.pg, selectManyDoctors(input))
 	if err != nil {
 		return nil, err
 	}
 
-	return deps, nil
+	return docs, nil
 }
 
 func selectManyDoctors(input domain.GetManyDoctorsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
-		"d.id",
-		"o.id",
-		"o.name",
-		"d.name",
-		"d.code",
-		"d.created_at",
-		"d.updated_at",
-	).From("departments d").
-		Join("organizations o ON o.id = d.org_id")
+		"dd.id",
+		"doc.id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"doc.experience",
+		"dep.id",
+		"dep.name",
+		"org.id",
+		"org.name",
+		"dd.position",
+		"dd.description",
+		"dd.rating",
+		"dd.created_at",
+		"dd.updated_at",
+	).From("doctors_departments dd").
+		Join("doctors doc ON doc.id = dd.doctor_id").
+		Join("users u ON u.id = doc.user_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations org ON org.id = dep.org_id")
 
-	stmt = stmt.Where(squirrel.Eq{"d.org_id": input.DepartmentID})
+	stmt = stmt.Where(squirrel.And{
+		squirrel.Eq{"dep.id": input.DepartmentID},
+		squirrel.Eq{"dd.is_active": true},
+	})
 
 	return stmt
 }

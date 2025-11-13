@@ -13,6 +13,7 @@ type DoctorsRepository interface {
 
 type Doctor struct {
 	DoctorDepartmentID string  `json:"doctor_department_id"`
+	DoctorID           string  `json:"doctor_id"`
 	AvatarPath         string  `json:"avatar_path"`
 	FirstName          string  `json:"first_name"`
 	LastName           string  `json:"last_name"`
