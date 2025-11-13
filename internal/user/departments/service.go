@@ -62,7 +62,10 @@ type GetManyDepartmentsResponse struct {
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {
-	deps, err := s.departments.GetMany(ctx, domain.GetManyDepartmentsInput{OrganizationID: input.OrganizationID})
+	deps, err := s.departments.GetMany(ctx, domain.GetManyDepartmentsInput{
+		OrganizationID: input.OrganizationID,
+		IsActive:       true,
+	})
 	if err != nil {
 		return nil, err
 	}

@@ -12,7 +12,7 @@ import (
 type Service interface {
 	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
 	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
-	UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error
+	SetAppointmentStatus(ctx context.Context, input SetAppointmentStatusInput) error
 }
 
 type service struct {
@@ -72,12 +72,12 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 	return &GetManyAppointmentsResponse{Appointments: appts}, nil
 }
 
-type UpdateAppointmentInput struct {
+type SetAppointmentStatusInput struct {
 	AppointmentID string `json:"appointment_id"`
 	IsOnSchedule  bool   `json:"is_on_schedule"`
 }
 
-func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error {
+func (s *service) SetAppointmentStatus(ctx context.Context, input SetAppointmentStatusInput) error {
 	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
 	if err != nil {
 		return err

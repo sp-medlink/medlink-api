@@ -31,6 +31,7 @@ type GetOrganizationInput struct {
 }
 
 type GetManyOrganizationsInput struct {
+	IsActive bool
 }
 
 var (

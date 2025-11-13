@@ -90,7 +90,7 @@ func selectManyDoctors(input domain.GetManyDoctorsInput) squirrel.SelectBuilder 
 
 	stmt = stmt.Where(squirrel.And{
 		squirrel.Eq{"dep.id": input.DepartmentID},
-		squirrel.Eq{"dd.is_active": true},
+		squirrel.Eq{"dd.is_active": input.IsActive},
 	})
 
 	return stmt

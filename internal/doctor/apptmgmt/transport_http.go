@@ -27,8 +27,8 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	))
 
 	router.Methods(http.MethodPatch).Path("/{id}").Handler(kithttp.NewServer(
-		endpoints.updateAppointment,
-		decodeUpdateAppointment,
+		endpoints.setAppointmentStatus,
+		decodeSetAppointmentStatus,
 		kithttp.EncodeJSONResponse,
 		options...,
 	))
@@ -62,7 +62,7 @@ func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{},
 	return GetManyAppointmentsInput{DoctorDepartmentID: docDepId}, nil
 }
 
-func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
+func decodeSetAppointmentStatus(_ context.Context, r *http.Request) (interface{}, error) {
 	apptId, ok := mux.Vars(r)["id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
@@ -73,7 +73,7 @@ func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, e
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	var input UpdateAppointmentInput
+	var input SetAppointmentStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")

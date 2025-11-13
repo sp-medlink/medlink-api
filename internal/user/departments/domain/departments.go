@@ -28,6 +28,7 @@ type GetDepartmentInput struct {
 
 type GetManyDepartmentsInput struct {
 	OrganizationID string
+	IsActive       bool
 }
 
 var (

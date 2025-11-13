@@ -68,7 +68,7 @@ func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.Select
 
 	stmt = stmt.Where(squirrel.And{
 		squirrel.Eq{"d.org_id": input.OrganizationID},
-		squirrel.Eq{"d.is_active": true},
+		squirrel.Eq{"d.is_active": input.IsActive},
 	})
 
 	return stmt

@@ -71,7 +71,7 @@ func selectManyOrganizations(input domain.GetManyOrganizationsInput) squirrel.Se
 		"o.updated_at",
 	).From("organizations o")
 
-	stmt = stmt.Where(squirrel.Eq{"o.is_active": true})
+	stmt = stmt.Where(squirrel.Eq{"o.is_active": input.IsActive})
 
 	return stmt
 }

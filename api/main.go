@@ -24,6 +24,8 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/appointments"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/departments"
+	"github.com/sp-medlink/medlink-api/internal/user/docappts"
+	"github.com/sp-medlink/medlink-api/internal/user/docschedule"
 	"github.com/sp-medlink/medlink-api/internal/user/doctors"
 	"github.com/sp-medlink/medlink-api/internal/user/login"
 	"github.com/sp-medlink/medlink-api/internal/user/organizations"
@@ -110,8 +112,16 @@ func main() {
 			doctors.WithPostgres(deps.postgres),
 		)
 
-		apptsSvc = appointments.NewService(
+		appointmentsSvc = appointments.NewService(
 			appointments.WithPostgres(deps.postgres),
+		)
+
+		docScheduleSvc = docschedule.NewService(
+			docschedule.WithPostgres(deps.postgres),
+		)
+
+		docAppointmentsSvc = docappts.NewService(
+			docappts.WithPostgres(deps.postgres),
 		)
 	)
 
@@ -210,9 +220,21 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	docschedule.RegisterHTTPHandlers(
+		router.PathPrefix("/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/schedule").Subrouter(),
+		docschedule.MakeEndpoints(docScheduleSvc, dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	docappts.RegisterHTTPHandlers(
+		router.PathPrefix("/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/appointments").Subrouter(),
+		docappts.MakeEndpoints(docAppointmentsSvc, dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
 	appointments.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/appointments").Subrouter(),
-		appointments.MakeEndpoints(apptsSvc, dynamic.RequireUserMiddleware()),
+		appointments.MakeEndpoints(appointmentsSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
