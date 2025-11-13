@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS orgs_admins (
     admin_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (org_id, user_id)
+    PRIMARY KEY (org_id, admin_id)
 );
 
 CREATE TABLE IF NOT EXISTS departments (

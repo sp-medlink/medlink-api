@@ -1,3 +1,8 @@
+// @title Medlink Backend API
+// @version 1.0
+// @description API for scheduling appointments with doctors.
+// @BasePath /
+
 package main
 
 import (
@@ -33,6 +38,9 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
+
+	_ "github.com/sp-medlink/medlink-api/docs"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func main() {
@@ -238,6 +246,7 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.RequestAuthenticator).Then(router)
 	addr := ":" + conf.Port
 	server := &http.Server{
