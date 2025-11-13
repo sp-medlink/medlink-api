@@ -38,6 +38,7 @@ func createUser(input domain.CreateUserInput) squirrel.InsertBuilder {
 	return pgxhelper.Builder.
 		Insert("users").
 		SetMap(squirrel.Eq{
+			"avatar_path":  input.AvatarPath,
 			"first_name":   input.FirstName,
 			"last_name":    input.LastName,
 			"iin":          input.IIN,

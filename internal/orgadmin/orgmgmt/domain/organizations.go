@@ -30,6 +30,7 @@ type Organization struct {
 }
 
 type CreateOrganizationInput struct {
+	AvatarPath   string
 	Name         string
 	UIN          string
 	Address      string

@@ -21,6 +21,7 @@ type User struct {
 }
 
 type CreateUserInput struct {
+	AvatarPath     string
 	FirstName      string
 	LastName       string
 	IIN            string

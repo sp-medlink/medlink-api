@@ -7,8 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -21,9 +21,9 @@ type Service interface {
 
 type service struct {
 	pg            *pgxpool.Pool
-	organizations domain2.OrganizationsRepository
-	orgsAdmins    domain2.OrgsAdminsRepository
-	usersRoles    domain2.UsersRolesRepository
+	organizations domain.OrganizationsRepository
+	orgsAdmins    domain.OrgsAdminsRepository
+	usersRoles    domain.UsersRolesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -42,13 +42,14 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.pg = pg
-		d.organizations = adapters2.NewOrganizationsRepositoryPg(pg)
-		d.orgsAdmins = adapters2.NewOrgsAdminsRepositoryPg(pg)
-		d.usersRoles = adapters2.NewUsersRolesRepositoryPg(pg)
+		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
+		d.orgsAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
+		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
 	}
 }
 
 type CreateOrganizationInput struct {
+	AvatarPath   string `json:"avatar_path"`
 	Name         string `json:"name"`
 	UIN          string `json:"uin"`
 	Address      string `json:"address"`
@@ -65,7 +66,8 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 	var orgId string
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		orgId, err := s.organizations.Create(ctx, tx, domain2.CreateOrganizationInput{
+		orgId, err := s.organizations.Create(ctx, tx, domain.CreateOrganizationInput{
+			AvatarPath:   input.AvatarPath,
 			Name:         input.Name,
 			UIN:          input.UIN,
 			Address:      input.Address,
@@ -77,29 +79,29 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) {
 				if pgErr.Code == "23505" {
-					return domain2.ErrOrgExists
+					return domain.ErrOrgExists
 				}
 			}
 
 			return err
 		}
 
-		if err := s.orgsAdmins.Create(ctx, tx, domain2.CreateOrgAdminInput{
+		if err := s.orgsAdmins.Create(ctx, tx, domain.CreateOrgAdminInput{
 			OrganizationID: orgId,
 			AdminID:        auth.GetCurrentUser(ctx).ID,
 		}); err != nil {
 			return err
 		}
 
-		userRole, err := s.usersRoles.GetOne(ctx, tx, domain2.GetUserRoleInput{
+		userRole, err := s.usersRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
 			UserID: auth.GetCurrentUser(ctx).ID,
 			RoleID: 3,
 		})
-		if err != nil && !errors.Is(err, domain2.ErrUserRoleNotFound) {
+		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 			return err
 		}
 		if userRole == nil {
-			if err := s.usersRoles.Create(ctx, tx, domain2.CreateUserRoleInput{
+			if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 				UserID: auth.GetCurrentUser(ctx).ID,
 				RoleID: 3,
 			}); err != nil {
@@ -120,11 +122,11 @@ type GetOrganizationInput struct {
 }
 
 type GetOrganizationResponse struct {
-	Organization *domain2.Organization `json:"organization"`
+	Organization *domain.Organization `json:"organization"`
 }
 
 func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInput) (*GetOrganizationResponse, error) {
-	org, err := s.organizations.GetOne(ctx, domain2.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -133,11 +135,11 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 }
 
 type GetManyOrganizationsResponse struct {
-	Organizations []*domain2.Organization `json:"organizations"`
+	Organizations []*domain.Organization `json:"organizations"`
 }
 
 func (s *service) GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error) {
-	orgs, err := s.organizations.GetMany(ctx, domain2.GetManyOrganizationsInput{AdminID: auth.GetCurrentUser(ctx).ID})
+	orgs, err := s.organizations.GetMany(ctx, domain.GetManyOrganizationsInput{AdminID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		return nil, err
 	}

@@ -38,6 +38,7 @@ func createOrganization(input domain.CreateOrganizationInput) squirrel.InsertBui
 	return pgxhelper.Builder.
 		Insert("organizations").
 		SetMap(squirrel.Eq{
+			"avatar_path":   input.AvatarPath,
 			"name":          input.Name,
 			"uin":           input.UIN,
 			"address":       input.Address,
