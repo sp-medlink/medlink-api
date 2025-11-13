@@ -11,16 +11,16 @@ import (
 	"github.com/ory/herodot"
 )
 
-// RegisterHTTPHandlers godoc
+// Register godoc
 // @Summary Register a new user
 // @Description Creates a new user account in the system
-// @Tags auth
+// @Tags User Signup/Signin
 // @Accept json
 // @Produce json
 // @Param request body SignUpInput true "User registration data"
-// @Success 201 {object} SignUpResponse
+// @Success 200 {object} SignUpResponse
 // @Failure 400 {object} map[string]string
-// @Router /signup [post]
+// @Router /user/signup [post]
 func signupHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -33,13 +33,13 @@ func signupHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) 
 // SignIn godoc
 // @Summary Authenticate user
 // @Description Logs in a user and returns a JWT token
-// @Tags auth
+// @Tags User Signup/Signin
 // @Accept json
 // @Produce json
 // @Param request body SignInInput true "Login credentials"
 // @Success 200 {object} SignInResponse
 // @Failure 400 {object} map[string]string
-// @Router /login [post]
+// @Router /user/login [post]
 func loginHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

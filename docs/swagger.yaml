@@ -20,6 +20,8 @@ definitions:
     properties:
       address:
         type: string
+      avatar_path:
+        type: string
       birth_date:
         type: string
       email:
@@ -48,7 +50,7 @@ info:
   title: Medlink Backend API
   version: "1.0"
 paths:
-  /login:
+  /user/login:
     post:
       consumes:
       - application/json
@@ -75,8 +77,8 @@ paths:
             type: object
       summary: Authenticate user
       tags:
-      - auth
-  /signup:
+      - User Signup/Signin
+  /user/signup:
     post:
       consumes:
       - application/json
@@ -91,8 +93,8 @@ paths:
       produces:
       - application/json
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK
           schema:
             $ref: '#/definitions/login.SignUpResponse'
         "400":
@@ -103,5 +105,5 @@ paths:
             type: object
       summary: Register a new user
       tags:
-      - auth
+      - User Signup/Signin
 swagger: "2.0"

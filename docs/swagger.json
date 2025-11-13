@@ -8,7 +8,7 @@
     },
     "basePath": "/",
     "paths": {
-        "/login": {
+        "/user/login": {
             "post": {
                 "description": "Logs in a user and returns a JWT token",
                 "consumes": [
@@ -18,7 +18,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "auth"
+                    "User Signup/Signin"
                 ],
                 "summary": "Authenticate user",
                 "parameters": [
@@ -51,7 +51,7 @@
                 }
             }
         },
-        "/signup": {
+        "/user/signup": {
             "post": {
                 "description": "Creates a new user account in the system",
                 "consumes": [
@@ -61,7 +61,7 @@
                     "application/json"
                 ],
                 "tags": [
-                    "auth"
+                    "User Signup/Signin"
                 ],
                 "summary": "Register a new user",
                 "parameters": [
@@ -76,8 +76,8 @@
                     }
                 ],
                 "responses": {
-                    "201": {
-                        "description": "Created",
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/login.SignUpResponse"
                         }
@@ -125,6 +125,9 @@
             "type": "object",
             "properties": {
                 "address": {
+                    "type": "string"
+                },
+                "avatar_path": {
                     "type": "string"
                 },
                 "birth_date": {
