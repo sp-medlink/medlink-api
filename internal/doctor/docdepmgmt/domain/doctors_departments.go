@@ -2,6 +2,7 @@ package domain
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
@@ -14,17 +15,17 @@ type DoctorsDepartmentsRepository interface {
 }
 
 type DoctorDepartment struct {
-	ID               string  `json:"id"`
-	DepartmentID     string  `json:"department_id"`
-	DepartmentName   string  `json:"department_name"`
-	OrganizationID   string  `json:"organization_id"`
-	OrganizationName string  `json:"organization_name"`
-	Position         string  `json:"position"`
-	Description      string  `json:"description"`
-	Rating           float64 `json:"rating"`
-	IsActive         bool    `json:"is_active"`
-	CreatedAt        string  `json:"created_at"`
-	UpdatedAt        string  `json:"updated_at"`
+	ID               string    `json:"id"`
+	DepartmentID     string    `json:"department_id"`
+	DepartmentName   string    `json:"department_name"`
+	OrganizationID   string    `json:"organization_id"`
+	OrganizationName string    `json:"organization_name"`
+	Position         string    `json:"position"`
+	Description      string    `json:"description"`
+	Rating           float64   `json:"rating"`
+	IsActive         bool      `json:"is_active"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 type CreateDoctorDepartmentInput struct {

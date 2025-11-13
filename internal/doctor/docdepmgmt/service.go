@@ -1,4 +1,4 @@
-package docdep
+package docdepmgmt
 
 import (
 	"context"
@@ -7,8 +7,8 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
-	"github.com/sp-medlink/medlink-api/internal/doctor/docdep/adapters"
-	"github.com/sp-medlink/medlink-api/internal/doctor/docdep/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/docdepmgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/docdepmgmt/domain"
 )
 
 type Service interface {

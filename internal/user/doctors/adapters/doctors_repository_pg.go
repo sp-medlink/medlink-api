@@ -9,12 +9,6 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
-/*
-!!!
-!!! TODO: DODELAT' PG QUERIES !!!
-!!!
-*/
-
 type DoctorsRepositoryPg struct {
 	pg *pgxpool.Pool
 }

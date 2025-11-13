@@ -1,4 +1,4 @@
-package schedule
+package schedulemgmt
 
 import (
 	"context"
@@ -14,8 +14,8 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDoctorSchedule:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("schedule.createDoctorSchedule"))(newEndpointCreateDoctorSchedule(s)),
-		getManyDoctorsSchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("schedule.getManyDoctorsSchedule"))(newEndpointGetManyDoctorsSchedule(s)),
+		createDoctorSchedule:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("schedulemgmt.createDoctorSchedule"))(newEndpointCreateDoctorSchedule(s)),
+		getManyDoctorsSchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("schedulemgmt.getManyDoctorsSchedule"))(newEndpointGetManyDoctorsSchedule(s)),
 	}
 }
 

@@ -1,4 +1,4 @@
-package schedule
+package schedulemgmt
 
 import (
 	"context"

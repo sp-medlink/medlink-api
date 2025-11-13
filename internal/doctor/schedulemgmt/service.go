@@ -1,4 +1,4 @@
-package schedule
+package schedulemgmt
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/doctor/schedule/adapters"
-	"github.com/sp-medlink/medlink-api/internal/doctor/schedule/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/schedulemgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/schedulemgmt/domain"
 )
 
 type Service interface {

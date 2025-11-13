@@ -14,10 +14,11 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
+	"github.com/sp-medlink/medlink-api/internal/doctor/apptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
-	"github.com/sp-medlink/medlink-api/internal/doctor/docdep"
+	"github.com/sp-medlink/medlink-api/internal/doctor/docdepmgmt"
 	"github.com/sp-medlink/medlink-api/internal/doctor/personaldoc"
-	"github.com/sp-medlink/medlink-api/internal/doctor/schedule"
+	"github.com/sp-medlink/medlink-api/internal/doctor/schedulemgmt"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -84,12 +85,16 @@ func main() {
 			personaldoc.WithPostgres(deps.postgres),
 		)
 
-		docDepMgmtSvc = docdep.NewService(
-			docdep.WithPostgres(deps.postgres),
+		docDepMgmtSvc = docdepmgmt.NewService(
+			docdepmgmt.WithPostgres(deps.postgres),
 		)
 
-		docScheduleMgmtSvc = schedule.NewService(
-			schedule.WithPostgres(deps.postgres),
+		docScheduleMgmtSvc = schedulemgmt.NewService(
+			schedulemgmt.WithPostgres(deps.postgres),
+		)
+
+		docApptMgmtSvc = apptmgmt.NewService(
+			apptmgmt.WithPostgres(deps.postgres),
 		)
 
 		orgsSvc = organizations.NewService(
@@ -158,17 +163,25 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	docdep.RegisterHTTPHandlers(
+	docdepmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/doctor/departments").Subrouter(),
-		docdep.MakeEndpoints(docDepMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		docdepmgmt.MakeEndpoints(docDepMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.DoctorAuthMiddleware(docAuthSvc)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	schedule.RegisterHTTPHandlers(
+	schedulemgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/doctor/departments/{doc_dep_id}/schedule").Subrouter(),
-		schedule.MakeEndpoints(docScheduleMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		schedulemgmt.MakeEndpoints(docScheduleMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	apptmgmt.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/doctor/departments/{doc_dep_id}/appointments").Subrouter(),
+		apptmgmt.MakeEndpoints(docApptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),

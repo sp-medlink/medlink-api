@@ -1,0 +1,94 @@
+package apptmgmt
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/internal/doctor/apptmgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/apptmgmt/domain"
+)
+
+type Service interface {
+	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
+	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
+	UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error
+}
+
+type service struct {
+	appointments domain.AppointmentsRepository
+}
+
+var _ Service = (*service)(nil)
+
+func NewService(opts ...option) *service {
+	svc := &service{}
+	for _, opt := range opts {
+		opt(svc)
+	}
+
+	return svc
+}
+
+type option func(*service)
+
+func WithPostgres(pg *pgxpool.Pool) option {
+	return func(d *service) {
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+	}
+}
+
+type GetAppointmentInput struct {
+	AppointmentID string `json:"appointment_id"`
+}
+
+type GetAppointmentResponse struct {
+	Appointment *domain.Appointment `json:"appointment"`
+}
+
+func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
+	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetAppointmentResponse{Appointment: appt}, nil
+}
+
+type GetManyAppointmentsInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+type GetManyAppointmentsResponse struct {
+	Appointments []*domain.Appointment `json:"appointments"`
+}
+
+func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error) {
+	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetManyAppointmentsResponse{Appointments: appts}, nil
+}
+
+type UpdateAppointmentInput struct {
+	AppointmentID string `json:"appointment_id"`
+	IsOnSchedule  bool   `json:"is_on_schedule"`
+}
+
+func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error {
+	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	if err != nil {
+		return err
+	}
+
+	if appt.IsOnSchedule == input.IsOnSchedule {
+		return herodot.ErrConflict.WithReason("Appointment already has the given status")
+	}
+
+	return s.appointments.Update(ctx, domain.UpdateAppointmentInput{
+		AppointmentID: input.AppointmentID,
+		IsOnSchedule:  input.IsOnSchedule,
+	})
+}

@@ -1,4 +1,4 @@
-package docdep
+package docdepmgmt
 
 import (
 	"context"

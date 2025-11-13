@@ -25,8 +25,8 @@ type Organization struct {
 	WorkingHours string    `json:"working_hours"`
 	Rating       float64   `json:"rating"`
 	IsActive     bool      `json:"is_active"`
-	CreatedAt    string    `json:"created_at"`
-	UpdatedAt    string    `json:"updated_at"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 type CreateOrganizationInput struct {
@@ -47,6 +47,6 @@ type GetManyOrganizationsInput struct {
 }
 
 var (
-	ErrOrgExists   = herodot.ErrConflict.WithReason("DATABASE: Organization exists")
-	ErrOrgNotFound = herodot.ErrNotFound.WithReason("DATABASE: Organization not found")
+	ErrOrgExists   = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
+	ErrOrgNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
 )

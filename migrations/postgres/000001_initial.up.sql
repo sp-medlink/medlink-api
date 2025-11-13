@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS appointments (
     doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     date DATE NOT NULL,
     time TIME NOT NULL,
-    is_scheduled BOOLEAN NOT NULL DEFAULT TRUE,
+    is_on_schedule BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (doctor_dep_id, date, time)

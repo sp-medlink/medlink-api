@@ -1,4 +1,4 @@
-package docdep
+package docdepmgmt
 
 import (
 	"context"
@@ -15,9 +15,9 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDoctorDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docdep.createDoctorDepartment"))(newEndpointCreateDoctorDepartment(s)),
-		getDoctorDepartment:       kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docdep.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
-		getManyDoctorsDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docdep.getManyDoctorsDepartments"))(newEndpointGetManyDoctorsDepartments(s)),
+		createDoctorDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docdepmgmt.createDoctorDepartment"))(newEndpointCreateDoctorDepartment(s)),
+		getDoctorDepartment:       kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docdepmgmt.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
+		getManyDoctorsDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docdepmgmt.getManyDoctorsDepartments"))(newEndpointGetManyDoctorsDepartments(s)),
 	}
 }
 
