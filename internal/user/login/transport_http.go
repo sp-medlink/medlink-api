@@ -14,7 +14,7 @@ import (
 // Register godoc
 // @Summary Register a new user
 // @Description Creates a new user account in the system
-// @Tags User Signup/Signin
+// @Tags [USERS] Sign Up & Sign In
 // @Accept json
 // @Produce json
 // @Param request body SignUpInput true "User registration data"
@@ -33,7 +33,7 @@ func signupHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) 
 // SignIn godoc
 // @Summary Authenticate user
 // @Description Logs in a user and returns a JWT token
-// @Tags User Signup/Signin
+// @Tags [USERS] Sign Up & Sign In
 // @Accept json
 // @Produce json
 // @Param request body SignInInput true "Login credentials"
