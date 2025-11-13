@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -12,27 +13,47 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodPost).Path("").Handler(kithttp.NewServer(
-		endpoints.createDoctorDepartment,
+// createDoctorDepartmentHandler godoc
+// @Summary Assign myself (doctor) to a department
+// @Description Assign myself (doctor) to a department
+// @Tags [DOCTORS] Doctors-Departments Management
+// @Accept json
+// @Produce json
+// @Param request body SetAppointmentStatusInput
+// @Success 200 {object} nil
+// @Failure 400 {object} map[string]string
+// @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [get]
+func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		decodeCreateDoctorDepartment,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
 
-	router.Methods(http.MethodGet).Path("/{id}").Handler(kithttp.NewServer(
-		endpoints.getDoctorDepartment,
+func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		decodeGetDoctorDepartment,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
 
-	router.Methods(http.MethodGet).Path("").Handler(kithttp.NewServer(
-		endpoints.getManyDoctorsDepartments,
+func getManyDoctorsDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		kithelper.EmptyRequest,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
+
+func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
+	router.Methods(http.MethodPost).Path("").Handler(createDoctorDepartmentHandler(endpoints.createDoctorDepartment, options...))
+	router.Methods(http.MethodGet).Path("/{id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
+	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorsDepartmentsHandler(endpoints.getManyDoctorsDepartments, options...))
 }
 
 func decodeCreateDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {

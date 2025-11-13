@@ -59,7 +59,7 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 // @Param request body SetAppointmentStatusInput
 // @Success 200 {object} nil
 // @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [get]
+// @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [patch]
 func setAppointmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
