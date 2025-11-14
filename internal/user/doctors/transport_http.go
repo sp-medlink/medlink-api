@@ -4,26 +4,48 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
 )
 
-func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/{doc_dep_id}").Handler(kithttp.NewServer(
-		endpoints.getDoctor,
+// swagger:route GET /organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id} USERS.Doctors getDoctor
+//
+// # Get info on a doctor
+//
+// Responses:
+//
+//	200: getDoctorResponse
+func getDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		decodeGetDoctor,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
 
-	router.Methods(http.MethodGet).Path("").Handler(kithttp.NewServer(
-		endpoints.getManyDoctors,
+// swagger:route GET /organizations/{org_id}/departments/{dep_id}/doctors USERS.Doctors getManyDoctors
+//
+// # Get all doctors of a department
+//
+// Responses:
+//
+//	200: getManyDoctorsResponse
+func getManyDoctorsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		decodeGetManyDoctors,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
+
+func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
+	router.Methods(http.MethodGet).Path("/{doc_dep_id}").Handler(getDoctorHandler(endpoints.getDoctor, options...))
+	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorsHandler(endpoints.getManyDoctors, options...))
 }
 
 func decodeGetDoctor(_ context.Context, r *http.Request) (interface{}, error) {
