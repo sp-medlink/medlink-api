@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -11,20 +12,41 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/{id}").Handler(kithttp.NewServer(
-		endpoints.getOrganization,
+// swagger:route GET /organizations/{org_id} USERS.Organizations getOrganization
+//
+// # Get info on an organization
+//
+// Responses:
+//
+//	200: getOrganizationResponse
+func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		decodeGetOrganization,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
 
-	router.Methods(http.MethodGet).Path("").Handler(kithttp.NewServer(
-		endpoints.getManyOrganizations,
+// swagger:route GET /organizations USERS.Organizations getManyOrganizations
+//
+// # Get all existing organizations
+//
+// Responses:
+//
+//	200: getManyOrganizationsResponse
+func getManyOrganizationsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
 		kithelper.EmptyRequest,
 		kithttp.EncodeJSONResponse,
 		options...,
-	))
+	)
+}
+
+func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
+	router.Methods(http.MethodGet).Path("/{id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
+	router.Methods(http.MethodGet).Path("").Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
 }
 
 func decodeGetOrganization(_ context.Context, r *http.Request) (interface{}, error) {
