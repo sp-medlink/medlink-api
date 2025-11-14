@@ -12,17 +12,13 @@ import (
 	"github.com/ory/herodot"
 )
 
-// createDepartmentHandler godoc
-// @Summary Create department for organization
-// @Description Create a department for one of my organizations
-// @Tags [ORGANIZATION ADMINS] Departments Management
-// @Accept json
-// @Produce json
-// @Param name body string true "Name"
-// @Param code body string true "Code"
-// @Success 200 {object} CreateDepartmentResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/organizations/{org_id}/departments [post]
+// swagger:route POST /user/me/organizations/{org_id}/departments ORGANIZATION-ADMINS createDepartment
+//
+// # Create a department for one of my organizations
+//
+// Responses:
+//
+//	200: createDepartmentResponse
 func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -32,14 +28,13 @@ func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// getDepartmentHandler godoc
-// @Summary Get info on a department
-// @Description Get info on a department of one of my organizations
-// @Tags [ORGANIZATION ADMINS] Departments Management
-// @Produce json
-// @Success 200 {object} GetDepartmentResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/organizations/{org_id}/departments/{dep_id} [get]
+// swagger:route GET /user/me/organizations/{org_id}/departments/{dep_id} ORGANIZATION-ADMINS getDepartment
+//
+// # Get info on a department of one of my organizations
+//
+// Responses:
+//
+//	200: getDepartmentResponse
 func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -49,14 +44,13 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 	)
 }
 
-// getManyDepartmentsHandler godoc
-// @Summary Get all departments of an organization
-// @Description Get all departments of one of my organizations
-// @Tags [ORGANIZATION ADMINS] Departments Management
-// @Produce json
-// @Success 200 {object} GetManyDepartmentsResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/organizations/{org_id}/departments [get]
+// swagger:route GET /user/me/organizations/{org_id}/departments ORGANIZATION-ADMINS getManyDepartments
+//
+// # Get all departments of one of my organizations
+//
+// Responses:
+//
+//	200: getManyDepartmentsResponse
 func getManyDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

@@ -1,0 +1,359 @@
+{
+  "swagger": "2.0",
+  "paths": {
+    "/user/me/organizations": {
+      "get": {
+        "tags": [
+          "ORGANIZATION-ADMINS"
+        ],
+        "summary": "Get all my organizations",
+        "operationId": "getManyOrganizations",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyOrganizationsResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ORGANIZATION-ADMINS"
+        ],
+        "summary": "Create an organization",
+        "operationId": "createOrganization",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateOrganizationInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/createOrganizationResponse"
+          }
+        }
+      }
+    },
+    "/user/me/organizations/{org_id}": {
+      "get": {
+        "tags": [
+          "ORGANIZATION-ADMINS"
+        ],
+        "summary": "Get info on one of my organizations",
+        "operationId": "getOrganization",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getOrganizationResponse"
+          }
+        }
+      }
+    },
+    "/user/me/organizations/{org_id}/departments": {
+      "get": {
+        "tags": [
+          "ORGANIZATION-ADMINS"
+        ],
+        "summary": "Get all departments of one of my organizations",
+        "operationId": "getManyDepartments",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDepartmentsResponse"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ORGANIZATION-ADMINS"
+        ],
+        "summary": "Create a department for one of my organizations",
+        "operationId": "createDepartment",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateDepartmentInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/createDepartmentResponse"
+          }
+        }
+      }
+    },
+    "/user/me/organizations/{org_id}/departments/{dep_id}": {
+      "get": {
+        "tags": [
+          "ORGANIZATION-ADMINS"
+        ],
+        "summary": "Get info on a department of one of my organizations",
+        "operationId": "getDepartment",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDepartmentResponse"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "CreateDepartmentInput": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "x-go-name": "Code"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+    },
+    "CreateDepartmentResponse": {
+      "type": "object",
+      "properties": {
+        "department_id": {
+          "type": "string",
+          "x-go-name": "DepartmentID"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+    },
+    "CreateOrganizationInput": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "launch_date": {
+          "type": "string",
+          "x-go-name": "LaunchDate"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "uin": {
+          "type": "string",
+          "x-go-name": "UIN"
+        },
+        "working_hours": {
+          "type": "string",
+          "x-go-name": "WorkingHours"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+    },
+    "CreateOrganizationResponse": {
+      "type": "object",
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+    },
+    "Department": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "x-go-name": "Code"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        },
+        "organization_name": {
+          "type": "string",
+          "x-go-name": "OrganizationName"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt/domain"
+    },
+    "GetDepartmentResponse": {
+      "type": "object",
+      "properties": {
+        "department": {
+          "$ref": "#/definitions/Department"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+    },
+    "GetManyDepartmentsResponse": {
+      "type": "object",
+      "properties": {
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Department"
+          },
+          "x-go-name": "Departments"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+    },
+    "GetManyOrganizationsResponse": {
+      "type": "object",
+      "properties": {
+        "organizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Organization"
+          },
+          "x-go-name": "Organizations"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+    },
+    "GetOrganizationResponse": {
+      "type": "object",
+      "properties": {
+        "organization": {
+          "$ref": "#/definitions/Organization"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "launch_date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "LaunchDate"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "rating": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "Rating"
+        },
+        "uin": {
+          "type": "string",
+          "x-go-name": "UIN"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "working_hours": {
+          "type": "string",
+          "x-go-name": "WorkingHours"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/domain"
+    }
+  },
+  "responses": {
+    "createDepartmentResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/CreateDepartmentResponse"
+      }
+    },
+    "createOrganizationResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/CreateOrganizationResponse"
+      }
+    },
+    "getDepartmentResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDepartmentResponse"
+      }
+    },
+    "getManyDepartmentsResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDepartmentsResponse"
+      }
+    },
+    "getManyOrganizationsResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyOrganizationsResponse"
+      }
+    },
+    "getOrganizationResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetOrganizationResponse"
+      }
+    }
+  }
+}

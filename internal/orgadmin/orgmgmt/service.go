@@ -48,6 +48,14 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
+// swagger:parameters createOrganization
+type createOrganizationParams struct {
+	// in: body
+	// required: true
+	Body CreateOrganizationInput
+}
+
+// swagger:model
 type CreateOrganizationInput struct {
 	AvatarPath   string `json:"avatar_path"`
 	Name         string `json:"name"`
@@ -58,6 +66,13 @@ type CreateOrganizationInput struct {
 	WorkingHours string `json:"working_hours"`
 }
 
+// swagger:response createOrganizationResponse
+type createOrganizationResponseWrapper struct {
+	// in: body
+	Body CreateOrganizationResponse
+}
+
+// swagger:model
 type CreateOrganizationResponse struct {
 	OrganizationID string `json:"organization_id"`
 }
@@ -121,6 +136,13 @@ type GetOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
+// swagger:response getOrganizationResponse
+type getOrganizationResponseWrapper struct {
+	// in: body
+	Body GetOrganizationResponse
+}
+
+// swagger:model
 type GetOrganizationResponse struct {
 	Organization *domain.Organization `json:"organization"`
 }
@@ -134,6 +156,13 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 	return &GetOrganizationResponse{Organization: org}, nil
 }
 
+// swagger:response getManyOrganizationsResponse
+type getManyOrganizationsResponseWrapper struct {
+	// in: body
+	Body GetManyOrganizationsResponse
+}
+
+// swagger:model
 type GetManyOrganizationsResponse struct {
 	Organizations []*domain.Organization `json:"organizations"`
 }

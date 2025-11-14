@@ -13,22 +13,13 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// createOrganizationHandler godoc
-// @Summary Create organization
-// @Description Create an organization
-// @Tags [ORGANIZATION ADMINS] Organizations Management
-// @Accept json
-// @Produce json
-// @Param avatar_path body string true "AvatarPath"
-// @Param name body string true "Name"
-// @Param uin body string true "UIN"
-// @Param address body string true "Address"
-// @Param phone_number body string true "PhoneNumber"
-// @Param launch_date body string true "LaunchDate"
-// @Param working_hours body string true "WorkingHours"
-// @Success 200 {object} CreateOrganizationResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/organizations [get]
+// swagger:route POST /user/me/organizations ORGANIZATION-ADMINS createOrganization
+//
+// # Create an organization
+//
+// Responses:
+//
+//	200: createOrganizationResponse
 func createOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -38,14 +29,13 @@ func createOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// getOrganizationHandler godoc
-// @Summary Get info on an organization
-// @Description Get info on one of my organizations
-// @Tags [ORGANIZATION ADMINS] Organizations Management
-// @Produce json
-// @Success 200 {object} GetOrganizationResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/organizations/{org_id} [get]
+// swagger:route GET /user/me/organizations/{org_id} ORGANIZATION-ADMINS getOrganization
+//
+// # Get info on one of my organizations
+//
+// Responses:
+//
+//	200: getOrganizationResponse
 func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -55,14 +45,13 @@ func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// getManyOrganizationsHandler godoc
-// @Summary Get all my organizations
-// @Description Get all organizations I manage
-// @Tags [ORGANIZATION ADMINS] Organizations Management
-// @Produce json
-// @Success 200 {object} GetManyOrganizationsResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/organizations [get]
+// swagger:route GET /user/me/organizations ORGANIZATION-ADMINS getManyOrganizations
+//
+// # Get all my organizations
+//
+// Responses:
+//
+//	200: getManyOrganizationsResponse
 func getManyOrganizationsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

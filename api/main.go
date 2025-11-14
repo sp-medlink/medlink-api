@@ -38,9 +38,6 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
-
-	_ "github.com/sp-medlink/medlink-api/docs"
-	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func main() {
@@ -246,7 +243,9 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
+	swaggerFs := http.FileServer(http.Dir("./swagger-ui"))
+	router.PathPrefix("/swagger/").Handler(http.StripPrefix("/swagger/", swaggerFs))
+
 	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.RequestAuthenticator).Then(router)
 	addr := ":" + conf.Port
 	server := &http.Server{
