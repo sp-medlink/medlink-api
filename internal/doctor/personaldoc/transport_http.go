@@ -12,23 +12,23 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/doctor DOCTORS.Profile createDoctor
+// swagger-ui:route POST /user/me/doctor DOCTORS.Profile createDoctor
 //
 // # Create a doctor profile for myself
 //
 // Responses:
 //
-//	200: createDoctorResponse
+//	200:
 func createDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
 		decodeCreateDoctor,
-		kithttp.EncodeJSONResponse,
+		kithelper.EmptyResponse,
 		options...,
 	)
 }
 
-// swagger:route GET /user/me/doctor DOCTORS.Profile getDoctor
+// swagger-ui:route GET /user/me/doctor DOCTORS.Profile getDoctor
 //
 // # Get my doctor profile
 //

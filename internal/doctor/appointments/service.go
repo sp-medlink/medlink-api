@@ -42,13 +42,13 @@ type GetAppointmentInput struct {
 	AppointmentID string `json:"appointment_id"`
 }
 
-// swagger:response getAppointmentResponse
+// swagger-ui:response getAppointmentResponse
 type getAppointmentResponseWrapper struct {
 	// in: body
 	Body GetAppointmentResponse
 }
 
-// swagger:model
+// swagger-ui:model GetUserAppointmentResponse
 type GetAppointmentResponse struct {
 	Appointment *domain.Appointment `json:"appointment"`
 }
@@ -66,13 +66,13 @@ type GetManyAppointmentsInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getManyAppointmentsResponse
+// swagger-ui:response getManyAppointmentsResponse
 type getManyAppointmentsResponseWrapper struct {
 	// in: body
 	Body GetManyAppointmentsResponse
 }
 
-// swagger:model
+// swagger-ui:model GetManyUserAppointmentsResponse
 type GetManyAppointmentsResponse struct {
 	Appointments []*domain.Appointment `json:"appointments"`
 }
@@ -89,14 +89,14 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 	return &GetManyAppointmentsResponse{Appointments: appts}, nil
 }
 
-// swagger:parameters setAppointmentStatus
+// swagger-ui:parameters setAppointmentStatus
 type setAppointmentStatusParamsWrapper struct {
 	// in: body
 	// required: true
 	Body SetAppointmentStatusParams
 }
 
-// swagger:model
+// swagger-ui:model
 type SetAppointmentStatusParams struct {
 	IsOnSchedule bool `json:"is_on_schedule"`
 }

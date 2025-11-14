@@ -9,7 +9,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/me USERS.Profile getPersonalProfile
+// swagger-ui:route GET /user/me USERS.Profile getPersonalProfile
 //
 // # Get info on my user profile
 //

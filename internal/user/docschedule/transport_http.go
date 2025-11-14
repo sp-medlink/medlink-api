@@ -11,7 +11,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/schedule USERS.DoctorSchedule getManyDoctorsSchedule
+// swagger-ui:route GET /organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/schedule USERS.DoctorSchedule getManyDoctorsSchedule
 //
 // # Get schedule of a doctor
 //

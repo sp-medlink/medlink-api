@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/doctor/departments DOCTORS.Departments createDoctorDepartment
+// swagger-ui:route POST /user/me/doctor/departments DOCTORS.Departments createDoctorDepartment
 //
 // # Assign myself to a department
 //
@@ -29,7 +29,7 @@ func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route GET /user/me/doctor/departments/{doc_dep_id} DOCTORS.Departments getDoctorDepartment
+// swagger-ui:route GET /user/me/doctor/departments/{doc_dep_id} DOCTORS.Departments getDoctorDepartment
 //
 // # Get info on a department I'm assigned to
 //
@@ -45,7 +45,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route GET /user/me/doctor/departments DOCTORS.Departments getManyDoctorsDepartments
+// swagger-ui:route GET /user/me/doctor/departments DOCTORS.Departments getManyDoctorsDepartments
 //
 // # Get all departments I'm assigned to
 //

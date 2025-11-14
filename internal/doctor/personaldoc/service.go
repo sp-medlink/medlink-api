@@ -14,7 +14,7 @@ import (
 )
 
 type Service interface {
-	CreateDoctor(ctx context.Context, input CreateDoctorInput) (*CreateDoctorResponse, error)
+	CreateDoctor(ctx context.Context, input CreateDoctorInput) error
 	GetDoctor(ctx context.Context) (*GetDoctorResponse, error)
 }
 
@@ -45,34 +45,21 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:parameters createDoctor
+// swagger-ui:parameters createDoctor
 type createDoctorParams struct {
 	// in: body
 	// required: true
 	Body CreateDoctorInput
 }
 
-// swagger:model
+// swagger-ui:model
 type CreateDoctorInput struct {
 	Experience string `json:"experience"`
 }
 
-// swagger:response createDoctorResponse
-type createDoctorResponseWrapper struct {
-	// in: body
-	Body CreateDoctorResponse
-}
-
-// swagger:model
-type CreateDoctorResponse struct {
-	DoctorID string `json:"doctor_id"`
-}
-
-func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*CreateDoctorResponse, error) {
-	var docId string
-
+func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) error {
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		id, err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
+		_, err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
 			UserID:     auth.GetCurrentUser(ctx).ID,
 			Experience: input.Experience,
 		})
@@ -86,8 +73,6 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 
 			return err
 		}
-
-		docId = id
 
 		userRole, err := s.usersRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
 			UserID: auth.GetCurrentUser(ctx).ID,
@@ -107,19 +92,19 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 
 		return nil
 	}); err != nil {
-		return nil, err
+		return err
 	}
 
-	return &CreateDoctorResponse{DoctorID: docId}, nil
+	return nil
 }
 
-// swagger:response getDoctorResponse
+// swagger-ui:response getDoctorResponse
 type getDoctorResponseWrapper struct {
 	// in: body
 	Body GetDoctorResponse
 }
 
-// swagger:model
+// swagger-ui:model DoctorViewPersonalProfileResponse
 type GetDoctorResponse struct {
 	Doctor *domain.Doctor `json:"doctor"`
 }

@@ -11,7 +11,7 @@ import (
 )
 
 type Service interface {
-	CreateSchedule(ctx context.Context, input CreateScheduleInput) (*CreateScheduleResponse, error)
+	CreateSchedule(ctx context.Context, input CreateScheduleInput) error
 	GetManySchedule(ctx context.Context, input GetManyScheduleInput) (*GetManyScheduleResponse, error)
 }
 
@@ -38,14 +38,14 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:parameters createSchedule
+// swagger-ui:parameters createSchedule
 type createScheduleParamsWrapper struct {
 	// in: body
 	// required: true
 	Body CreateScheduleParams
 }
 
-// swagger:model
+// swagger-ui:model
 type CreateScheduleParams struct {
 	Weekday   int    `json:"weekday"`
 	StartTime string `json:"start_time"`
@@ -59,19 +59,8 @@ type CreateScheduleInput struct {
 	EndTime            string `json:"end_time"`
 }
 
-// swagger:response createScheduleResponse
-type createScheduleResponseWrapper struct {
-	// in: body
-	Body CreateScheduleResponse
-}
-
-// swagger:model
-type CreateScheduleResponse struct {
-	DoctorScheduleID string `json:"doctor_schedule_id"`
-}
-
-func (s *service) CreateSchedule(ctx context.Context, input CreateScheduleInput) (*CreateScheduleResponse, error) {
-	scheduleId, err := s.schedule.Create(ctx, nil, domain.CreateScheduleInput{
+func (s *service) CreateSchedule(ctx context.Context, input CreateScheduleInput) error {
+	_, err := s.schedule.Create(ctx, nil, domain.CreateScheduleInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		Weekday:            input.Weekday,
 		StartTime:          input.StartTime,
@@ -81,27 +70,27 @@ func (s *service) CreateSchedule(ctx context.Context, input CreateScheduleInput)
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {
-				return nil, domain.ErrScheduleExists
+				return domain.ErrScheduleExists
 			}
 		}
 
-		return nil, err
+		return err
 	}
 
-	return &CreateScheduleResponse{DoctorScheduleID: scheduleId}, nil
+	return nil
 }
 
 type GetManyScheduleInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getManySchedule
+// swagger-ui:response getManySchedule
 type getManyScheduleResponseWrapper struct {
 	// in: body
 	Body GetManyScheduleResponse
 }
 
-// swagger:model
+// swagger-ui:model DoctorViewPersonalScheduleResponse
 type GetManyScheduleResponse struct {
 	DoctorsSchedule []*domain.Schedule `json:"schedule"`
 }

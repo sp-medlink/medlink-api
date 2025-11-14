@@ -15,7 +15,7 @@ type AppointmentsRepository interface {
 	Delete(ctx context.Context, input DeleteAppointmentInput) error
 }
 
-// swagger:model
+// swagger-ui:model DoctorAppointmentInfo
 type Appointment struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`

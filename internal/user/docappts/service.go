@@ -40,13 +40,13 @@ type GetDoctorAppointmentsFromTodayInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getDoctorAppointmentsFromTodayResponse
+// swagger-ui:response getDoctorAppointmentsFromTodayResponse
 type getDoctorAppointmentsFromTodayResponseWrapper struct {
 	// in: body
 	Body GetDoctorAppointmentsFromTodayResponse
 }
 
-// swagger:model
+// swagger-ui:model
 type GetDoctorAppointmentsFromTodayResponse struct {
 	Appointments []*domain.Appointment `json:"appointments"`
 }

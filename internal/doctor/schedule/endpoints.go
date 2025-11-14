@@ -21,7 +21,7 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 
 func newEndpointCreateSchedule(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.CreateSchedule(ctx, request.(CreateScheduleInput))
+		return nil, s.CreateSchedule(ctx, request.(CreateScheduleInput))
 	}
 }
 

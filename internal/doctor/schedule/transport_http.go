@@ -10,25 +10,26 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule createSchedule
+// swagger-ui:route POST /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule createSchedule
 //
 // # Create schedule for myself in a department
 //
 // Responses:
 //
-//	200: createScheduleResponse
+//	200:
 func createScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
 		decodeCreateDoctorSchedule,
-		kithttp.EncodeJSONResponse,
+		kithelper.EmptyResponse,
 		options...,
 	)
 }
 
-// swagger:route GET /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule getManySchedule
+// swagger-ui:route GET /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule getManySchedule
 //
 // # Get my schedule in a department
 //

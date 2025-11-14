@@ -13,7 +13,7 @@ type DoctorsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorInput) (*Doctor, error)
 }
 
-// swagger:model
+// swagger-ui:model DoctorPersonalProfile
 type Doctor struct {
 	ID         string    `json:"id"`
 	UserID     string    `json:"user_id"`

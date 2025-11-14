@@ -14,7 +14,7 @@ type OrganizationsRepository interface {
 	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*Organization, error)
 }
 
-// swagger:model
+// swagger-ui:model AdminOrganizationInfo
 type Organization struct {
 	ID           string    `json:"id"`
 	AvatarPath   string    `json:"avatar_path"`

@@ -21,7 +21,7 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 
 func newEndpointCreateDoctor(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.CreateDoctor(ctx, request.(CreateDoctorInput))
+		return nil, s.CreateDoctor(ctx, request.(CreateDoctorInput))
 	}
 }
 

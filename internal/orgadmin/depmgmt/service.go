@@ -39,27 +39,27 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:parameters createDepartment
+// swagger-ui:parameters createDepartment
 type createDepartmentParams struct {
 	// in: body
 	// required: true
 	Body CreateDepartmentInput
 }
 
-// swagger:model
+// swagger-ui:model
 type CreateDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 	Name           string `json:"name"`
 	Code           string `json:"code"`
 }
 
-// swagger:response createDepartmentResponse
+// swagger-ui:response createDepartmentResponse
 type createOrganizationResponseWrapper struct {
 	// in: body
 	Body CreateDepartmentResponse
 }
 
-// swagger:model
+// swagger-ui:model
 type CreateDepartmentResponse struct {
 	DepartmentID string `json:"department_id"`
 }
@@ -88,13 +88,13 @@ type GetDepartmentInput struct {
 	DepartmentID string `json:"department_id"`
 }
 
-// swagger:response getDepartmentResponse
+// swagger-ui:response getDepartmentResponse
 type getDepartmentResponseWrapper struct {
 	// in: body
 	Body GetDepartmentResponse
 }
 
-// swagger:model
+// swagger-ui:model AdminViewDepartmentResponse
 type GetDepartmentResponse struct {
 	Department *domain.Department `json:"department"`
 }
@@ -112,13 +112,13 @@ type GetManyDepartmentsInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-// swagger:response getManyDepartmentsResponse
+// swagger-ui:response getManyDepartmentsResponse
 type getManyDepartmentsResponseWrapper struct {
 	// in: body
 	Body GetManyDepartmentsResponse
 }
 
-// swagger:model
+// swagger-ui:model AdminViewManyDepartmentsResponse
 type GetManyDepartmentsResponse struct {
 	Departments []*domain.Department `json:"docdept"`
 }

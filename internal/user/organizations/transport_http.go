@@ -12,7 +12,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /organizations/{org_id} USERS.Organizations getOrganization
+// swagger-ui:route GET /organizations/{org_id} USERS.Organizations getOrganization
 //
 // # Get info on an organization
 //
@@ -28,7 +28,7 @@ func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// swagger:route GET /organizations USERS.Organizations getManyOrganizations
+// swagger-ui:route GET /organizations USERS.Organizations getManyOrganizations
 //
 // # Get all existing organizations
 //
