@@ -45,7 +45,8 @@ type GetAppointmentInput struct {
 }
 
 type GetManyAppointmentsInput struct {
-	UserID string
+	UserID           string
+	OrderByCreatedAt bool
 }
 
 type UpdateAppointmentInput struct {

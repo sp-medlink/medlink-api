@@ -113,6 +113,10 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 
 	stmt = stmt.Where(squirrel.Eq{"a.user_id": input.UserID})
 
+	if input.OrderByCreatedAt {
+		stmt = stmt.OrderBy("a.created_at DESC")
+	}
+
 	return stmt
 }
 

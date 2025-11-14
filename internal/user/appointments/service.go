@@ -42,12 +42,27 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
+// swagger:parameters createAppointment
+type createAppointmentParams struct {
+	// in: body
+	// required: true
+	Body CreateAppointmentInput
+}
+
+// swagger:model
 type CreateAppointmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	Date               string `json:"date"`
 	Time               string `json:"time"`
 }
 
+// swagger:response createAppointmentResponse
+type createAppointmentResponseWrapper struct {
+	// in: body
+	Body CreateAppointmentResponse
+}
+
+// swagger:model
 type CreateAppointmentResponse struct {
 	AppointmentID string `json:"appointment_id"`
 }
@@ -77,6 +92,13 @@ type GetAppointmentInput struct {
 	AppointmentID string `json:"appointment_id"`
 }
 
+// swagger:response getAppointmentResponse
+type getAppointmentResponseWrapper struct {
+	// in: body
+	Body GetAppointmentResponse
+}
+
+// swagger:model
 type GetAppointmentResponse struct {
 	Appointment *domain.Appointment `json:"appointment"`
 }
@@ -90,17 +112,40 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 	return &GetAppointmentResponse{Appointment: appt}, nil
 }
 
+// swagger:response getAppointmentsHistoryResponse
+type getAppointmentsHistoryResponseWrapper struct {
+	// in: body
+	Body GetAppointmentsHistoryResponse
+}
+
+// swagger:model
 type GetAppointmentsHistoryResponse struct {
 	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error) {
-	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{UserID: auth.GetCurrentUser(ctx).ID})
+	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
+		UserID:           auth.GetCurrentUser(ctx).ID,
+		OrderByCreatedAt: true,
+	})
 	if err != nil {
 		return nil, err
 	}
 
 	return &GetAppointmentsHistoryResponse{Appointments: appts}, nil
+}
+
+// swagger:parameters updateAppointment
+type updateAppointmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateAppointmentParams
+}
+
+// swagger:model
+type UpdateAppointmentParams struct {
+	Date string `json:"date"`
+	Time string `json:"time"`
 }
 
 type UpdateAppointmentInput struct {
