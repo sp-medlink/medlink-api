@@ -19,10 +19,10 @@ import (
 // @Tags [DOCTORS] Doctors-Departments Management
 // @Accept json
 // @Produce json
-// @Param request body SetAppointmentStatusInput
-// @Success 200 {object} nil
+// @Param request body CreateDoctorDepartmentInput
+// @Success 200 {object} CreateDoctorDepartmentResponse
 // @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [get]
+// @Router /user/me/doctor/departments [post]
 func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -32,6 +32,14 @@ func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
+// getDoctorDepartmentHandler godoc
+// @Summary Get info on a department
+// @Description Get info on a department I'm (doctor) assigned to
+// @Tags [DOCTORS] Doctors-Departments Management
+// @Produce json
+// @Success 200 {object} GetDoctorDepartmentResponse
+// @Failure 400 {object} map[string]string
+// @Router /user/me/doctor/departments/{doc_dep_id} [get]
 func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -41,6 +49,14 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
+// getManyDoctorsDepartmentsHandler godoc
+// @Summary Get all departments
+// @Description Get all departments I'm (doctor) assigned to
+// @Tags [DOCTORS] Doctors-Departments Management
+// @Produce json
+// @Success 200 {object} GetManyDoctorsDepartmentsResponse
+// @Failure 400 {object} map[string]string
+// @Router /user/me/doctor/departments [get]
 func getManyDoctorsDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

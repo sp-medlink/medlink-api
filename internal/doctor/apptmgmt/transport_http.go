@@ -12,13 +12,11 @@ import (
 	"github.com/ory/herodot"
 )
 
-// GetAppointment godoc
+// getAppointmentHandler godoc
 // @Summary Get info on an appointment
 // @Description Get info on an appointment by id
 // @Tags [DOCTORS] Appointment Management
-// @Accept json
 // @Produce json
-// @Param request body GetAppointmentInput
 // @Success 200 {object} GetAppointmentResponse
 // @Failure 400 {object} map[string]string
 // @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [get]
@@ -31,13 +29,11 @@ func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// GetManyAppointments godoc
+// getManyAppointmentsHandler godoc
 // @Summary Get all my (doctor) appointments
 // @Description Get all my (doctor) appointments in this department/organization
 // @Tags [DOCTORS] Appointment Management
-// @Accept json
 // @Produce json
-// @Param request body GetManyAppointmentsInput
 // @Success 200 {object} GetManyAppointmentsResponse
 // @Failure 400 {object} map[string]string
 // @Router /user/me/doctor/departments/{doc_dep_id}/appointments [get]
@@ -50,13 +46,13 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// SetAppointmentStatus godoc
+// setAppointmentStatusHandler godoc
 // @Summary Set appointment status to "On Schedule/Cancelled"
 // @Description Set status of an appointment to "On Schedule/Cancelled"
 // @Tags [DOCTORS] Appointment Management
 // @Accept json
 // @Produce json
-// @Param request body SetAppointmentStatusInput
+// @Param is_on_schedule body bool true "IsOnSchedule"
 // @Success 200 {object} nil
 // @Failure 400 {object} map[string]string
 // @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [patch]
