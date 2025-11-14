@@ -13,7 +13,7 @@ type AppointmentsRepository interface {
 	Update(ctx context.Context, input UpdateAppointmentInput) error
 }
 
-// swagger-ui:model UserAppointment
+// swagger:model UserAppointment
 type Appointment struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`

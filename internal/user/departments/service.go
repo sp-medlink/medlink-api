@@ -40,13 +40,13 @@ type GetDepartmentInput struct {
 	DepartmentID string `json:"department_id"`
 }
 
-// swagger-ui:response getDepartmentResponse
+// swagger:response getDepartmentResponse
 type getDepartmentResponseWrapper struct {
 	// in: body
 	Body GetDepartmentResponse
 }
 
-// swagger-ui:model GetPublicDepartmentResponse
+// swagger:model GetPublicDepartmentResponse
 type GetDepartmentResponse struct {
 	Department *domain.Department `json:"department"`
 }
@@ -64,13 +64,13 @@ type GetManyDepartmentsInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-// swagger-ui:response getManyDepartmentsResponse
+// swagger:response getManyDepartmentsResponse
 type getManyDepartmentsResponseWrapper struct {
 	// in: body
 	Body GetManyDepartmentsResponse
 }
 
-// swagger-ui:model GetManyPublicDepartmentsResponse
+// swagger:model GetManyPublicDepartmentsResponse
 type GetManyDepartmentsResponse struct {
 	Departments []*domain.Department `json:"departments"`
 }

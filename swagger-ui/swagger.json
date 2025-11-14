@@ -266,7 +266,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/responses/createDoctorResponse"
+            "description": ""
           }
         }
       }
@@ -402,7 +402,7 @@
         ],
         "responses": {
           "200": {
-            "$ref": "#/responses/createScheduleResponse"
+            "description": ""
           }
         }
       }
@@ -533,50 +533,29 @@
     }
   },
   "definitions": {
-    "Appointment": {
+    "AdminDepartmentInfo": {
       "type": "object",
       "properties": {
+        "code": {
+          "type": "string",
+          "x-go-name": "Code"
+        },
         "created_at": {
           "type": "string",
           "format": "date-time",
           "x-go-name": "CreatedAt"
         },
-        "date": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "Date"
-        },
-        "department_id": {
-          "type": "string",
-          "x-go-name": "DepartmentID"
-        },
-        "department_name": {
-          "type": "string",
-          "x-go-name": "DepartmentName"
-        },
-        "doctor_department_id": {
-          "type": "string",
-          "x-go-name": "DoctorDepartmentID"
-        },
-        "doctor_id": {
-          "type": "string",
-          "x-go-name": "DoctorID"
-        },
-        "first_name": {
-          "type": "string",
-          "x-go-name": "FirstName"
-        },
         "id": {
           "type": "string",
           "x-go-name": "ID"
         },
-        "is_on_schedule": {
+        "is_active": {
           "type": "boolean",
-          "x-go-name": "IsOnSchedule"
+          "x-go-name": "IsActive"
         },
-        "last_name": {
+        "name": {
           "type": "string",
-          "x-go-name": "LastName"
+          "x-go-name": "Name"
         },
         "organization_id": {
           "type": "string",
@@ -586,22 +565,121 @@
           "type": "string",
           "x-go-name": "OrganizationName"
         },
-        "time": {
+        "updated_at": {
           "type": "string",
           "format": "date-time",
-          "x-go-name": "Time"
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "Department",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt/domain"
+    },
+    "AdminOrganizationInfo": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "launch_date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "LaunchDate"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "rating": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "Rating"
+        },
+        "uin": {
+          "type": "string",
+          "x-go-name": "UIN"
         },
         "updated_at": {
           "type": "string",
           "format": "date-time",
           "x-go-name": "UpdatedAt"
         },
-        "user_id": {
+        "working_hours": {
           "type": "string",
-          "x-go-name": "UserID"
+          "x-go-name": "WorkingHours"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt/domain"
+      "x-go-name": "Organization",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/domain"
+    },
+    "AdminViewDepartmentResponse": {
+      "type": "object",
+      "properties": {
+        "department": {
+          "$ref": "#/definitions/AdminDepartmentInfo"
+        }
+      },
+      "x-go-name": "GetDepartmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+    },
+    "AdminViewManyDepartmentsResponse": {
+      "type": "object",
+      "properties": {
+        "docdept": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AdminDepartmentInfo"
+          },
+          "x-go-name": "Departments"
+        }
+      },
+      "x-go-name": "GetManyDepartmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+    },
+    "AdminViewManyOrganizationsResponse": {
+      "type": "object",
+      "properties": {
+        "organizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AdminOrganizationInfo"
+          },
+          "x-go-name": "Organizations"
+        }
+      },
+      "x-go-name": "GetManyOrganizationsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+    },
+    "AdminViewOrganizationResponse": {
+      "type": "object",
+      "properties": {
+        "organization": {
+          "$ref": "#/definitions/AdminOrganizationInfo"
+        }
+      },
+      "x-go-name": "GetOrganizationResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
     },
     "CreateAppointmentInput": {
       "type": "object",
@@ -697,16 +775,6 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/personaldoc"
     },
-    "CreateDoctorResponse": {
-      "type": "object",
-      "properties": {
-        "doctor_id": {
-          "type": "string",
-          "x-go-name": "DoctorID"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/personaldoc"
-    },
     "CreateOrganizationInput": {
       "type": "object",
       "properties": {
@@ -770,17 +838,456 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule"
     },
-    "CreateScheduleResponse": {
+    "DoctorAppointmentInfo": {
       "type": "object",
       "properties": {
-        "doctor_schedule_id": {
+        "created_at": {
           "type": "string",
-          "x-go-name": "DoctorScheduleID"
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "Date"
+        },
+        "department_id": {
+          "type": "string",
+          "x-go-name": "DepartmentID"
+        },
+        "department_name": {
+          "type": "string",
+          "x-go-name": "DepartmentName"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_id": {
+          "type": "string",
+          "x-go-name": "DoctorID"
+        },
+        "first_name": {
+          "type": "string",
+          "x-go-name": "FirstName"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_on_schedule": {
+          "type": "boolean",
+          "x-go-name": "IsOnSchedule"
+        },
+        "last_name": {
+          "type": "string",
+          "x-go-name": "LastName"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        },
+        "organization_name": {
+          "type": "string",
+          "x-go-name": "OrganizationName"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "Time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "user_id": {
+          "type": "string",
+          "x-go-name": "UserID"
         }
       },
+      "x-go-name": "Appointment",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt/domain"
+    },
+    "DoctorDepartment": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "department_id": {
+          "type": "string",
+          "x-go-name": "DepartmentID"
+        },
+        "department_name": {
+          "type": "string",
+          "x-go-name": "DepartmentName"
+        },
+        "description": {
+          "type": "string",
+          "x-go-name": "Description"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        },
+        "organization_name": {
+          "type": "string",
+          "x-go-name": "OrganizationName"
+        },
+        "position": {
+          "type": "string",
+          "x-go-name": "Position"
+        },
+        "rating": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "Rating"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "Department",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/docdept/domain"
+    },
+    "DoctorPersonalProfile": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "experience": {
+          "type": "string",
+          "x-go-name": "Experience"
+        },
+        "first_name": {
+          "type": "string",
+          "x-go-name": "FirstName"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "last_name": {
+          "type": "string",
+          "x-go-name": "LastName"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "user_id": {
+          "type": "string",
+          "x-go-name": "UserID"
+        }
+      },
+      "x-go-name": "Doctor",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/personaldoc/domain"
+    },
+    "DoctorPersonalSchedule": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "EndTime"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "StartTime"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "weekday": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Weekday"
+        }
+      },
+      "x-go-name": "Schedule",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule/domain"
+    },
+    "DoctorSchedule": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "EndTime"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "StartTime"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "weekday": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Weekday"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule/domain"
+    },
+    "DoctorViewPersonalProfileResponse": {
+      "type": "object",
+      "properties": {
+        "doctor": {
+          "$ref": "#/definitions/DoctorPersonalProfile"
+        }
+      },
+      "x-go-name": "GetDoctorResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/personaldoc"
+    },
+    "DoctorViewPersonalScheduleResponse": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorPersonalSchedule"
+          },
+          "x-go-name": "DoctorsSchedule"
+        }
+      },
+      "x-go-name": "GetManyScheduleResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule"
     },
-    "Department": {
+    "GetAppointmentsHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "appointments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorAppointmentInfo"
+          },
+          "x-go-name": "Appointments"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+    },
+    "GetDoctorAppointmentResponse": {
+      "type": "object",
+      "properties": {
+        "appointment": {
+          "$ref": "#/definitions/DoctorAppointmentInfo"
+        }
+      },
+      "x-go-name": "GetAppointmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+    },
+    "GetDoctorAppointmentsFromTodayResponse": {
+      "type": "object",
+      "properties": {
+        "appointments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorAppointmentInfo"
+          },
+          "x-go-name": "Appointments"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docappts"
+    },
+    "GetDoctorDepartmentResponse": {
+      "type": "object",
+      "properties": {
+        "doctor_department": {
+          "$ref": "#/definitions/DoctorDepartment"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/docdept"
+    },
+    "GetManyDoctorsDepartmentsResponse": {
+      "type": "object",
+      "properties": {
+        "doctors_departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorDepartment"
+          },
+          "x-go-name": "DoctorsDepartments"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/docdept"
+    },
+    "GetManyDoctorsScheduleResponse": {
+      "type": "object",
+      "properties": {
+        "doctors_schedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorSchedule"
+          },
+          "x-go-name": "DoctorsSchedule"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule"
+    },
+    "GetManyPublicDepartmentsResponse": {
+      "type": "object",
+      "properties": {
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PublicDepartmentInfo"
+          },
+          "x-go-name": "Departments"
+        }
+      },
+      "x-go-name": "GetManyDepartmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
+    },
+    "GetManyPublicDoctorsResponse": {
+      "type": "object",
+      "properties": {
+        "doctors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PublicDoctorInfo"
+          },
+          "x-go-name": "Doctors"
+        }
+      },
+      "x-go-name": "GetManyDoctorsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
+    },
+    "GetManyPublicOrganizationsResponse": {
+      "type": "object",
+      "properties": {
+        "organizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PublicOrganizationInfo"
+          },
+          "x-go-name": "Organizations"
+        }
+      },
+      "x-go-name": "GetManyOrganizationsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/organizations"
+    },
+    "GetManyUserAppointmentsResponse": {
+      "type": "object",
+      "properties": {
+        "appointments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserAppointment"
+          },
+          "x-go-name": "Appointments"
+        }
+      },
+      "x-go-name": "GetManyAppointmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
+    },
+    "GetPersonalProfileResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/UserPersonalProfile"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/personal"
+    },
+    "GetPublicDepartmentResponse": {
+      "type": "object",
+      "properties": {
+        "department": {
+          "$ref": "#/definitions/PublicDepartmentInfo"
+        }
+      },
+      "x-go-name": "GetDepartmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
+    },
+    "GetPublicDoctorResponse": {
+      "type": "object",
+      "properties": {
+        "doctor": {
+          "$ref": "#/definitions/PublicDoctorInfo"
+        }
+      },
+      "x-go-name": "GetDoctorResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
+    },
+    "GetPublicOrganizationResponse": {
+      "type": "object",
+      "properties": {
+        "organization": {
+          "$ref": "#/definitions/PublicOrganizationInfo"
+        }
+      },
+      "x-go-name": "GetOrganizationResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/organizations"
+    },
+    "GetUserAppointmentResponse": {
+      "type": "object",
+      "properties": {
+        "appointment": {
+          "$ref": "#/definitions/UserAppointment"
+        }
+      },
+      "x-go-name": "GetAppointmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
+    },
+    "PublicDepartmentInfo": {
       "type": "object",
       "properties": {
         "code": {
@@ -795,10 +1302,6 @@
         "id": {
           "type": "string",
           "x-go-name": "ID"
-        },
-        "is_active": {
-          "type": "boolean",
-          "x-go-name": "IsActive"
         },
         "name": {
           "type": "string",
@@ -818,9 +1321,10 @@
           "x-go-name": "UpdatedAt"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt/domain"
+      "x-go-name": "Department",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments/domain"
     },
-    "Doctor": {
+    "PublicDoctorInfo": {
       "type": "object",
       "properties": {
         "avatar_path": {
@@ -887,223 +1391,10 @@
           "x-go-name": "UpdatedAt"
         }
       },
+      "x-go-name": "Doctor",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/domain"
     },
-    "DoctorSchedule": {
-      "type": "object",
-      "properties": {
-        "created_at": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "CreatedAt"
-        },
-        "doctor_department_id": {
-          "type": "string",
-          "x-go-name": "DoctorDepartmentID"
-        },
-        "end_time": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "EndTime"
-        },
-        "id": {
-          "type": "string",
-          "x-go-name": "ID"
-        },
-        "is_active": {
-          "type": "boolean",
-          "x-go-name": "IsActive"
-        },
-        "start_time": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "StartTime"
-        },
-        "updated_at": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "UpdatedAt"
-        },
-        "weekday": {
-          "type": "integer",
-          "format": "int64",
-          "x-go-name": "Weekday"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule/domain"
-    },
-    "GetAppointmentResponse": {
-      "type": "object",
-      "properties": {
-        "appointment": {
-          "$ref": "#/definitions/Appointment"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
-    },
-    "GetAppointmentsHistoryResponse": {
-      "type": "object",
-      "properties": {
-        "appointments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Appointment"
-          },
-          "x-go-name": "Appointments"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
-    },
-    "GetDepartmentResponse": {
-      "type": "object",
-      "properties": {
-        "department": {
-          "$ref": "#/definitions/Department"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
-    },
-    "GetDoctorAppointmentsFromTodayResponse": {
-      "type": "object",
-      "properties": {
-        "appointments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Appointment"
-          },
-          "x-go-name": "Appointments"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docappts"
-    },
-    "GetDoctorDepartmentResponse": {
-      "type": "object",
-      "properties": {
-        "doctor_department": {
-          "$ref": "#/definitions/Department"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/docdept"
-    },
-    "GetDoctorResponse": {
-      "type": "object",
-      "properties": {
-        "doctor": {
-          "$ref": "#/definitions/Doctor"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
-    },
-    "GetManyAppointmentsResponse": {
-      "type": "object",
-      "properties": {
-        "appointments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Appointment"
-          },
-          "x-go-name": "Appointments"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
-    },
-    "GetManyDepartmentsResponse": {
-      "type": "object",
-      "properties": {
-        "departments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Department"
-          },
-          "x-go-name": "Departments"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
-    },
-    "GetManyDoctorsDepartmentsResponse": {
-      "type": "object",
-      "properties": {
-        "doctors_departments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Department"
-          },
-          "x-go-name": "DoctorsDepartments"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/docdept"
-    },
-    "GetManyDoctorsResponse": {
-      "type": "object",
-      "properties": {
-        "doctors": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Doctor"
-          },
-          "x-go-name": "Doctors"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
-    },
-    "GetManyDoctorsScheduleResponse": {
-      "type": "object",
-      "properties": {
-        "doctors_schedule": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/DoctorSchedule"
-          },
-          "x-go-name": "DoctorsSchedule"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule"
-    },
-    "GetManyOrganizationsResponse": {
-      "type": "object",
-      "properties": {
-        "organizations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Organization"
-          },
-          "x-go-name": "Organizations"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
-    },
-    "GetManyScheduleResponse": {
-      "type": "object",
-      "properties": {
-        "schedule": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/Schedule"
-          },
-          "x-go-name": "DoctorsSchedule"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule"
-    },
-    "GetOrganizationResponse": {
-      "type": "object",
-      "properties": {
-        "organization": {
-          "$ref": "#/definitions/Organization"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
-    },
-    "GetPersonalProfileResponse": {
-      "type": "object",
-      "properties": {
-        "user": {
-          "$ref": "#/definitions/User"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/personal"
-    },
-    "Organization": {
+    "PublicOrganizationInfo": {
       "type": "object",
       "properties": {
         "address": {
@@ -1155,50 +1446,8 @@
           "x-go-name": "WorkingHours"
         }
       },
+      "x-go-name": "Organization",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/organizations/domain"
-    },
-    "Schedule": {
-      "type": "object",
-      "properties": {
-        "created_at": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "CreatedAt"
-        },
-        "doctor_department_id": {
-          "type": "string",
-          "x-go-name": "DoctorDepartmentID"
-        },
-        "end_time": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "EndTime"
-        },
-        "id": {
-          "type": "string",
-          "x-go-name": "ID"
-        },
-        "is_active": {
-          "type": "boolean",
-          "x-go-name": "IsActive"
-        },
-        "start_time": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "StartTime"
-        },
-        "updated_at": {
-          "type": "string",
-          "format": "date-time",
-          "x-go-name": "UpdatedAt"
-        },
-        "weekday": {
-          "type": "integer",
-          "format": "int64",
-          "x-go-name": "Weekday"
-        }
-      },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule/domain"
     },
     "SetAppointmentStatusParams": {
       "type": "object",
@@ -1313,7 +1562,58 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
     },
-    "User": {
+    "UserAppointment": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "Date"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "first_name": {
+          "type": "string",
+          "x-go-name": "FirstName"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_on_schedule": {
+          "type": "boolean",
+          "x-go-name": "IsOnSchedule"
+        },
+        "last_name": {
+          "type": "string",
+          "x-go-name": "LastName"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "Time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "user_id": {
+          "type": "string",
+          "x-go-name": "UserID"
+        }
+      },
+      "x-go-name": "Appointment",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments/domain"
+    },
+    "UserPersonalProfile": {
       "type": "object",
       "properties": {
         "address": {
@@ -1375,6 +1675,7 @@
           "x-go-name": "UpdatedAt"
         }
       },
+      "x-go-name": "User",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/personal/domain"
     }
   },
@@ -1397,28 +1698,16 @@
         "$ref": "#/definitions/CreateDoctorDepartmentResponse"
       }
     },
-    "createDoctorResponse": {
-      "description": "",
-      "schema": {
-        "$ref": "#/definitions/CreateDoctorResponse"
-      }
-    },
     "createOrganizationResponse": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/CreateOrganizationResponse"
       }
     },
-    "createScheduleResponse": {
-      "description": "",
-      "schema": {
-        "$ref": "#/definitions/CreateScheduleResponse"
-      }
-    },
     "getAppointmentResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetAppointmentResponse"
+        "$ref": "#/definitions/GetDoctorAppointmentResponse"
       }
     },
     "getAppointmentsHistoryResponse": {
@@ -1430,7 +1719,7 @@
     "getDepartmentResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetDepartmentResponse"
+        "$ref": "#/definitions/GetPublicDepartmentResponse"
       }
     },
     "getDoctorAppointmentsFromTodayResponse": {
@@ -1448,19 +1737,19 @@
     "getDoctorResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetDoctorResponse"
+        "$ref": "#/definitions/GetPublicDoctorResponse"
       }
     },
     "getManyAppointmentsResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetManyAppointmentsResponse"
+        "$ref": "#/definitions/GetManyUserAppointmentsResponse"
       }
     },
     "getManyDepartmentsResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetManyDepartmentsResponse"
+        "$ref": "#/definitions/GetManyPublicDepartmentsResponse"
       }
     },
     "getManyDoctorsDepartmentsResponse": {
@@ -1472,7 +1761,7 @@
     "getManyDoctorsResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetManyDoctorsResponse"
+        "$ref": "#/definitions/GetManyPublicDoctorsResponse"
       }
     },
     "getManyDoctorsScheduleResponse": {
@@ -1484,19 +1773,19 @@
     "getManyOrganizationsResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetManyOrganizationsResponse"
+        "$ref": "#/definitions/GetManyPublicOrganizationsResponse"
       }
     },
     "getManySchedule": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetManyScheduleResponse"
+        "$ref": "#/definitions/DoctorViewPersonalScheduleResponse"
       }
     },
     "getOrganizationResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetOrganizationResponse"
+        "$ref": "#/definitions/GetPublicOrganizationResponse"
       }
     },
     "getPersonalProfileResponse": {

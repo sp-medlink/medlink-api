@@ -13,7 +13,7 @@ type ScheduleRepository interface {
 	GetMany(ctx context.Context, input GetManyScheduleInput) ([]*Schedule, error)
 }
 
-// swagger-ui:model DoctorPersonalSchedule
+// swagger:model DoctorPersonalSchedule
 type Schedule struct {
 	ID                 string    `json:"id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`

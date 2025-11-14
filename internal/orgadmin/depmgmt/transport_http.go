@@ -12,7 +12,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger-ui:route POST /user/me/organizations/{org_id}/docdept ORG-ADMINS.Departments createDepartment
+// swagger:route POST /user/me/organizations/{org_id}/docdept ORG-ADMINS.Departments createDepartment
 //
 // # Create a department for one of my organizations
 //
@@ -28,7 +28,7 @@ func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger-ui:route GET /user/me/organizations/{org_id}/docdept/{dep_id} ORG-ADMINS.Departments getDepartment
+// swagger:route GET /user/me/organizations/{org_id}/docdept/{dep_id} ORG-ADMINS.Departments getDepartment
 //
 // # Get info on a department of one of my organizations
 //
@@ -44,7 +44,7 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 	)
 }
 
-// swagger-ui:route GET /user/me/organizations/{org_id}/docdept ORG-ADMINS.Departments getManyDepartments
+// swagger:route GET /user/me/organizations/{org_id}/docdept ORG-ADMINS.Departments getManyDepartments
 //
 // # Get all docdept of one of my organizations
 //

@@ -40,13 +40,13 @@ type GetDoctorInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger-ui:response getDoctorResponse
+// swagger:response getDoctorResponse
 type getDoctorResponseWrapper struct {
 	// in: body
 	Body GetDoctorResponse
 }
 
-// swagger-ui:model GetPublicDoctorResponse
+// swagger:model GetPublicDoctorResponse
 type GetDoctorResponse struct {
 	Doctor *domain.Doctor `json:"doctor"`
 }
@@ -64,13 +64,13 @@ type GetManyDoctorsInput struct {
 	DepartmentID string `json:"department_id"`
 }
 
-// swagger-ui:response getManyDoctorsResponse
+// swagger:response getManyDoctorsResponse
 type getManyDoctorsResponseWrapper struct {
 	// in: body
 	Body GetManyDoctorsResponse
 }
 
-// swagger-ui:model GetManyPublicDoctorsResponse
+// swagger:model GetManyPublicDoctorsResponse
 type GetManyDoctorsResponse struct {
 	Doctors []*domain.Doctor `json:"doctors"`
 }

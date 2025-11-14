@@ -14,7 +14,7 @@ type DepartmentsRepository interface {
 	GetMany(ctx context.Context, input GetManyDoctorsDepartmentsInput) ([]*Department, error)
 }
 
-// swagger-ui:model DoctorDepartment
+// swagger:model DoctorDepartment
 type Department struct {
 	ID               string    `json:"id"`
 	DepartmentID     string    `json:"department_id"`

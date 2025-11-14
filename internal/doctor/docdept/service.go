@@ -40,27 +40,27 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger-ui:parameters createDoctorDepartment
+// swagger:parameters createDoctorDepartment
 type createDoctorDepartmentParams struct {
 	// in: body
 	// required: true
 	Body CreateDoctorDepartmentInput
 }
 
-// swagger-ui:model
+// swagger:model
 type CreateDoctorDepartmentInput struct {
 	DepartmentID string `json:"department_id"`
 	Position     string `json:"position"`
 	Description  string `json:"description"`
 }
 
-// swagger-ui:response createDoctorDepartmentResponse
+// swagger:response createDoctorDepartmentResponse
 type createDoctorDepartmentResponseWrapper struct {
 	// in: body
 	Body CreateDoctorDepartmentResponse
 }
 
-// swagger-ui:model
+// swagger:model
 type CreateDoctorDepartmentResponse struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
@@ -90,13 +90,13 @@ type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger-ui:response getDoctorDepartmentResponse
+// swagger:response getDoctorDepartmentResponse
 type getDoctorDepartmentResponseWrapper struct {
 	// in: body
 	Body GetDoctorDepartmentResponse
 }
 
-// swagger-ui:model
+// swagger:model
 type GetDoctorDepartmentResponse struct {
 	DoctorDepartment *domain.Department `json:"doctor_department"`
 }
@@ -110,13 +110,13 @@ func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepart
 	return &GetDoctorDepartmentResponse{DoctorDepartment: docDep}, nil
 }
 
-// swagger-ui:response getManyDoctorsDepartmentsResponse
+// swagger:response getManyDoctorsDepartmentsResponse
 type getManyDoctorsDepartmentsResponseWrapper struct {
 	// in: body
 	Body GetManyDoctorsDepartmentsResponse
 }
 
-// swagger-ui:model
+// swagger:model
 type GetManyDoctorsDepartmentsResponse struct {
 	DoctorsDepartments []*domain.Department `json:"doctors_departments"`
 }

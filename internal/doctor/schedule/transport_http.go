@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger-ui:route POST /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule createSchedule
+// swagger:route POST /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule createSchedule
 //
 // # Create schedule for myself in a department
 //
@@ -29,7 +29,7 @@ func createScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger-ui:route GET /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule getManySchedule
+// swagger:route GET /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule getManySchedule
 //
 // # Get my schedule in a department
 //

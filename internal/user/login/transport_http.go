@@ -11,7 +11,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger-ui:route POST /user/signup USERS.Authorization signup
+// swagger:route POST /user/signup USERS.Authorization signup
 //
 // # Register a new user profile
 //
@@ -27,7 +27,7 @@ func signupHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) 
 	)
 }
 
-// swagger-ui:route POST /user/login USERS.Authorization login
+// swagger:route POST /user/login USERS.Authorization login
 //
 // # Log in to user profile
 //

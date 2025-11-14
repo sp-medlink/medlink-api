@@ -53,14 +53,14 @@ func WithJWTClient(jwt *jwthelper.Client) option {
 	}
 }
 
-// swagger-ui:parameters signup
+// swagger:parameters signup
 type signupParams struct {
 	// in: body
 	// required: true
 	Body SignUpInput
 }
 
-// swagger-ui:model
+// swagger:model
 type SignUpInput struct {
 	AvatarPath  string `json:"avatar_path"`
 	FirstName   string `json:"first_name"`
@@ -74,13 +74,13 @@ type SignUpInput struct {
 	Address     string `json:"address"`
 }
 
-// swagger-ui:response signUpResponse
+// swagger:response signUpResponse
 type signUpResponseWrapper struct {
 	// in: body
 	Body SignUpResponse
 }
 
-// swagger-ui:model
+// swagger:model
 type SignUpResponse struct {
 	UserID string `json:"user_id"`
 }
@@ -132,26 +132,26 @@ func (s *service) SignUp(ctx context.Context, input SignUpInput) (*SignUpRespons
 	return &SignUpResponse{UserID: userId}, nil
 }
 
-// swagger-ui:parameters login
+// swagger:parameters login
 type loginParams struct {
 	// in: body
 	// required: true
 	Body SignInInput
 }
 
-// swagger-ui:model
+// swagger:model
 type SignInInput struct {
 	EmailOrPhoneOrIIN string `json:"email_or_phone_or_iin"`
 	Password          string `json:"password"`
 }
 
-// swagger-ui:response signInResponse
+// swagger:response signInResponse
 type signInResponseWrapper struct {
 	// in: body
 	Body SignInResponse
 }
 
-// swagger-ui:model
+// swagger:model
 type SignInResponse struct {
 	Token     string `json:"token"`
 	TokenType string `json:"token_type"`

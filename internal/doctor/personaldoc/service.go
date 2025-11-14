@@ -45,14 +45,14 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger-ui:parameters createDoctor
+// swagger:parameters createDoctor
 type createDoctorParams struct {
 	// in: body
 	// required: true
 	Body CreateDoctorInput
 }
 
-// swagger-ui:model
+// swagger:model
 type CreateDoctorInput struct {
 	Experience string `json:"experience"`
 }
@@ -98,13 +98,13 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) err
 	return nil
 }
 
-// swagger-ui:response getDoctorResponse
+// swagger:response getDoctorResponse
 type getDoctorResponseWrapper struct {
 	// in: body
 	Body GetDoctorResponse
 }
 
-// swagger-ui:model DoctorViewPersonalProfileResponse
+// swagger:model DoctorViewPersonalProfileResponse
 type GetDoctorResponse struct {
 	Doctor *domain.Doctor `json:"doctor"`
 }

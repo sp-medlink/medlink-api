@@ -36,13 +36,13 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger-ui:response getPersonalProfileResponse
+// swagger:response getPersonalProfileResponse
 type getPersonalProfileResponseWrapper struct {
 	// in: body
 	Body GetPersonalProfileResponse
 }
 
-// swagger-ui:model
+// swagger:model
 type GetPersonalProfileResponse struct {
 	User *domain.User `json:"user"`
 }

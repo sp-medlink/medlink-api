@@ -38,14 +38,14 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger-ui:parameters createSchedule
+// swagger:parameters createSchedule
 type createScheduleParamsWrapper struct {
 	// in: body
 	// required: true
 	Body CreateScheduleParams
 }
 
-// swagger-ui:model
+// swagger:model
 type CreateScheduleParams struct {
 	Weekday   int    `json:"weekday"`
 	StartTime string `json:"start_time"`
@@ -84,13 +84,13 @@ type GetManyScheduleInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger-ui:response getManySchedule
+// swagger:response getManySchedule
 type getManyScheduleResponseWrapper struct {
 	// in: body
 	Body GetManyScheduleResponse
 }
 
-// swagger-ui:model DoctorViewPersonalScheduleResponse
+// swagger:model DoctorViewPersonalScheduleResponse
 type GetManyScheduleResponse struct {
 	DoctorsSchedule []*domain.Schedule `json:"schedule"`
 }
