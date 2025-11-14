@@ -12,16 +12,13 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// createDoctorHandler godoc
-// @Summary Create doctor profile
-// @Description Create a doctor profile for myself
-// @Tags [DOCTORS] Personal Profile
-// @Accept json
-// @Produce json
-// @Param request body CreateDoctorInput
-// @Success 200 {object} CreateDoctorResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor [post]
+// swagger:route POST /user/me/doctor DOCTORS.Profile createDoctor
+//
+// # Create a doctor profile for myself
+//
+// Responses:
+//
+//	200: createDoctorResponse
 func createDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -31,14 +28,13 @@ func createDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 	)
 }
 
-// getDoctorHandler godoc
-// @Summary Get doctor profile
-// @Description Get my doctor profile
-// @Tags [DOCTORS] Personal Profile
-// @Produce json
-// @Success 200 {object} GetDoctorResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor [get]
+// swagger:route GET /user/me/doctor DOCTORS.Profile getDoctor
+//
+// # Get my doctor profile
+//
+// Responses:
+//
+//	200: getDoctorResponse
 func getDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

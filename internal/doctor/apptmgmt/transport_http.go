@@ -10,16 +10,16 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// getAppointmentHandler godoc
-// @Summary Get info on an appointment
-// @Description Get info on an appointment by id
-// @Tags [DOCTORS] Appointment Management
-// @Produce json
-// @Success 200 {object} GetAppointmentResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [get]
+// swagger:route GET /user/me/doctor/departments/{doc_dep_id}/appointments/{id} DOCTORS.Appointments getAppointment
+//
+// # Get info on an appointment
+//
+// Responses:
+//
+//	200: getAppointmentResponse
 func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -29,14 +29,13 @@ func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// getManyAppointmentsHandler godoc
-// @Summary Get all my (doctor) appointments
-// @Description Get all my (doctor) appointments in this department/organization
-// @Tags [DOCTORS] Appointment Management
-// @Produce json
-// @Success 200 {object} GetManyAppointmentsResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/appointments [get]
+// swagger:route GET /user/me/doctor/departments/{doc_dep_id}/appointments DOCTORS.Appointments getManyAppointments
+//
+// # Get all my appointments
+//
+// Responses:
+//
+//	200: getManyAppointmentsResponse
 func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -46,21 +45,18 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// setAppointmentStatusHandler godoc
-// @Summary Set appointment status to "On Schedule/Cancelled"
-// @Description Set status of an appointment to "On Schedule/Cancelled"
-// @Tags [DOCTORS] Appointment Management
-// @Accept json
-// @Produce json
-// @Param is_on_schedule body bool true "IsOnSchedule"
-// @Success 200 {object} nil
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/appointments/{id} [patch]
+// swagger:route PATCH /user/me/doctor/departments/{doc_dep_id}/appointments/{id} DOCTORS.Appointments setAppointmentStatus
+//
+// # Set appointment status to - On Schedule/Cancelled
+//
+// Responses:
+//
+//	200:
 func setAppointmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
 		decodeSetAppointmentStatus,
-		kithttp.EncodeJSONResponse,
+		kithelper.EmptyResponse,
 		options...,
 	)
 }

@@ -13,16 +13,13 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// createDoctorDepartmentHandler godoc
-// @Summary Assign myself (doctor) to a department
-// @Description Assign myself (doctor) to a department
-// @Tags [DOCTORS] Doctors-Departments Management
-// @Accept json
-// @Produce json
-// @Param request body CreateDoctorDepartmentInput
-// @Success 200 {object} CreateDoctorDepartmentResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments [post]
+// swagger:route POST /user/me/doctor/departments DOCTORS.Departments createDoctorDepartment
+//
+// # Assign myself to a department
+//
+// Responses:
+//
+//	200: createDoctorDepartmentResponse
 func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -32,14 +29,13 @@ func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// getDoctorDepartmentHandler godoc
-// @Summary Get info on a department
-// @Description Get info on a department I'm (doctor) assigned to
-// @Tags [DOCTORS] Doctors-Departments Management
-// @Produce json
-// @Success 200 {object} GetDoctorDepartmentResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id} [get]
+// swagger:route GET /user/me/doctor/departments/{doc_dep_id} DOCTORS.Departments getDoctorDepartment
+//
+// # Get info on a department I'm assigned to
+//
+// Responses:
+//
+//	200: getDoctorDepartmentResponse
 func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -49,14 +45,13 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// getManyDoctorsDepartmentsHandler godoc
-// @Summary Get all departments
-// @Description Get all departments I'm (doctor) assigned to
-// @Tags [DOCTORS] Doctors-Departments Management
-// @Produce json
-// @Success 200 {object} GetManyDoctorsDepartmentsResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments [get]
+// swagger:route GET /user/me/doctor/departments DOCTORS.Departments getManyDoctorsDepartments
+//
+// # Get all departments I'm assigned to
+//
+// Responses:
+//
+//	200: getManyDoctorsDepartmentsResponse
 func getManyDoctorsDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

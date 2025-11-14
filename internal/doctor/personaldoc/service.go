@@ -7,8 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/doctor/personaldoc/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/doctor/personaldoc/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/personaldoc/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/personaldoc/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -20,8 +20,8 @@ type Service interface {
 
 type service struct {
 	pg         *pgxpool.Pool
-	doctors    domain2.DoctorsRepository
-	usersRoles domain2.UsersRolesRepository
+	doctors    domain.DoctorsRepository
+	usersRoles domain.UsersRolesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -40,15 +40,30 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.pg = pg
-		d.doctors = adapters2.NewDoctorsRepositoryPg(pg)
-		d.usersRoles = adapters2.NewUsersRolesRepositoryPg(pg)
+		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
+		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
 	}
 }
 
+// swagger:parameters createDoctor
+type createDoctorParams struct {
+	// in: body
+	// required: true
+	Body CreateDoctorInput
+}
+
+// swagger:model
 type CreateDoctorInput struct {
 	Experience string `json:"experience"`
 }
 
+// swagger:response createDoctorResponse
+type createDoctorResponseWrapper struct {
+	// in: body
+	Body CreateDoctorResponse
+}
+
+// swagger:model
 type CreateDoctorResponse struct {
 	DoctorID string `json:"doctor_id"`
 }
@@ -57,7 +72,7 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 	var docId string
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		id, err := s.doctors.Create(ctx, tx, domain2.CreateDoctorInput{
+		id, err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
 			UserID:     auth.GetCurrentUser(ctx).ID,
 			Experience: input.Experience,
 		})
@@ -65,7 +80,7 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) {
 				if pgErr.Code == "23505" {
-					return domain2.ErrDocExists
+					return domain.ErrDocExists
 				}
 			}
 
@@ -74,15 +89,15 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 
 		docId = id
 
-		userRole, err := s.usersRoles.GetOne(ctx, tx, domain2.GetUserRoleInput{
+		userRole, err := s.usersRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
 			UserID: auth.GetCurrentUser(ctx).ID,
 			RoleID: 4,
 		})
-		if err != nil && !errors.Is(err, domain2.ErrUserRoleNotFound) {
+		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 			return err
 		}
 		if userRole == nil {
-			if err := s.usersRoles.Create(ctx, tx, domain2.CreateUserRoleInput{
+			if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 				UserID: auth.GetCurrentUser(ctx).ID,
 				RoleID: 4,
 			}); err != nil {
@@ -98,12 +113,19 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) (*C
 	return &CreateDoctorResponse{DoctorID: docId}, nil
 }
 
+// swagger:response getDoctorResponse
+type getDoctorResponseWrapper struct {
+	// in: body
+	Body GetDoctorResponse
+}
+
+// swagger:model
 type GetDoctorResponse struct {
-	Doctor *domain2.Doctor `json:"doctor"`
+	Doctor *domain.Doctor `json:"doctor"`
 }
 
 func (s *service) GetDoctor(ctx context.Context) (*GetDoctorResponse, error) {
-	doc, err := s.doctors.GetOne(ctx, domain2.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		return nil, err
 	}

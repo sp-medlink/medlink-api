@@ -12,18 +12,13 @@ import (
 	"github.com/ory/herodot"
 )
 
-// createDoctorScheduleHandler godoc
-// @Summary Create schedule for myself (doctor)
-// @Description Create schedule for myself (doctor) in [this] department
-// @Tags [DOCTORS] Schedule
-// @Accept json
-// @Produce json
-// @Param weekday body int true "Weekday"
-// @Param start_time body string true "StartTime"
-// @Param end_time body string true "EndTime"
-// @Success 200 {object} CreateDoctorScheduleResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/schedule [post]
+// swagger:route POST /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule createDoctorSchedule
+//
+// # Create schedule for myself in a department
+//
+// Responses:
+//
+//	200: createDoctorScheduleResponse
 func createDoctorScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -33,14 +28,13 @@ func createDoctorScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.
 	)
 }
 
-// getManyDoctorsScheduleHandler godoc
-// @Summary Get my (doctor) schedule
-// @Description Get my (doctor) schedule in [this] department
-// @Tags [DOCTORS] Schedule
-// @Produce json
-// @Success 200 {object} GetManyDoctorsScheduleResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/me/doctor/departments/{doc_dep_id}/schedule [get]
+// swagger:route GET /user/me/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule getManyDoctorsSchedule
+//
+// # Get my schedule in a department
+//
+// Responses:
+//
+//	200: getManyDoctorsScheduleResponse
 func getManyDoctorsScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

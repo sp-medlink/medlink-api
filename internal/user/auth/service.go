@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/user/auth/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/user/auth/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth/adapters"
+	"github.com/sp-medlink/medlink-api/internal/user/auth/domain"
 	"github.com/sp-medlink/medlink-api/pkg/jwthelper"
 )
 
@@ -16,8 +16,8 @@ type Service interface {
 }
 
 type service struct {
-	users     domain2.UsersRepository
-	jwtTokens domain2.AccessTokensRepository
+	users     domain.UsersRepository
+	jwtTokens domain.AccessTokensRepository
 }
 
 var _ Service = (*service)(nil)
@@ -35,13 +35,13 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.users = adapters2.NewUsersRepositoryPg(pg)
+		d.users = adapters.NewUsersRepositoryPg(pg)
 	}
 }
 
 func WithJWTClient(jwt *jwthelper.Client) option {
 	return func(d *service) {
-		d.jwtTokens = adapters2.NewAccessTokensRepositoryJWT(jwt)
+		d.jwtTokens = adapters.NewAccessTokensRepositoryJWT(jwt)
 	}
 }
 
@@ -50,21 +50,21 @@ type AuthenticateInput struct {
 }
 
 type AuthenticateResponse struct {
-	User *domain2.User `json:"user"`
+	User *domain.User `json:"user"`
 }
 
 func (s *service) AuthenticateRequest(ctx context.Context, input AuthenticateInput) (*AuthenticateResponse, error) {
-	claims, err := s.jwtTokens.ParseToken(ctx, domain2.ParseTokenInput{
+	claims, err := s.jwtTokens.ParseToken(ctx, domain.ParseTokenInput{
 		Token: input.Token,
 	})
 	if err != nil {
 		return nil, herodot.ErrUnauthorized.WithReason(err.Error())
 	}
 
-	user, err := s.users.GetOne(ctx, domain2.GetUserInput{ID: claims.UserID})
+	user, err := s.users.GetOne(ctx, domain.GetUserInput{ID: claims.UserID})
 	if err != nil {
-		if errors.Is(err, domain2.ErrUserNotFound) {
-			return nil, herodot.ErrUnauthorized.WithReason(domain2.ErrUserNotFound.Reason())
+		if errors.Is(err, domain.ErrUserNotFound) {
+			return nil, herodot.ErrUnauthorized.WithReason(domain.ErrUserNotFound.Reason())
 		}
 
 		return nil, err
@@ -79,8 +79,8 @@ var (
 	ContextKeyUser = contextKey("user")
 )
 
-func GetCurrentUser(ctx context.Context) *domain2.User {
-	user, ok := ctx.Value(ContextKeyUser).(*domain2.User)
+func GetCurrentUser(ctx context.Context) *domain.User {
+	user, ok := ctx.Value(ContextKeyUser).(*domain.User)
 	if !ok {
 		return nil
 	}
