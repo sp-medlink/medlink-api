@@ -11,25 +11,13 @@ import (
 	"github.com/ory/herodot"
 )
 
-// signupHandler godoc
-// @Summary Register a new user
-// @Description Creates a new user account in the system
-// @Tags [USERS] Sign Up & Sign In
-// @Accept json
-// @Produce json
-// @Param avatar_path body string true "AvatarPath"
-// @Param first_name body string true "FirstName"
-// @Param last_name body string true "LastName"
-// @Param iin body string true "IIN"
-// @Param phone_number body string true "PhoneNumber"
-// @Param email body string true "Email"
-// @Param password body string true "Password"
-// @Param birth_date body string true "BirthDate"
-// @Param gender body string true "Gender"
-// @Param address body string true "Address"
-// @Success 200 {object} SignUpResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/signup [post]
+// swagger:route POST /user/signup USERS.Authorization signup
+//
+// # Register a new user profile
+//
+// Responses:
+//
+//	200: signUpResponse
 func signupHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -39,16 +27,13 @@ func signupHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) 
 	)
 }
 
-// loginHandler godoc
-// @Summary Authenticate user
-// @Description Logs in a user and returns a JWT token
-// @Tags [USERS] Sign Up & Sign In
-// @Accept json
-// @Produce json
-// @Param request body SignInInput
-// @Success 200 {object} SignInResponse
-// @Failure 400 {object} map[string]string
-// @Router /user/login [post]
+// swagger:route POST /user/login USERS.Authorization login
+//
+// # Log in to user profile
+//
+// Responses:
+//
+//	200: signInResponse
 func loginHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
