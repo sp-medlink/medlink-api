@@ -74,7 +74,7 @@ type getManyAppointmentsResponseWrapper struct {
 
 // swagger:model
 type GetManyAppointmentsResponse struct {
-	Appointments []*domain.Appointment `json:"apptmgmt"`
+	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error) {

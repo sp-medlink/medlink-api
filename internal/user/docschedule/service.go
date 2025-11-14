@@ -39,6 +39,13 @@ type GetManyDoctorsScheduleInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
+// swagger:response getManyDoctorsScheduleResponse
+type getManyDoctorsScheduleResponseWrapper struct {
+	// in: body
+	Body GetManyDoctorsScheduleResponse
+}
+
+// swagger:model
 type GetManyDoctorsScheduleResponse struct {
 	DoctorsSchedule []*domain.DoctorSchedule `json:"doctors_schedule"`
 }

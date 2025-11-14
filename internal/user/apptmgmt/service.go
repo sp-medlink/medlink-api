@@ -120,7 +120,7 @@ type getAppointmentsHistoryResponseWrapper struct {
 
 // swagger:model
 type GetAppointmentsHistoryResponse struct {
-	Appointments []*domain.Appointment `json:"apptmgmt"`
+	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error) {

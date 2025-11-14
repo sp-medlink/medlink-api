@@ -40,8 +40,15 @@ type GetDoctorAppointmentsFromTodayInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
+// swagger:response getDoctorAppointmentsFromTodayResponse
+type getDoctorAppointmentsFromTodayResponseWrapper struct {
+	// in: body
+	Body GetDoctorAppointmentsFromTodayResponse
+}
+
+// swagger:model
 type GetDoctorAppointmentsFromTodayResponse struct {
-	Appointments []*domain.Appointment `json:"apptmgmt"`
+	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetDoctorAppointmentsFromTodayInput) (*GetDoctorAppointmentsFromTodayResponse, error) {

@@ -232,7 +232,7 @@ func main() {
 	)
 
 	docappts.RegisterHTTPHandlers(
-		router.PathPrefix("/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/apptmgmt").Subrouter(),
+		router.PathPrefix("/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/appointments").Subrouter(),
 		docappts.MakeEndpoints(docAppointmentsSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
