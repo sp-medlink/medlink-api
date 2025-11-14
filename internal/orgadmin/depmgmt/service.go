@@ -120,7 +120,7 @@ type getManyDepartmentsResponseWrapper struct {
 
 // swagger:model
 type GetManyDepartmentsResponse struct {
-	Departments []*domain.Department `json:"departments"`
+	Departments []*domain.Department `json:"docdept"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {

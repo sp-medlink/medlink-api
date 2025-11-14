@@ -41,7 +41,7 @@ type GetDoctorAppointmentsFromTodayInput struct {
 }
 
 type GetDoctorAppointmentsFromTodayResponse struct {
-	Appointments []*domain.Appointment `json:"appointments"`
+	Appointments []*domain.Appointment `json:"apptmgmt"`
 }
 
 func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetDoctorAppointmentsFromTodayInput) (*GetDoctorAppointmentsFromTodayResponse, error) {

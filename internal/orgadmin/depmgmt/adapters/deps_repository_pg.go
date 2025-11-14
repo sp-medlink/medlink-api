@@ -36,7 +36,7 @@ func (r *DepartmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input d
 
 func createDepartment(input domain.CreateDepartmentInput) squirrel.InsertBuilder {
 	return pgxhelper.Builder.
-		Insert("departments").
+		Insert("docdept").
 		SetMap(squirrel.Eq{
 			"org_id": input.OrganizationID,
 			"name":   input.Name,
@@ -63,7 +63,7 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 		"d.is_active",
 		"d.created_at",
 		"d.updated_at",
-	).From("departments d").
+	).From("docdept d").
 		Join("organizations o ON o.id = d.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"d.id": input.DepartmentID})
@@ -90,7 +90,7 @@ func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.Select
 		"d.is_active",
 		"d.created_at",
 		"d.updated_at",
-	).From("departments d").
+	).From("docdept d").
 		Join("organizations o ON o.id = d.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"d.org_id": input.OrganizationID})

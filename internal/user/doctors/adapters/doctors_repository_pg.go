@@ -48,7 +48,7 @@ func selectDoctor(input domain.GetDoctorInput) squirrel.SelectBuilder {
 	).From("doctors_departments dd").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
-		Join("departments dep ON dep.id = dd.department_id").
+		Join("docdept dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
@@ -85,7 +85,7 @@ func selectManyDoctors(input domain.GetManyDoctorsInput) squirrel.SelectBuilder 
 	).From("doctors_departments dd").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
-		Join("departments dep ON dep.id = dd.department_id").
+		Join("docdept dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.And{
