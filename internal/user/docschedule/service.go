@@ -47,7 +47,7 @@ type getManyDoctorsScheduleResponseWrapper struct {
 
 // swagger:model
 type GetManyDoctorsScheduleResponse struct {
-	DoctorsSchedule []*domain.DoctorSchedule `json:"doctors_schedule"`
+	Schedule []*domain.DoctorSchedule `json:"schedule"`
 }
 
 func (s *service) GetManyDoctorsSchedule(ctx context.Context, input GetManyDoctorsScheduleInput) (*GetManyDoctorsScheduleResponse, error) {
@@ -56,5 +56,5 @@ func (s *service) GetManyDoctorsSchedule(ctx context.Context, input GetManyDocto
 		return nil, err
 	}
 
-	return &GetManyDoctorsScheduleResponse{DoctorsSchedule: schedule}, nil
+	return &GetManyDoctorsScheduleResponse{Schedule: schedule}, nil
 }

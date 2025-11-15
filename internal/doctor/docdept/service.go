@@ -18,7 +18,7 @@ type Service interface {
 }
 
 type service struct {
-	departments domain.DepartmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -36,7 +36,7 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -66,7 +66,7 @@ type CreateDoctorDepartmentResponse struct {
 }
 
 func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctorDepartmentInput) (*CreateDoctorDepartmentResponse, error) {
-	docDepId, err := s.departments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
+	docDepId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
 		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
 		DepartmentID: input.DepartmentID,
 		Position:     input.Position,
@@ -98,11 +98,11 @@ type getDoctorDepartmentResponseWrapper struct {
 
 // swagger:model
 type GetDoctorDepartmentResponse struct {
-	DoctorDepartment *domain.Department `json:"doctor_department"`
+	DoctorDepartment *domain.DoctorDepartment `json:"doctor_department"`
 }
 
 func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error) {
-	docDep, err := s.departments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
@@ -118,11 +118,11 @@ type getManyDoctorsDepartmentsResponseWrapper struct {
 
 // swagger:model
 type GetManyDoctorsDepartmentsResponse struct {
-	DoctorsDepartments []*domain.Department `json:"doctors_departments"`
+	DoctorsDepartments []*domain.DoctorDepartment `json:"doctors_departments"`
 }
 
 func (s *service) GetManyDoctorsDepartments(ctx context.Context) (*GetManyDoctorsDepartmentsResponse, error) {
-	docsDeps, err := s.departments.GetMany(ctx, domain.GetManyDoctorsDepartmentsInput{
+	docsDeps, err := s.doctorDepartments.GetMany(ctx, domain.GetManyDoctorsDepartmentsInput{
 		DoctorID: authdoc.GetCurrentDoctorID(ctx),
 		IsActive: true,
 	})

@@ -10,17 +10,17 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
-type DepartmentsRepositoryPg struct {
+type DoctorDepartmentsRepositoryPg struct {
 	pg *pgxpool.Pool
 }
 
-var _ domain.DepartmentsRepository = (*DepartmentsRepositoryPg)(nil)
+var _ domain.DoctorDepartmentsRepository = (*DoctorDepartmentsRepositoryPg)(nil)
 
-func NewDepartmentsRepositoryPg(pg *pgxpool.Pool) *DepartmentsRepositoryPg {
-	return &DepartmentsRepositoryPg{pg: pg}
+func NewDoctorDepartmentsRepositoryPg(pg *pgxpool.Pool) *DoctorDepartmentsRepositoryPg {
+	return &DoctorDepartmentsRepositoryPg{pg: pg}
 }
 
-func (r *DepartmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateDoctorDepartmentInput) (string, error) {
+func (r *DoctorDepartmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateDoctorDepartmentInput) (string, error) {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
@@ -45,8 +45,8 @@ func createDoctorDepartment(input domain.CreateDoctorDepartmentInput) squirrel.I
 		}).Suffix("RETURNING id")
 }
 
-func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorDepartmentInput) (*domain.Department, error) {
-	dep, err := pgxhelper.NewRL[domain.Department](domain.ErrDocDepNotFound).GetOne(ctx, r.pg, selectDoctorDepartment(input))
+func (r *DoctorDepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	dep, err := pgxhelper.NewRL[domain.DoctorDepartment](domain.ErrDocDepNotFound).GetOne(ctx, r.pg, selectDoctorDepartment(input))
 	if err != nil {
 		return nil, err
 	}
@@ -76,8 +76,8 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 	return stmt
 }
 
-func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorsDepartmentsInput) ([]*domain.Department, error) {
-	deps, err := pgxhelper.NewRL[domain.Department](domain.ErrDocDepNotFound).GetMany(ctx, r.pg, selectManyDoctorsDepartments(input))
+func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorsDepartmentsInput) ([]*domain.DoctorDepartment, error) {
+	deps, err := pgxhelper.NewRL[domain.DoctorDepartment](domain.ErrDocDepNotFound).GetMany(ctx, r.pg, selectManyDoctorsDepartments(input))
 	if err != nil {
 		return nil, err
 	}

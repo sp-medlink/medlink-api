@@ -8,14 +8,14 @@ import (
 	"github.com/ory/herodot"
 )
 
-type DepartmentsRepository interface {
+type DoctorDepartmentsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorDepartmentInput) (string, error)
-	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*Department, error)
-	GetMany(ctx context.Context, input GetManyDoctorsDepartmentsInput) ([]*Department, error)
+	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
+	GetMany(ctx context.Context, input GetManyDoctorsDepartmentsInput) ([]*DoctorDepartment, error)
 }
 
-// swagger:model DoctorDepartment
-type Department struct {
+// swagger:model
+type DoctorDepartment struct {
 	ID               string    `json:"id"`
 	DepartmentID     string    `json:"department_id"`
 	DepartmentName   string    `json:"department_name"`

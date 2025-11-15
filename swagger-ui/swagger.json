@@ -258,7 +258,6 @@
           {
             "name": "Body",
             "in": "body",
-            "required": true,
             "schema": {
               "$ref": "#/definitions/CreateDoctorInput"
             }
@@ -457,12 +456,12 @@
         }
       }
     },
-    "/user/me/organizations/{org_id}/docdept": {
+    "/user/me/organizations/{org_id}/departments": {
       "get": {
         "tags": [
           "ORG-ADMINS.Departments"
         ],
-        "summary": "Get all docdept of one of my organizations",
+        "summary": "Get all departments of one of my organizations",
         "operationId": "getManyDepartments",
         "responses": {
           "200": {
@@ -493,7 +492,7 @@
         }
       }
     },
-    "/user/me/organizations/{org_id}/docdept/{dep_id}": {
+    "/user/me/organizations/{org_id}/departments/{dep_id}": {
       "get": {
         "tags": [
           "ORG-ADMINS.Departments"
@@ -646,7 +645,7 @@
     "AdminViewManyDepartmentsResponse": {
       "type": "object",
       "properties": {
-        "docdept": {
+        "departments": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/AdminDepartmentInfo"
@@ -907,7 +906,7 @@
         }
       },
       "x-go-name": "Appointment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docappts/domain"
     },
     "DoctorDepartment": {
       "type": "object",
@@ -960,7 +959,6 @@
           "x-go-name": "UpdatedAt"
         }
       },
-      "x-go-name": "Department",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/docdept/domain"
     },
     "DoctorPersonalProfile": {
@@ -1172,12 +1170,12 @@
     "GetManyDoctorsScheduleResponse": {
       "type": "object",
       "properties": {
-        "doctors_schedule": {
+        "schedule": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/DoctorSchedule"
           },
-          "x-go-name": "DoctorsSchedule"
+          "x-go-name": "Schedule"
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule"
@@ -1776,7 +1774,7 @@
         "$ref": "#/definitions/GetManyPublicOrganizationsResponse"
       }
     },
-    "getManySchedule": {
+    "getManyScheduleResponse": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/DoctorViewPersonalScheduleResponse"
