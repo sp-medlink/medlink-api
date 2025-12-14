@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/user/apptmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/apptmgmt/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -21,6 +22,7 @@ type Service interface {
 
 type service struct {
 	appointments domain.AppointmentsRepository
+	doctors      domain.DoctorsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -39,6 +41,7 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
 	}
 }
 
@@ -68,6 +71,15 @@ type CreateAppointmentResponse struct {
 }
 
 func (s *service) CreateAppointment(ctx context.Context, input CreateAppointmentInput) (*CreateAppointmentResponse, error) {
+	doctor, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if doctor.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrInvalidDoctor
+	}
+
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
 		UserID:             auth.GetCurrentUser(ctx).ID,
 		DoctorDepartmentID: input.DoctorDepartmentID,
@@ -125,8 +137,8 @@ type GetAppointmentsHistoryResponse struct {
 
 func (s *service) GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error) {
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
-		UserID:               auth.GetCurrentUser(ctx).ID,
-		OrderByCreatedAtDesc: true,
+		UserID:  auth.GetCurrentUser(ctx).ID,
+		OrderBy: "a.created_at DESC",
 	})
 	if err != nil {
 		return nil, err

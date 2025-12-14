@@ -216,7 +216,7 @@ func main() {
 
 	doctors.RegisterHTTPHandlers(
 		router.PathPrefix("/organizations/{org_id}/departments/{dep_id}/doctors").Subrouter(),
-		doctors.MakeEndpoints(doctorsSvc, dynamic.RequireUserMiddleware()),
+		doctors.MakeEndpoints(doctorsSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -234,7 +234,7 @@ func main() {
 
 	apptmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/appointments").Subrouter(),
-		apptmgmt.MakeEndpoints(apptMgmtSvc, dynamic.RequireUserMiddleware()),
+		apptmgmt.MakeEndpoints(apptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc)),
 		kithelper.ServerOptions(serverOpts),
 	)
 

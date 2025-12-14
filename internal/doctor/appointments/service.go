@@ -79,8 +79,8 @@ type GetManyAppointmentsResponse struct {
 
 func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error) {
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
-		DoctorDepartmentID:   input.DoctorDepartmentID,
-		OrderByCreatedAtDesc: true,
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		OrderBy:            "a.created_at DESC",
 	})
 	if err != nil {
 		return nil, err

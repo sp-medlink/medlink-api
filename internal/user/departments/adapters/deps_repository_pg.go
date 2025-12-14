@@ -37,7 +37,7 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 		"d.code",
 		"d.created_at",
 		"d.updated_at",
-	).From("docdept d").
+	).From("departments d").
 		Join("organizations o ON o.id = d.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"d.id": input.DepartmentID})
@@ -63,7 +63,7 @@ func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.Select
 		"d.code",
 		"d.created_at",
 		"d.updated_at",
-	).From("docdept d").
+	).From("departments d").
 		Join("organizations o ON o.id = d.org_id")
 
 	stmt = stmt.Where(squirrel.And{

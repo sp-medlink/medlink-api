@@ -38,6 +38,7 @@ type GetDoctorInput struct {
 type GetManyDoctorsInput struct {
 	DepartmentID string
 	IsActive     bool
+	DoctorID     string
 }
 
 var (

@@ -31,7 +31,7 @@ func (r *AppointmentsRepositoryPg) Create(ctx context.Context, input domain.Crea
 
 func createAppointment(input domain.CreateAppointmentInput) squirrel.InsertBuilder {
 	return pgxhelper.Builder.
-		Insert("apptmgmt").
+		Insert("appointments").
 		SetMap(squirrel.Eq{
 			"user_id":       input.UserID,
 			"doctor_dep_id": input.DoctorDepartmentID,
@@ -66,11 +66,11 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.is_on_schedule",
 		"a.created_at",
 		"a.updated_at",
-	).From("apptmgmt a").
+	).From("appointments a").
 		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
-		Join("docdept dep ON dep.id = dd.department_id").
+		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
@@ -104,17 +104,17 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"a.is_on_schedule",
 		"a.created_at",
 		"a.updated_at",
-	).From("apptmgmt a").
+	).From("appointments a").
 		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
-		Join("docdept dep ON dep.id = dd.department_id").
+		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.user_id": input.UserID})
 
-	if input.OrderByCreatedAtDesc {
-		stmt = stmt.OrderBy("a.created_at DESC")
+	if input.OrderBy != "" {
+		stmt = stmt.OrderBy(input.OrderBy)
 	}
 
 	return stmt
@@ -131,7 +131,7 @@ func (r *AppointmentsRepositoryPg) Update(ctx context.Context, input domain.Upda
 
 func updateAppointment(input domain.UpdateAppointmentInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
-		Update("apptmgmt").
+		Update("appointments").
 		SetMap(squirrel.Eq{
 			"date":       input.Date,
 			"time":       input.Time,
@@ -151,6 +151,6 @@ func (r *AppointmentsRepositoryPg) Delete(ctx context.Context, input domain.Dele
 
 func deleteAppointment(input domain.DeleteAppointmentInput) squirrel.DeleteBuilder {
 	return pgxhelper.Builder.
-		Delete("apptmgmt").
+		Delete("appointments").
 		Where(squirrel.Eq{"id": input.AppointmentID})
 }

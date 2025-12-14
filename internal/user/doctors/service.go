@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/user/doctors/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/doctors/domain"
 )
@@ -79,6 +80,7 @@ func (s *service) GetManyDoctors(ctx context.Context, input GetManyDoctorsInput)
 	doctors, err := s.doctors.GetMany(ctx, domain.GetManyDoctorsInput{
 		DepartmentID: input.DepartmentID,
 		IsActive:     true,
+		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
 	})
 	if err != nil {
 		return nil, err

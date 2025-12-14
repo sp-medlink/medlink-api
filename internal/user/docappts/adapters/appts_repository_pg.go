@@ -45,11 +45,11 @@ func selectManyOrganizations(input domain.GetManyAppointmentsInput) squirrel.Sel
 		"a.is_on_schedule",
 		"a.created_at",
 		"a.updated_at",
-	).From("apptmgmt a").
+	).From("appointments a").
 		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
-		Join("docdept dep ON dep.id = dd.department_id").
+		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.And{

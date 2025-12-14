@@ -99,7 +99,7 @@ func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) s
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").
-		Join("docdept dep ON dep.id = dd.department_id").
+		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations o ON o.id = d.org_id").
 		Join("doctors doc ON doc.id = dd.doctor_id")
 

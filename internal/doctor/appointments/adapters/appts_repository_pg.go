@@ -41,7 +41,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.is_on_schedule",
 		"a.created_at",
 		"a.updated_at",
-	).From("apptmgmt a").
+	).From("appointments a").
 		Join("users u ON u.id = a.user_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
@@ -50,7 +50,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 }
 
 func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyAppointmentsInput) ([]*domain.Appointment, error) {
-	orgs, err := pgxhelper.NewRL[domain.Appointment](domain.ErrAppointmentNotFound).GetMany(ctx, r.pg, selectManyOrganizations(input))
+	orgs, err := pgxhelper.NewRL[domain.Appointment](domain.ErrAppointmentNotFound).GetMany(ctx, r.pg, selectManyAppointments(input))
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.Get
 	return orgs, nil
 }
 
-func selectManyOrganizations(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
+func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"a.id",
 		"a.user_id",
@@ -70,13 +70,13 @@ func selectManyOrganizations(input domain.GetManyAppointmentsInput) squirrel.Sel
 		"a.is_on_schedule",
 		"a.created_at",
 		"a.updated_at",
-	).From("apptmgmt a").
+	).From("appointments a").
 		Join("users u ON u.id = a.user_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.doctor_dep_id": input.DoctorDepartmentID})
 
-	if input.OrderByCreatedAtDesc {
-		stmt = stmt.OrderBy("a.created_at DESC")
+	if input.OrderBy != "" {
+		stmt = stmt.OrderBy(input.OrderBy)
 	}
 
 	return stmt
@@ -93,7 +93,7 @@ func (r *AppointmentsRepositoryPg) Update(ctx context.Context, input domain.Upda
 
 func updateAppointment(input domain.UpdateAppointmentInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
-		Update("apptmgmt").
+		Update("appointments").
 		SetMap(squirrel.Eq{
 			"is_on_schedule": input.IsOnSchedule,
 			"updated_at":     time.Now(),

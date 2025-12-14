@@ -32,8 +32,8 @@ type GetAppointmentInput struct {
 }
 
 type GetManyAppointmentsInput struct {
-	DoctorDepartmentID   string
-	OrderByCreatedAtDesc bool
+	DoctorDepartmentID string
+	OrderBy            string
 }
 
 type UpdateAppointmentInput struct {
@@ -42,5 +42,5 @@ type UpdateAppointmentInput struct {
 }
 
 var (
-	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: AppointmentID not found")
+	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
 )
