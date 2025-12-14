@@ -1,3 +1,4 @@
 .idea/
 .venv/
+internal/user/chats/adapters/
 *.env

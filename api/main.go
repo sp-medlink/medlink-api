@@ -23,6 +23,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
+	userChats "github.com/sp-medlink/medlink-api/internal/user/chats"
 	"github.com/sp-medlink/medlink-api/internal/user/departments"
 	"github.com/sp-medlink/medlink-api/internal/user/docappts"
 	"github.com/sp-medlink/medlink-api/internal/user/docschedule"
@@ -122,6 +123,10 @@ func main() {
 
 		docAppointmentsSvc = docappts.NewService(
 			docappts.WithPostgres(deps.postgres),
+		)
+
+		userChatsSvc = userChats.NewService(
+			userChats.WithPostgres(deps.postgres),
 		)
 	)
 
@@ -235,6 +240,12 @@ func main() {
 	apptmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/appointments").Subrouter(),
 		apptmgmt.MakeEndpoints(apptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	userChats.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/chats").Subrouter(),
+		userChats.MakeEndpoints(userChatsSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 

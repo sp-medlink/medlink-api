@@ -68,7 +68,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").
-		Join("docdept d ON d.id = dd.department_id").
+		Join("departments d ON d.id = dd.department_id").
 		Join("organizations o ON o.id = d.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
