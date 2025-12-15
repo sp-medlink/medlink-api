@@ -2,16 +2,23 @@ package dynamic
 
 import (
 	"context"
+	"errors"
 
 	"github.com/go-kit/kit/endpoint"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc/domain"
 )
 
-func DoctorAuthMiddleware(s authdoc.Service) endpoint.Middleware {
+func DoctorAuthMiddleware(s authdoc.Service, reqAllowed bool) endpoint.Middleware {
 	return func(next endpoint.Endpoint) endpoint.Endpoint {
 		return func(ctx context.Context, request interface{}) (response interface{}, err error) {
 			resp, err := s.AuthenticateDoctorRequest(ctx)
 			if err != nil {
+				if errors.Is(err, domain.ErrDocNotFound) {
+					if reqAllowed {
+						return next(ctx, request)
+					}
+				}
 				return nil, err
 			}
 

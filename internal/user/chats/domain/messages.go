@@ -16,40 +16,40 @@ type ChatMessagesRepository interface {
 }
 
 type CreateChatMessageInput struct {
-	ChatID  string
-	UserID  string
-	Content string
+	ChatID   string
+	SenderID string
+	Content  string
 }
 
 type GetChatMessageInput struct {
-	MessageID string
+	ChatMessageID string
 }
 
 type GetManyChatMessagesInput struct {
-	ChatID string
+	ChatID  string
+	OrderBy string
 }
 
 type UpdateChatMessageInput struct {
-	MessageID string
-	UserID    string
-	Content   string
+	ChatMessageID string
+	Content       string
 }
 
 type DeleteChatMessageInput struct {
-	MessageID string
-	UserID    string
+	ChatMessageID string
 }
 
 // swagger:model UserChatMessage
 type ChatMessage struct {
 	ID        string    `json:"id"`
 	ChatID    string    `json:"chat_id"`
-	UserID    string    `json:"user_id"`
+	SenderID  string    `json:"sender_id"`
 	Content   string    `json:"content"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
 var (
-	ErrChatMessageNotFound = herodot.ErrNotFound.WithReason("DATABASE: ChatMessage not found")
+	ErrChatMessageNotFound       = herodot.ErrNotFound.WithReason("DATABASE: ChatMessage not found")
+	ErrInvalidUpdOrDelMsgAttempt = herodot.ErrBadRequest.WithReason("Attempt to update or delete message not created by sender")
 )
