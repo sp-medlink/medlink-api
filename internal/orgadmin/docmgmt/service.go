@@ -11,6 +11,7 @@ import (
 type Service interface {
 	GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoctorResponse, error)
 	GetManyDoctors(ctx context.Context, input GetManyDoctorsInput) (*GetManyDoctorsResponse, error)
+	RemoveDoctor(ctx context.Context, input RemoveDoctorInput) error
 }
 
 type service struct {
@@ -84,4 +85,17 @@ func (s *service) GetManyDoctors(ctx context.Context, input GetManyDoctorsInput)
 	}
 
 	return &GetManyDoctorsResponse{Doctors: doctors}, nil
+}
+
+type RemoveDoctorInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) RemoveDoctor(ctx context.Context, input RemoveDoctorInput) error {
+	_, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctors.Delete(ctx, domain.DeleteDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
 }

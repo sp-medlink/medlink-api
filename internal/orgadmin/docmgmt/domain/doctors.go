@@ -10,6 +10,7 @@ import (
 type DoctorsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorInput) (*Doctor, error)
 	GetMany(ctx context.Context, input GetManyDoctorsInput) ([]*Doctor, error)
+	Delete(ctx context.Context, input DeleteDoctorInput) error
 }
 
 // swagger:model AdminDoctorInfo
@@ -38,6 +39,10 @@ type GetDoctorInput struct {
 
 type GetManyDoctorsInput struct {
 	DepartmentID string
+}
+
+type DeleteDoctorInput struct {
+	DoctorDepartmentID string
 }
 
 var (

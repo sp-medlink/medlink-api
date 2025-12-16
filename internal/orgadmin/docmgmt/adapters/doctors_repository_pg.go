@@ -94,3 +94,13 @@ func selectManyDoctors(input domain.GetManyDoctorsInput) squirrel.SelectBuilder 
 
 	return stmt
 }
+
+func (r *DoctorsRepositoryPg) Delete(ctx context.Context, input domain.DeleteDoctorInput) error {
+	return pgxhelper.Delete(ctx, r.pg, deleteDoctor(input))
+}
+
+func deleteDoctor(input domain.DeleteDoctorInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("doctors_departments").
+		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
+}

@@ -532,6 +532,18 @@
             "$ref": "#/responses/adminGetDoctorResponse"
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "ORG-ADMINS.Doctors"
+        ],
+        "summary": "Remove a doctor from a department of one of my organizations",
+        "operationId": "removeDoctor",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
       }
     },
     "/user/signup": {
@@ -1644,7 +1656,7 @@
         }
       },
       "x-go-name": "Doctor",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chats/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/domain"
     },
     "PublicOrganizationInfo": {
       "type": "object",
