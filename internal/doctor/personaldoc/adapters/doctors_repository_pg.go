@@ -56,6 +56,7 @@ func selectDoctor(input domain.GetDoctorInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"d.id",
 		"d.user_id",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"d.experience",

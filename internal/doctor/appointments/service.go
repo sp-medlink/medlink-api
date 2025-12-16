@@ -64,6 +64,8 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 
 type GetManyAppointmentsInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
+	DateFrom           string `json:"date_from"`
+	DateTo             string `json:"date_to"`
 }
 
 // swagger:response getManyAppointmentsResponse
@@ -81,6 +83,8 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		OrderBy:            "a.created_at DESC",
+		DateFrom:           input.DateFrom,
+		DateTo:             input.DateTo,
 	})
 	if err != nil {
 		return nil, err

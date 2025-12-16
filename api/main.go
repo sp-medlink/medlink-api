@@ -21,9 +21,11 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/personaldoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/schedule"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/docmgmt"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
+	"github.com/sp-medlink/medlink-api/internal/user/chatmsg"
 	userChats "github.com/sp-medlink/medlink-api/internal/user/chats"
 	"github.com/sp-medlink/medlink-api/internal/user/departments"
 	"github.com/sp-medlink/medlink-api/internal/user/docappts"
@@ -59,6 +61,8 @@ func main() {
 	}
 	defer deps.Close()
 
+	hub := chatmsg.NewHub()
+
 	var (
 		reqAuthSvc = auth.NewService(
 			auth.WithPostgres(deps.postgres),
@@ -84,6 +88,10 @@ func main() {
 
 		depMgmtSvc = depmgmt.NewService(
 			depmgmt.WithPostgres(deps.postgres),
+		)
+
+		docMgmtSvc = docmgmt.NewService(
+			docmgmt.WithPostgres(deps.postgres),
 		)
 
 		docPersonalProfileSvc = personaldoc.NewService(
@@ -133,6 +141,11 @@ func main() {
 		docChatsSvc = docChats.NewService(
 			docChats.WithPostgres(deps.postgres),
 		)
+
+		chatMessagingSvc = chatmsg.NewService(
+			chatmsg.WithPostgres(deps.postgres),
+			chatmsg.WithWebsockets(hub),
+		)
 	)
 
 	var (
@@ -177,6 +190,14 @@ func main() {
 	depmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/organizations/{org_id}/departments").Subrouter(),
 		depmgmt.MakeEndpoints(depMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"org_admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	docmgmt.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/organizations/{org_id}/departments/{dep_id}/doctors").Subrouter(),
+		docmgmt.MakeEndpoints(docMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"org_admin": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),
@@ -266,6 +287,17 @@ func main() {
 		router.PathPrefix("/user/me/chats").Subrouter(),
 		userChats.MakeEndpoints(userChatsSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
+	)
+
+	chatmsg.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/chats/{chat_id}/messages").Subrouter(),
+		chatmsg.MakeEndpoints(chatMessagingSvc, dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	chatmsg.RegisterWebsockets(
+		router.PathPrefix("/ws/chats").Subrouter(),
+		hub,
 	)
 
 	router.PathPrefix("/swagger/").Handler(http.StripPrefix("/swagger/", http.FileServer(http.Dir("./swagger-ui"))))

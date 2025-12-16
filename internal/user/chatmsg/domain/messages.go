@@ -8,7 +8,7 @@ import (
 )
 
 type ChatMessagesRepository interface {
-	Create(ctx context.Context, input CreateChatMessageInput) error
+	Create(ctx context.Context, input CreateChatMessageInput) (string, error)
 	GetOne(ctx context.Context, input GetChatMessageInput) (*ChatMessage, error)
 	GetMany(ctx context.Context, input GetManyChatMessagesInput) ([]*ChatMessage, error)
 	Update(ctx context.Context, input UpdateChatMessageInput) error

@@ -33,6 +33,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 	stmt := pgxhelper.Builder.Select(
 		"a.id",
 		"a.user_id",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"a.doctor_dep_id",
@@ -62,6 +63,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 	stmt := pgxhelper.Builder.Select(
 		"a.id",
 		"a.user_id",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"a.doctor_dep_id",

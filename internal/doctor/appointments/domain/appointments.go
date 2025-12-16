@@ -17,6 +17,7 @@ type AppointmentsRepository interface {
 type Appointment struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`
+	AvatarPath         string    `json:"avatar_path"`
 	FirstName          string    `json:"first_name"`
 	LastName           string    `json:"last_name"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
@@ -34,6 +35,8 @@ type GetAppointmentInput struct {
 type GetManyAppointmentsInput struct {
 	DoctorDepartmentID string
 	OrderBy            string
+	DateFrom           string
+	DateTo             string
 }
 
 type UpdateAppointmentInput struct {

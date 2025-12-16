@@ -6,7 +6,7 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/user/chats/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -20,8 +20,8 @@ func NewChatMessagesRepositoryPg(pg *pgxpool.Pool) *ChatMessagesRepositoryPg {
 	return &ChatMessagesRepositoryPg{pg: pg}
 }
 
-func (r *ChatMessagesRepositoryPg) Create(ctx context.Context, input domain.CreateChatMessageInput) error {
-	return pgxhelper.Create(ctx, r.pg, createChatMessage(input))
+func (r *ChatMessagesRepositoryPg) Create(ctx context.Context, input domain.CreateChatMessageInput) (string, error) {
+	return pgxhelper.CreateReturning[string](ctx, r.pg, createChatMessage(input))
 }
 
 func createChatMessage(input domain.CreateChatMessageInput) squirrel.InsertBuilder {
@@ -31,7 +31,7 @@ func createChatMessage(input domain.CreateChatMessageInput) squirrel.InsertBuild
 			"chat_id":   input.ChatID,
 			"sender_id": input.SenderID,
 			"content":   input.Content,
-		})
+		}).Suffix("RETURNING id")
 }
 
 func (r *ChatMessagesRepositoryPg) GetOne(ctx context.Context, input domain.GetChatMessageInput) (*domain.ChatMessage, error) {

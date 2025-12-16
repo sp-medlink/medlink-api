@@ -50,6 +50,7 @@ func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"c.id",
 		"c.user_id",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"c.doctor_dep_id",
@@ -76,6 +77,7 @@ func selectManyChats(input domain.GetManyChatsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"c.id",
 		"c.user_id",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"c.doctor_dep_id",

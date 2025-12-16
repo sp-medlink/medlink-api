@@ -18,6 +18,7 @@ type ChatsRepository interface {
 type Chat struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`
+	AvatarPath         string    `json:"avatar_path"`
 	FirstName          string    `json:"first_name"`
 	LastName           string    `json:"last_name"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
@@ -44,7 +45,7 @@ type DeleteChatInput struct {
 }
 
 var (
-	ErrChatExists   = herodot.ErrConflict.WithReason("DATABASE: Chat exists")
-	ErrChatNotFound = herodot.ErrNotFound.WithReason("DATABASE: Chat not found")
+	ErrChatExists   = herodot.ErrConflict.WithReason("DATABASE: Message exists")
+	ErrChatNotFound = herodot.ErrNotFound.WithReason("DATABASE: Message not found")
 	ErrInvalidChat  = herodot.ErrBadRequest.WithReason("DOCTOR: Attempt to create chat with themself")
 )

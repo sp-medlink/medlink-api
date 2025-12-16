@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
@@ -92,7 +93,23 @@ func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{},
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetManyAppointmentsInput{DoctorDepartmentID: docDepId}, nil
+	dateFrom := r.URL.Query().Get("date_from")
+	dateTo := r.URL.Query().Get("date_to")
+
+	_, err = time.Parse("2006-01-02", dateFrom)
+	if err != nil && dateFrom != "" {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request query - date_from")
+	}
+	_, err = time.Parse("2006-01-02", dateTo)
+	if err != nil && dateTo != "" {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request query - date_to")
+	}
+
+	return GetManyAppointmentsInput{
+		DoctorDepartmentID: docDepId,
+		DateFrom:           dateFrom,
+		DateTo:             dateTo,
+	}, nil
 }
 
 func decodeSetAppointmentStatus(_ context.Context, r *http.Request) (interface{}, error) {

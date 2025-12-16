@@ -21,6 +21,7 @@ type Appointment struct {
 	UserID             string    `json:"user_id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	DoctorID           string    `json:"doctor_id"`
+	AvatarPath         string    `json:"avatar_path"`
 	FirstName          string    `json:"first_name"`
 	LastName           string    `json:"last_name"`
 	DepartmentID       string    `json:"department_id"`
