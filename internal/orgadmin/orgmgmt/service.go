@@ -81,7 +81,7 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 	var orgId string
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		orgId, err := s.organizations.Create(ctx, tx, domain.CreateOrganizationInput{
+		organizationId, err := s.organizations.Create(ctx, tx, domain.CreateOrganizationInput{
 			AvatarPath:   input.AvatarPath,
 			Name:         input.Name,
 			UIN:          input.UIN,
@@ -101,8 +101,10 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 			return err
 		}
 
+		orgId = organizationId
+
 		if err := s.orgsAdmins.Create(ctx, tx, domain.CreateOrgAdminInput{
-			OrganizationID: orgId,
+			OrganizationID: organizationId,
 			AdminID:        auth.GetCurrentUser(ctx).ID,
 		}); err != nil {
 			return err

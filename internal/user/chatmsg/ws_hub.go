@@ -4,7 +4,13 @@ import (
 	"sync"
 
 	"github.com/gorilla/websocket"
+	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
 )
+
+type Event struct {
+	Type    string
+	Payload any
+}
 
 type Hub struct {
 	mu    sync.RWMutex
@@ -37,11 +43,38 @@ func (h *Hub) Remove(chatID string, conn *websocket.Conn) {
 	}
 }
 
-func (h *Hub) Broadcast(chatID string, msg any) {
+func (h *Hub) BroadcastMessageCreated(chatID string, msg *domain.ChatMessage) {
+	h.Broadcast(chatID, &Event{
+		Type:    "message_created",
+		Payload: msg,
+	})
+}
+
+func (h *Hub) BroadcastMessageUpdated(chatID string, msg *domain.ChatMessage) {
+	h.Broadcast(chatID, &Event{
+		Type:    "message_updated",
+		Payload: msg,
+	})
+}
+
+func (h *Hub) BroadcastMessageDeleted(chatID string, msgId string) {
+	var resp struct {
+		MessageID string `json:"message_id"`
+	}
+
+	resp.MessageID = msgId
+
+	h.Broadcast(chatID, &Event{
+		Type:    "message_deleted",
+		Payload: &resp,
+	})
+}
+
+func (h *Hub) Broadcast(chatID string, event *Event) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 
 	for conn := range h.chats[chatID] {
-		_ = conn.WriteJSON(msg)
+		_ = conn.WriteJSON(event)
 	}
 }

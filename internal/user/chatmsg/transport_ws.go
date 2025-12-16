@@ -8,8 +8,8 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-func RegisterWebsockets(router *mux.Router, hub *Hub) {
-	router.Path("/{chat_id}").HandlerFunc(ChatWSHandler(hub))
+func RegisterWebsockets(router *mux.Router, hub *Hub, middlewareChain func(http.Handler) http.Handler) {
+	router.Path("/{chat_id}").Handler(middlewareChain(ChatWSHandler(hub)))
 }
 
 var upgrader = websocket.Upgrader{
@@ -22,13 +22,13 @@ func ChatWSHandler(hub *Hub) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		chatId, ok := mux.Vars(r)["chat_id"]
 		if !ok {
-			http.Error(w, "Invalid request path parameter", http.StatusBadRequest)
+			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
 
 		_, err := uuid.Parse(chatId)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
 

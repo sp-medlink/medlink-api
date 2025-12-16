@@ -296,17 +296,22 @@ func main() {
 	)
 
 	chatmsg.RegisterWebsockets(
-		router.PathPrefix("/ws/chats").Subrouter(),
+		router.PathPrefix("/user/ws/chats").Subrouter(),
 		hub,
+		alice.New(dynamic.WSRequireUserMiddleware).Then,
 	)
 
 	router.PathPrefix("/swagger/").Handler(http.StripPrefix("/swagger/", http.FileServer(http.Dir("./swagger-ui"))))
 
-	handler := alice.New(corsMiddleware, standardMiddleware.PanicRecoverer, standardMiddleware.RequestLogger, standardMiddleware.RequestAuthenticator).Then(router)
 	addr := ":" + conf.Port
 	server := &http.Server{
-		Addr:    addr,
-		Handler: handler,
+		Addr: addr,
+		Handler: alice.New(
+			corsMiddleware,
+			standardMiddleware.PanicRecoverer,
+			standardMiddleware.RequestLogger,
+			standardMiddleware.RequestAuthenticator,
+		).Then(router),
 	}
 
 	errs := make(chan error, 2)

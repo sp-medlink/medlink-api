@@ -41,6 +41,10 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
+type CreateChatParams struct {
+	UserID string `json:"user_id"`
+}
+
 // swagger:model DoctorCreateChatInput
 type CreateChatInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`

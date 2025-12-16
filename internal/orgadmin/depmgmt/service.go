@@ -40,13 +40,18 @@ func WithPostgres(pg *pgxpool.Pool) option {
 }
 
 // swagger:parameters createDepartment
-type createDepartmentParams struct {
+type createDepartmentParamsWrapper struct {
 	// in: body
 	// required: true
-	Body CreateDepartmentInput
+	Body CreateDepartmentParams
 }
 
 // swagger:model
+type CreateDepartmentParams struct {
+	Name string `json:"name"`
+	Code string `json:"code"`
+}
+
 type CreateDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 	Name           string `json:"name"`

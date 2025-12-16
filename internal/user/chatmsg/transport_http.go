@@ -35,7 +35,7 @@ func updateChatMessageHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	return kithttp.NewServer(
 		endpoint,
 		decodeUpdateChatMessage,
-		kithelper.EmptyResponse,
+		kithttp.EncodeJSONResponse,
 		options...,
 	)
 }

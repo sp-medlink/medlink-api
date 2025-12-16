@@ -48,6 +48,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 // swagger:parameters createDoctor
 type createDoctorParams struct {
 	// in: body
+	// required: true
 	Body CreateDoctorInput
 }
 

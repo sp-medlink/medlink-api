@@ -37,7 +37,7 @@ func newEndpointGetManyChatMessages(s Service) endpoint.Endpoint {
 
 func newEndpointUpdateChatMessage(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.UpdateChatMessage(ctx, request.(UpdateChatMessageInput))
+		return s.UpdateChatMessage(ctx, request.(UpdateChatMessageInput))
 	}
 }
 

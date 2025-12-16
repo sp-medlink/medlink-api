@@ -12,7 +12,7 @@ import (
 type Service interface {
 	SendChatMessage(ctx context.Context, input SendChatMessageInput) (*SendChatMessageResponse, error)
 	GetManyChatMessages(ctx context.Context, input GetManyChatMessagesInput) (*GetManyChatMessagesResponse, error)
-	UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) error
+	UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) (*UpdateChatMessageResponse, error)
 	DeleteChatMessage(ctx context.Context, input DeleteChatMessageInput) error
 }
 
@@ -72,7 +72,7 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		return nil, err
 	}
 
-	s.hub.Broadcast(input.ChatID, msg)
+	s.hub.BroadcastMessageCreated(input.ChatID, msg)
 
 	return &SendChatMessageResponse{Message: msg}, nil
 }
@@ -99,23 +99,39 @@ func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMess
 // swagger:model UserUpdateChatMessageInput
 type UpdateChatMessageInput struct {
 	MessageID string `json:"message_id"`
-	Content   string `json:"content"`
+	Text      string `json:"text"`
 }
 
-func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) error {
+// swagger:model UserUpdateChatMessageResponse
+type UpdateChatMessageResponse struct {
+	Message *domain.ChatMessage `json:"message"`
+}
+
+func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) (*UpdateChatMessageResponse, error) {
 	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
-		return domain.ErrInvalidUpdOrDelMsgAttempt
+		return nil, domain.ErrInvalidUpdOrDelMsgAttempt
 	}
 
-	return s.chatMessages.Update(ctx, domain.UpdateChatMessageInput{
+	if err := s.chatMessages.Update(ctx, domain.UpdateChatMessageInput{
 		ChatMessageID: input.MessageID,
-		Content:       input.Content,
-	})
+		Content:       input.Text,
+	}); err != nil {
+		return nil, err
+	}
+
+	msg, err = s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
+	if err != nil {
+		return nil, err
+	}
+
+	s.hub.BroadcastMessageUpdated(msg.ChatID, msg)
+
+	return &UpdateChatMessageResponse{Message: msg}, nil
 }
 
 // swagger:model UserDeleteChatMessageInput
@@ -132,6 +148,8 @@ func (s *service) DeleteChatMessage(ctx context.Context, input DeleteChatMessage
 	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
 		return domain.ErrInvalidUpdOrDelMsgAttempt
 	}
+
+	s.hub.BroadcastMessageDeleted(msg.ChatID, msg.ID)
 
 	return s.chatMessages.Delete(ctx, domain.DeleteChatMessageInput{ChatMessageID: input.MessageID})
 }

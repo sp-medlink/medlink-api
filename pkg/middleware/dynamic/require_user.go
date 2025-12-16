@@ -2,6 +2,7 @@ package dynamic
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/go-kit/kit/endpoint"
 	"github.com/ory/herodot"
@@ -18,4 +19,15 @@ func RequireUserMiddleware() endpoint.Middleware {
 			return next(ctx, request)
 		}
 	}
+}
+
+func WSRequireUserMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if auth.GetCurrentUser(r.Context()) == nil {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
