@@ -7,9 +7,16 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
 )
 
-type Event struct {
-	Type    string
-	Payload any
+// swagger:response chatWSUpdate
+type eventWrapper struct {
+	// in: body
+	Body ChatWSUpdate
+}
+
+// swagger:model
+type ChatWSUpdate struct {
+	Type    string `json:"type"`
+	Payload any    `json:"payload"`
 }
 
 type Hub struct {
@@ -44,21 +51,21 @@ func (h *Hub) Remove(chatID string, conn *websocket.Conn) {
 }
 
 func (h *Hub) BroadcastMessageCreated(chatID string, msg *domain.ChatMessage) {
-	h.Broadcast(chatID, &Event{
+	h.Broadcast(chatID, &ChatWSUpdate{
 		Type:    "message_created",
 		Payload: msg,
 	})
 }
 
 func (h *Hub) BroadcastMessageUpdated(chatID string, msg *domain.ChatMessage) {
-	h.Broadcast(chatID, &Event{
+	h.Broadcast(chatID, &ChatWSUpdate{
 		Type:    "message_updated",
 		Payload: msg,
 	})
 }
 
 func (h *Hub) BroadcastMessageDeleted(chatID string, msgId string) {
-	h.Broadcast(chatID, &Event{
+	h.Broadcast(chatID, &ChatWSUpdate{
 		Type: "message_deleted",
 		Payload: &struct {
 			ID string `json:"id"`
@@ -68,7 +75,7 @@ func (h *Hub) BroadcastMessageDeleted(chatID string, msgId string) {
 	})
 }
 
-func (h *Hub) Broadcast(chatID string, event *Event) {
+func (h *Hub) Broadcast(chatID string, event *ChatWSUpdate) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 

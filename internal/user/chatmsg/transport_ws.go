@@ -23,6 +23,48 @@ var upgrader = websocket.Upgrader{
 	},
 }
 
+// swagger:route GET /user/ws/chats/{chat_id} USERS.Chats.Messaging connectChatWS
+//
+// WebSocket connection for live chat updates.
+//
+// WebSocket messages:
+//
+// Server → Client:
+//
+//	{
+//	  "type": "message_created",
+//	  "payload": {
+//	    "id": "msg_123",
+//	    "chat_id": "chat_456",
+//	    "sender_id": "user_789",
+//	    "text_content": "Hello!",
+//	    "created_at": "2025-01-01T12:00:00Z",
+//	    "updated_at": "2025-01-01T12:00:00Z"
+//	  }
+//	}
+//
+//	{
+//	  "type": "message_updated",
+//	  "payload": {
+//	    "id": "msg_123",
+//	    "chat_id": "chat_456",
+//	    "sender_id": "user_789",
+//	    "text_content": "Hello!",
+//	    "created_at": "2025-01-01T12:00:00Z",
+//	    "updated_at": "2025-01-01T12:00:00Z"
+//	  }
+//	}
+//
+//	{
+//	  "type": "message_deleted",
+//	  "payload": {
+//	    "id": "msg_123"
+//	  }
+//	}
+//
+// Responses:
+//
+//	101: chatWSUpdate
 func ChatWSHandler(hub *Hub, s ChatService, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		chatId, ok := mux.Vars(r)["chat_id"]

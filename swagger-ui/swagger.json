@@ -744,6 +744,21 @@
           }
         }
       }
+    },
+    "/user/ws/chats/{chat_id}": {
+      "get": {
+        "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message_created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message_updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message_deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
+        "tags": [
+          "USERS.Chats.Messaging"
+        ],
+        "summary": "WebSocket connection for live chat updates.",
+        "operationId": "connectChatWS",
+        "responses": {
+          "101": {
+            "$ref": "#/responses/chatWSUpdate"
+          }
+        }
+      }
     }
   },
   "definitions": {
@@ -1010,6 +1025,19 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
+    },
+    "ChatWSUpdate": {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "x-go-name": "Payload"
+        },
+        "type": {
+          "type": "string",
+          "x-go-name": "Type"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
     },
     "CreateAppointmentInput": {
       "type": "object",
@@ -2320,6 +2348,12 @@
     }
   },
   "responses": {
+    "chatWSUpdate": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/ChatWSUpdate"
+      }
+    },
     "createAppointmentResponse": {
       "description": "",
       "schema": {
