@@ -20,8 +20,8 @@ type Service interface {
 }
 
 type service struct {
-	chats   domain.ChatsRepository
-	doctors domain.DoctorsRepository
+	chats             domain.ChatsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -40,7 +40,7 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.chats = adapters.NewChatsRepositoryPg(pg)
-		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -86,13 +86,13 @@ type CreateChatResponse struct {
 }
 
 func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*CreateChatResponse, error) {
-	doctor, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
-	if doctor.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrInvalidDoctor
+	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrInvalidChatAttempt
 	}
 
 	chatId, err := s.chats.Create(ctx, domain.CreateChatInput{

@@ -31,5 +31,5 @@ type GetDoctorDepartmentInput struct {
 }
 
 var (
-	ErrDocDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Doctor_Department not found")
+	ErrDocDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
 )

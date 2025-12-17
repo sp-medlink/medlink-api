@@ -14,10 +14,10 @@ type Service interface {
 }
 
 type service struct {
-	appointments  domain.AppointmentsRepository
-	organizations domain.OrganizationsRepository
-	departments   domain.DepartmentsRepository
-	doctors       domain.DoctorsRepository
+	appointments      domain.AppointmentsRepository
+	organizations     domain.OrganizationsRepository
+	departments       domain.DepartmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -36,15 +36,10 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
+		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
-}
-
-type getOrganizationInput struct {
-	OrganizationID string `json:"organization_id"`
-}
-
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	return s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 }
 
 type getDepartmentInput struct {
@@ -65,26 +60,26 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	return dep, nil
 }
 
-type getDoctorInput struct {
+type getDoctorDepartmentInput struct {
 	OrganizationID     string `json:"organization_id"`
 	DepartmentID       string `json:"department_id"`
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctor(ctx context.Context, input getDoctorInput) (*domain.Doctor, error) {
-	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
-	if doc.DepartmentID != input.DepartmentID {
-		return nil, domain.ErrDepNotFound
+	if docDep.DepartmentID != input.DepartmentID {
+		return nil, domain.ErrDocDepNotFound
 	}
-	if doc.OrganizationID != input.OrganizationID {
-		return nil, domain.ErrDepNotFound
+	if docDep.OrganizationID != input.OrganizationID {
+		return nil, domain.ErrDocDepNotFound
 	}
 
-	return doc, nil
+	return docDep, nil
 }
 
 type GetDoctorAppointmentsFromTodayInput struct {
@@ -105,7 +100,7 @@ type GetDoctorAppointmentsFromTodayResponse struct {
 }
 
 func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetDoctorAppointmentsFromTodayInput) (*GetDoctorAppointmentsFromTodayResponse, error) {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -115,7 +110,7 @@ func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetD
 		return nil, err
 	}
 
-	_, err = s.getDoctor(ctx, getDoctorInput{
+	_, err = s.getDoctorDepartment(ctx, getDoctorDepartmentInput{
 		OrganizationID:     input.OrganizationID,
 		DepartmentID:       input.DepartmentID,
 		DoctorDepartmentID: input.DoctorDepartmentID,

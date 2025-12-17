@@ -51,22 +51,15 @@ func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
 		"c.id",
 		"c.user_id",
 		"c.doctor_dep_id",
-		"doc.id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
-		"dep.id",
-		"dep.name",
-		"org.id",
-		"org.name",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
 		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
-		Join("users u ON u.id = doc.user_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations org ON org.id = dep.org_id")
+		Join("users u ON u.id = doc.user_id")
 
 	stmt = stmt.Where(squirrel.Eq{"c.id": input.ChatID})
 
@@ -87,22 +80,15 @@ func selectManyChats(input domain.GetManyChatsInput) squirrel.SelectBuilder {
 		"c.id",
 		"c.user_id",
 		"c.doctor_dep_id",
-		"doc.id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
-		"dep.id",
-		"dep.name",
-		"org.id",
-		"org.name",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
 		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
-		Join("users u ON u.id = doc.user_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations org ON org.id = dep.org_id")
+		Join("users u ON u.id = doc.user_id")
 
 	stmt = stmt.Where(squirrel.Eq{"c.user_id": input.UserID})
 

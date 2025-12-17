@@ -21,12 +21,12 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 
 func newEndpointGetDoctor(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.GetDoctor(ctx, request.(GetDoctorInput))
+		return s.GetDoctorDepartment(ctx, request.(GetDoctorDepartmentInput))
 	}
 }
 
 func newEndpointGetManyDoctors(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.GetManyDoctors(ctx, request.(GetManyDoctorsInput))
+		return s.GetManyDoctorDepartments(ctx, request.(GetManyDoctorDepartmentsInput))
 	}
 }

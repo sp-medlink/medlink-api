@@ -99,7 +99,7 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 	}
 
 	if input.UserID == auth.GetCurrentUser(ctx).ID {
-		return nil, domain.ErrInvalidChat
+		return nil, domain.ErrInvalidChatAttempt
 	}
 
 	chatId, err := s.chats.Create(ctx, domain.CreateChatInput{

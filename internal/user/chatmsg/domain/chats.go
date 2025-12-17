@@ -15,14 +15,7 @@ type Chat struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
-	DoctorID           string    `json:"doctor_id"`
-	AvatarPath         string    `json:"avatar_path"`
-	FirstName          string    `json:"first_name"`
-	LastName           string    `json:"last_name"`
-	DepartmentID       string    `json:"department_id"`
-	DepartmentName     string    `json:"department_name"`
-	OrganizationID     string    `json:"organization_id"`
-	OrganizationName   string    `json:"organization_name"`
+	DoctorUserID       string    `json:"doctor_user_id"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -32,5 +25,5 @@ type GetChatInput struct {
 }
 
 var (
-	ErrChatNotFound = herodot.ErrNotFound.WithReason("DATABASE: Message not found")
+	ErrChatNotFound = herodot.ErrNotFound.WithReason("DATABASE: Chat not found")
 )

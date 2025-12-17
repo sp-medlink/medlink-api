@@ -51,5 +51,5 @@ type DeleteChatMessageInput struct {
 
 var (
 	ErrChatMessageNotFound       = herodot.ErrNotFound.WithReason("DATABASE: ChatMessage not found")
-	ErrInvalidUpdOrDelMsgAttempt = herodot.ErrBadRequest.WithReason("Attempt to update/delete message not created by sender")
+	ErrInvalidUpdOrDelMsgAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to update/delete message not created by sender")
 )

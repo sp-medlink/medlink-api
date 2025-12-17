@@ -10,14 +10,14 @@ import (
 )
 
 type Service interface {
-	GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoctorResponse, error)
-	GetManyDoctors(ctx context.Context, input GetManyDoctorsInput) (*GetManyDoctorsResponse, error)
+	GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error)
+	GetManyDoctorDepartments(ctx context.Context, input GetManyDoctorDepartmentsInput) (*GetManyDoctorDepartmentsResponse, error)
 }
 
 type service struct {
-	doctors       domain.DoctorsRepository
-	organizations domain.OrganizationsRepository
-	departments   domain.DepartmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
+	organizations     domain.OrganizationsRepository
+	departments       domain.DepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -35,18 +35,10 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 	}
-}
-
-type getOrganizationInput struct {
-	OrganizationID string `json:"organization_id"`
-}
-
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	return s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 }
 
 type getDepartmentInput struct {
@@ -67,47 +59,47 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	return dep, nil
 }
 
-type getDoctorInput struct {
+type getDoctorDepartmentInput struct {
 	OrganizationID     string `json:"organization_id"`
 	DepartmentID       string `json:"department_id"`
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctor(ctx context.Context, input getDoctorInput) (*domain.Doctor, error) {
-	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	doc, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if doc.DepartmentID != input.DepartmentID {
-		return nil, domain.ErrDepNotFound
+		return nil, domain.ErrDocDepNotFound
 	}
 	if doc.OrganizationID != input.OrganizationID {
-		return nil, domain.ErrDepNotFound
+		return nil, domain.ErrDocDepNotFound
 	}
 
 	return doc, nil
 }
 
-type GetDoctorInput struct {
+type GetDoctorDepartmentInput struct {
 	OrganizationID     string `json:"organization_id"`
 	DepartmentID       string `json:"department_id"`
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getDoctorResponse
-type getDoctorResponseWrapper struct {
+// swagger:response getDoctorDepartmentResponse
+type getDoctorDepartmentResponseWrapper struct {
 	// in: body
-	Body GetDoctorResponse
+	Body GetDoctorDepartmentResponse
 }
 
-// swagger:model GetDoctorResponseForUser
-type GetDoctorResponse struct {
-	Doctor *domain.Doctor `json:"doctor"`
+// swagger:model GetDoctorDepartmentResponseForUser
+type GetDoctorDepartmentResponse struct {
+	DoctorDepartment *domain.DoctorDepartment `json:"doctor_department"`
 }
 
-func (s *service) GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoctorResponse, error) {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error) {
+	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +109,7 @@ func (s *service) GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoct
 		return nil, err
 	}
 
-	doctor, err := s.getDoctor(ctx, getDoctorInput{
+	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{
 		OrganizationID:     input.OrganizationID,
 		DepartmentID:       input.DepartmentID,
 		DoctorDepartmentID: input.DoctorDepartmentID,
@@ -126,27 +118,27 @@ func (s *service) GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoct
 		return nil, err
 	}
 
-	return &GetDoctorResponse{Doctor: doctor}, nil
+	return &GetDoctorDepartmentResponse{DoctorDepartment: docDep}, nil
 }
 
-type GetManyDoctorsInput struct {
+type GetManyDoctorDepartmentsInput struct {
 	OrganizationID string `json:"organization_id"`
 	DepartmentID   string `json:"department_id"`
 }
 
-// swagger:response getManyDoctorsResponse
-type getManyDoctorsResponseWrapper struct {
+// swagger:response getManyDoctorDepartmentsResponse
+type getManyDoctorDepartmentsResponseWrapper struct {
 	// in: body
-	Body GetManyDoctorsResponse
+	Body GetManyDoctorDepartmentsResponse
 }
 
-// swagger:model GetManyDoctorsResponseForUser
-type GetManyDoctorsResponse struct {
-	Doctors []*domain.Doctor `json:"doctors"`
+// swagger:model GetManyDoctorDepartmentsResponseForUser
+type GetManyDoctorDepartmentsResponse struct {
+	DoctorDepartments []*domain.DoctorDepartment `json:"doctor_departments"`
 }
 
-func (s *service) GetManyDoctors(ctx context.Context, input GetManyDoctorsInput) (*GetManyDoctorsResponse, error) {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+func (s *service) GetManyDoctorDepartments(ctx context.Context, input GetManyDoctorDepartmentsInput) (*GetManyDoctorDepartmentsResponse, error) {
+	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +148,7 @@ func (s *service) GetManyDoctors(ctx context.Context, input GetManyDoctorsInput)
 		return nil, err
 	}
 
-	doctors, err := s.doctors.GetMany(ctx, domain.GetManyDoctorsInput{
+	doctorDepartments, err := s.doctorDepartments.GetMany(ctx, domain.GetManyDoctorDepartmentsInput{
 		DepartmentID: input.DepartmentID,
 		IsActive:     true,
 		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
@@ -165,5 +157,5 @@ func (s *service) GetManyDoctors(ctx context.Context, input GetManyDoctorsInput)
 		return nil, err
 	}
 
-	return &GetManyDoctorsResponse{Doctors: doctors}, nil
+	return &GetManyDoctorDepartmentsResponse{DoctorDepartments: doctorDepartments}, nil
 }

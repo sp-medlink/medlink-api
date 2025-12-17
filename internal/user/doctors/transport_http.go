@@ -79,7 +79,7 @@ func decodeGetDoctor(_ context.Context, r *http.Request) (interface{}, error) {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetDoctorInput{
+	return GetDoctorDepartmentInput{
 		OrganizationID:     orgId,
 		DepartmentID:       depId,
 		DoctorDepartmentID: docDepId,
@@ -107,7 +107,7 @@ func decodeGetManyDoctors(_ context.Context, r *http.Request) (interface{}, erro
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetManyDoctorsInput{
+	return GetManyDoctorDepartmentsInput{
 		OrganizationID: orgId,
 		DepartmentID:   depId,
 	}, nil

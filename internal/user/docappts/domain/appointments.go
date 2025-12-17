@@ -13,11 +13,9 @@ type AppointmentsRepository interface {
 
 // swagger:model DoctorAppointmentInfoForUser
 type Appointment struct {
-	ID                 string    `json:"id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
-	DoctorID           string    `json:"doctor_id"`
-	FirstName          string    `json:"first_name"`
-	LastName           string    `json:"last_name"`
+	DoctorFirstName    string    `json:"doctor_first_name"`
+	DoctorLastName     string    `json:"doctor_last_name"`
 	DepartmentID       string    `json:"department_id"`
 	DepartmentName     string    `json:"department_name"`
 	OrganizationID     string    `json:"organization_id"`
@@ -35,5 +33,5 @@ type GetManyAppointmentsInput struct {
 }
 
 var (
-	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrAppNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
 )

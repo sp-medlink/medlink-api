@@ -23,7 +23,7 @@ type service struct {
 	pg            *pgxpool.Pool
 	organizations domain.OrganizationsRepository
 	orgsAdmins    domain.OrgsAdminsRepository
-	usersRoles    domain.UsersRolesRepository
+	userRoles     domain.UserRolesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -44,7 +44,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.pg = pg
 		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
 		d.orgsAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
-		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
+		d.userRoles = adapters.NewUserRolesRepositoryPg(pg)
 	}
 }
 
@@ -110,7 +110,7 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 			return err
 		}
 
-		userRole, err := s.usersRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
+		userRole, err := s.userRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
 			UserID: auth.GetCurrentUser(ctx).ID,
 			RoleID: 3,
 		})
@@ -118,7 +118,7 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 			return err
 		}
 		if userRole == nil {
-			if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
+			if err := s.userRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 				UserID: auth.GetCurrentUser(ctx).ID,
 				RoleID: 3,
 			}); err != nil {

@@ -35,7 +35,6 @@ func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilde
 		"o.name",
 		"o.address",
 		"o.phone_number",
-		"o.launch_date",
 		"o.working_hours",
 		"o.rating",
 		"o.created_at",

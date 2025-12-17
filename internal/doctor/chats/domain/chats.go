@@ -17,10 +17,10 @@ type ChatsRepository interface {
 // swagger:model ChatInfoForDoctor
 type Chat struct {
 	ID                 string    `json:"id"`
-	UserID             string    `json:"user_id"`
-	AvatarPath         string    `json:"avatar_path"`
-	FirstName          string    `json:"first_name"`
-	LastName           string    `json:"last_name"`
+	PatientID          string    `json:"patient_id"`
+	PatientAvatarPath  string    `json:"patient_avatar_path"`
+	PatientFirstName   string    `json:"patient_first_name"`
+	PatientLastName    string    `json:"patient_last_name"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
@@ -45,7 +45,7 @@ type DeleteChatInput struct {
 }
 
 var (
-	ErrChatExists   = herodot.ErrConflict.WithReason("DATABASE: Message exists")
-	ErrChatNotFound = herodot.ErrNotFound.WithReason("DATABASE: Message not found")
-	ErrInvalidChat  = herodot.ErrBadRequest.WithReason("DOCTOR: Attempt to create chat with themself")
+	ErrChatExists         = herodot.ErrConflict.WithReason("DATABASE: Chat exists")
+	ErrChatNotFound       = herodot.ErrNotFound.WithReason("DATABASE: Chat not found")
+	ErrInvalidChatAttempt = herodot.ErrBadRequest.WithReason("DOCTOR: Attempt to create chat with themselves")
 )

@@ -20,10 +20,9 @@ type Appointment struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
-	DoctorID           string    `json:"doctor_id"`
-	AvatarPath         string    `json:"avatar_path"`
-	FirstName          string    `json:"first_name"`
-	LastName           string    `json:"last_name"`
+	DoctorAvatarPath   string    `json:"doctor_avatar_path"`
+	DoctorFirstName    string    `json:"doctor_first_name"`
+	DoctorLastName     string    `json:"doctor_last_name"`
 	DepartmentID       string    `json:"department_id"`
 	DepartmentName     string    `json:"department_name"`
 	OrganizationID     string    `json:"organization_id"`
@@ -62,7 +61,7 @@ type DeleteAppointmentInput struct {
 }
 
 var (
-	ErrAppointmentExists   = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
-	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
-	ErrInvalidAppointment  = herodot.ErrBadRequest.WithReason("Attempt to book appointment with themself")
+	ErrAppExists         = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
+	ErrAppNotFound       = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrInvalidAppAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to book appointment with themselves")
 )

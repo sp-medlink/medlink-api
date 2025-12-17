@@ -28,5 +28,5 @@ type GetManyDoctorsScheduleInput struct {
 }
 
 var (
-	ErrScheduleNotFound = herodot.ErrNotFound.WithReason("DATABASE: Doctor_Schedule not found")
+	ErrDocScheduleNotFound = herodot.ErrNotFound.WithReason("DATABASE: DoctorSchedule not found")
 )

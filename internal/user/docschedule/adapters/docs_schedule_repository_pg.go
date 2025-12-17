@@ -20,7 +20,7 @@ func NewDoctorsScheduleRepositoryPg(pg *pgxpool.Pool) *DoctorsScheduleRepository
 }
 
 func (r *DoctorsScheduleRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorsScheduleInput) ([]*domain.DoctorSchedule, error) {
-	deps, err := pgxhelper.NewRL[domain.DoctorSchedule](domain.ErrScheduleNotFound).GetMany(ctx, r.pg, selectManyDoctorsSchedule(input))
+	deps, err := pgxhelper.NewRL[domain.DoctorSchedule](domain.ErrDocScheduleNotFound).GetMany(ctx, r.pg, selectManyDoctorsSchedule(input))
 	if err != nil {
 		return nil, err
 	}

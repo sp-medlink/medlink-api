@@ -8,7 +8,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-type UsersRolesRepository interface {
+type UserRolesRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateUserRoleInput) error
 	GetOne(ctx context.Context, tx pgx.Tx, input GetUserRoleInput) (*UserRole, error)
 }
@@ -31,5 +31,5 @@ type GetUserRoleInput struct {
 }
 
 var (
-	ErrUserRoleNotFound = herodot.ErrNotFound.WithReason("DATABASE: User_Role not found")
+	ErrUserRoleNotFound = herodot.ErrNotFound.WithReason("DATABASE: UserRole not found")
 )

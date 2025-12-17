@@ -20,7 +20,7 @@ func NewAppointmentsRepositoryPg(pg *pgxpool.Pool) *AppointmentsRepositoryPg {
 }
 
 func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyAppointmentsInput) ([]*domain.Appointment, error) {
-	orgs, err := pgxhelper.NewRL[domain.Appointment](domain.ErrAppointmentNotFound).GetMany(ctx, r.pg, selectManyOrganizations(input))
+	orgs, err := pgxhelper.NewRL[domain.Appointment](domain.ErrAppNotFound).GetMany(ctx, r.pg, selectManyAppointments(input))
 	if err != nil {
 		return nil, err
 	}
@@ -28,11 +28,9 @@ func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.Get
 	return orgs, nil
 }
 
-func selectManyOrganizations(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
+func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
-		"a.id",
 		"a.doctor_dep_id",
-		"doc.id",
 		"u.first_name",
 		"u.last_name",
 		"dep.id",

@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/users/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/users/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 type Service interface {
@@ -51,6 +53,10 @@ type GetUserResponse struct {
 }
 
 func (s *service) GetUser(ctx context.Context, input GetUserInput) (*GetUserResponse, error) {
+	if input.UserID == auth.GetCurrentUser(ctx).ID {
+		return nil, herodot.ErrForbidden.WithReason("DOCTOR: Attempt to view own patient profile")
+	}
+
 	user, err := s.users.GetOne(ctx, domain.GetUserInput{
 		UserID: input.UserID,
 	})

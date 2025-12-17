@@ -21,8 +21,8 @@ type Service interface {
 }
 
 type service struct {
-	appointments domain.AppointmentsRepository
-	doctors      domain.DoctorsRepository
+	appointments      domain.AppointmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -41,7 +41,7 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
-		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -57,7 +57,7 @@ func (s *service) getAppointment(ctx context.Context, input getAppointmentInput)
 	}
 
 	if appt.UserID != input.UserID {
-		return nil, domain.ErrAppointmentNotFound
+		return nil, domain.ErrAppNotFound
 	}
 
 	return appt, nil
@@ -89,13 +89,13 @@ type CreateAppointmentResponse struct {
 }
 
 func (s *service) CreateAppointment(ctx context.Context, input CreateAppointmentInput) (*CreateAppointmentResponse, error) {
-	doctor, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
-	if doctor.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrInvalidAppointment
+	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrInvalidAppAttempt
 	}
 
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
@@ -108,7 +108,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {
-				return nil, domain.ErrAppointmentExists
+				return nil, domain.ErrAppExists
 			}
 		}
 
