@@ -30,10 +30,8 @@ func (m *middleware) RequestLogger(next http.Handler) http.Handler {
 			"method", r.Method,
 			"URL", r.URL.Path,
 			"protocol", r.Proto,
-			"status code", rr.status,
-			"response size (bytes)", rr.bytesWritten,
+			"status_code", rr.status,
+			"response_size (bytes)", rr.bytesWritten,
 		)
-
-		next.ServeHTTP(w, r)
 	})
 }
