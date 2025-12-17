@@ -6,32 +6,32 @@ import (
 
 type responseRecorder struct {
 	http.ResponseWriter
-	status       int
-	bytesWritten int
+	statusCode      int
+	respSizeInBytes int
 }
 
 func (r *responseRecorder) WriteHeader(code int) {
-	r.status = code
+	r.statusCode = code
 	r.ResponseWriter.WriteHeader(code)
 }
 
 func (r *responseRecorder) Write(b []byte) (int, error) {
 	n, err := r.ResponseWriter.Write(b)
-	r.bytesWritten += n
+	r.respSizeInBytes += n
 	return n, err
 }
 
 func (m *middleware) RequestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		rr := &responseRecorder{ResponseWriter: w, status: http.StatusOK}
+		rr := &responseRecorder{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(rr, r)
 
 		m.logger.Info("HTTP Request",
 			"method", r.Method,
-			"URL", r.URL.Path,
-			"protocol", r.Proto,
-			"status_code", rr.status,
-			"response_size (bytes)", rr.bytesWritten,
+			"path", r.URL.Path,
+			"proto", r.Proto,
+			"status", rr.statusCode,
+			"bytes", rr.respSizeInBytes,
 		)
 	})
 }

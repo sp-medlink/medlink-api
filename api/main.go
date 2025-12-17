@@ -310,8 +310,8 @@ func main() {
 		Addr: addr,
 		Handler: alice.New(
 			corsMiddleware,
-			standardMiddleware.PanicRecoverer,
 			standardMiddleware.RequestLogger,
+			standardMiddleware.PanicRecoverer,
 			standardMiddleware.RequestAuthenticator,
 		).Then(router),
 	}
