@@ -11,7 +11,7 @@ type UsersRepository interface {
 	GetOne(ctx context.Context, input GetUserInput) (*User, error)
 }
 
-// swagger:model UserPersonalProfile
+// swagger:model MyProfileInfoForUser
 type User struct {
 	ID          string    `json:"id"`
 	AvatarPath  string    `json:"avatar_path"`

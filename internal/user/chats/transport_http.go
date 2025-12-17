@@ -13,6 +13,13 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
+// swagger:route POST /user/me/chats USERS.Chats createChat
+//
+// # Create a chat with a doctor
+//
+// Responses:
+//
+//	200: createChatResponse
 func createChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -22,6 +29,13 @@ func createChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 	)
 }
 
+// swagger:route GET /user/me/chats USERS.Chats getManyChats
+//
+// # Get all my existing chats
+//
+// Responses:
+//
+//	200: getManyChatsResponse
 func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -31,6 +45,13 @@ func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 	)
 }
 
+// swagger:route GET /user/me/chats/{id} USERS.Chats getChat
+//
+// # Get info on one of my existing chats
+//
+// Responses:
+//
+//	200: getChatResponse
 func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -40,6 +61,13 @@ func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 	)
 }
 
+// swagger:route DELETE /user/me/chats/{id} USERS.Chats deleteChat
+//
+// # Delete one of my existing chats
+//
+// Responses:
+//
+//	200:
 func deleteChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

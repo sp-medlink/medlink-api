@@ -31,7 +31,6 @@ func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.Get
 func selectManyOrganizations(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"a.id",
-		"a.user_id",
 		"a.doctor_dep_id",
 		"doc.id",
 		"u.first_name",

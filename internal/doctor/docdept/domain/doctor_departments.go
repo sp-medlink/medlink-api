@@ -17,6 +17,7 @@ type DoctorDepartmentsRepository interface {
 // swagger:model
 type DoctorDepartment struct {
 	ID               string    `json:"id"`
+	DoctorID         string    `json:"doctor_id"`
 	DepartmentID     string    `json:"department_id"`
 	DepartmentName   string    `json:"department_name"`
 	OrganizationID   string    `json:"organization_id"`

@@ -28,9 +28,9 @@ func createChatMessage(input domain.CreateChatMessageInput) squirrel.InsertBuild
 	return pgxhelper.Builder.
 		Insert("chat_messages").
 		SetMap(squirrel.Eq{
-			"chat_id":   input.ChatID,
-			"sender_id": input.SenderID,
-			"content":   input.Content,
+			"chat_id":      input.ChatID,
+			"sender_id":    input.SenderID,
+			"text_content": input.TextContent,
 		}).Suffix("RETURNING id")
 }
 
@@ -48,7 +48,7 @@ func selectChatMessage(input domain.GetChatMessageInput) squirrel.SelectBuilder 
 		"cm.id",
 		"cm.chat_id",
 		"cm.sender_id",
-		"cm.content",
+		"cm.text_content",
 		"cm.created_at",
 		"cm.updated_at",
 	).From("chat_messages cm")
@@ -72,7 +72,7 @@ func selectManyChatMessages(input domain.GetManyChatMessagesInput) squirrel.Sele
 		"cm.id",
 		"cm.chat_id",
 		"cm.sender_id",
-		"cm.content",
+		"cm.text_content",
 		"cm.created_at",
 		"cm.updated_at",
 	).From("chat_messages cm")
@@ -94,8 +94,8 @@ func updateChatMessage(input domain.UpdateChatMessageInput) squirrel.UpdateBuild
 	return pgxhelper.Builder.
 		Update("chat_messages").
 		SetMap(squirrel.Eq{
-			"content":    input.Content,
-			"updated_at": time.Now(),
+			"text_content": input.TextContent,
+			"updated_at":   time.Now(),
 		}).
 		Where(squirrel.Eq{"id": input.ChatMessageID})
 }

@@ -35,12 +35,14 @@ func selectManyDoctorsSchedule(input domain.GetManyDoctorsScheduleInput) squirre
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
-		"ds.is_active",
 		"ds.created_at",
 		"ds.updated_at",
 	).From("doctors_schedule ds")
 
-	stmt = stmt.Where(squirrel.Eq{"ds.doctor_dep_id": input.DoctorDepartmentID})
+	stmt = stmt.Where(squirrel.And{
+		squirrel.Eq{"ds.doctor_dep_id": input.DoctorDepartmentID},
+		squirrel.Eq{"ds.is_active": input.IsActive},
+	})
 
 	return stmt
 }

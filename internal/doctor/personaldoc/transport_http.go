@@ -12,30 +12,30 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/doctor DOCTORS.Profile createDoctor
+// swagger:route POST /user/me/doctor DOCTORS.Profile createProfile
 //
 // # Create a doctor profile for myself
 //
 // Responses:
 //
 //	200:
-func createDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+func createProfileHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
-		decodeCreateDoctor,
+		decodeCreateProfile,
 		kithelper.EmptyResponse,
 		options...,
 	)
 }
 
-// swagger:route GET /user/me/doctor DOCTORS.Profile getDoctor
+// swagger:route GET /user/me/doctor DOCTORS.Profile getProfile
 //
 // # Get my doctor profile
 //
 // Responses:
 //
-//	200: getDoctorResponse
-func getDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+//	200: getProfileResponse
+func getProfileHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
 		kithelper.EmptyRequest,
@@ -45,12 +45,12 @@ func getDoctorHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOptio
 }
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodPost).Path("").Handler(createDoctorHandler(endpoints.createDoctor, options...))
-	router.Methods(http.MethodGet).Path("").Handler(getDoctorHandler(endpoints.getDoctor, options...))
+	router.Methods(http.MethodPost).Path("").Handler(createProfileHandler(endpoints.createProfile, options...))
+	router.Methods(http.MethodGet).Path("").Handler(getProfileHandler(endpoints.getProfile, options...))
 }
 
-func decodeCreateDoctor(_ context.Context, r *http.Request) (interface{}, error) {
-	var input CreateDoctorInput
+func decodeCreateProfile(_ context.Context, r *http.Request) (interface{}, error) {
+	var input CreateProfileInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")

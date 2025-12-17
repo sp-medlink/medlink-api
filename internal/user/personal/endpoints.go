@@ -19,6 +19,6 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 
 func newEndpointGetPersonalProfile(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.GetPersonalProfile(ctx)
+		return s.GetProfile(ctx)
 	}
 }

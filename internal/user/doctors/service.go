@@ -15,7 +15,9 @@ type Service interface {
 }
 
 type service struct {
-	doctors domain.DoctorsRepository
+	doctors       domain.DoctorsRepository
+	organizations domain.OrganizationsRepository
+	departments   domain.DepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -34,10 +36,62 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
+		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
+		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 	}
 }
 
+type getOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+	return s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+}
+
+type getDepartmentInput struct {
+	DepartmentID   string `json:"department_id"`
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if dep.OrganizationID != input.OrganizationID {
+		return nil, domain.ErrDepNotFound
+	}
+
+	return dep, nil
+}
+
+type getDoctorInput struct {
+	OrganizationID     string `json:"organization_id"`
+	DepartmentID       string `json:"department_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) getDoctor(ctx context.Context, input getDoctorInput) (*domain.Doctor, error) {
+	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if doc.DepartmentID != input.DepartmentID {
+		return nil, domain.ErrDepNotFound
+	}
+	if doc.OrganizationID != input.OrganizationID {
+		return nil, domain.ErrDepNotFound
+	}
+
+	return doc, nil
+}
+
 type GetDoctorInput struct {
+	OrganizationID     string `json:"organization_id"`
+	DepartmentID       string `json:"department_id"`
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
@@ -47,13 +101,27 @@ type getDoctorResponseWrapper struct {
 	Body GetDoctorResponse
 }
 
-// swagger:model GetPublicDoctorResponse
+// swagger:model GetDoctorResponseForUser
 type GetDoctorResponse struct {
 	Doctor *domain.Doctor `json:"doctor"`
 }
 
 func (s *service) GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoctorResponse, error) {
-	doctor, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID, OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	doctor, err := s.getDoctor(ctx, getDoctorInput{
+		OrganizationID:     input.OrganizationID,
+		DepartmentID:       input.DepartmentID,
+		DoctorDepartmentID: input.DoctorDepartmentID,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +130,8 @@ func (s *service) GetDoctor(ctx context.Context, input GetDoctorInput) (*GetDoct
 }
 
 type GetManyDoctorsInput struct {
-	DepartmentID string `json:"department_id"`
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
 }
 
 // swagger:response getManyDoctorsResponse
@@ -71,12 +140,22 @@ type getManyDoctorsResponseWrapper struct {
 	Body GetManyDoctorsResponse
 }
 
-// swagger:model GetManyPublicDoctorsResponse
+// swagger:model GetManyDoctorsResponseForUser
 type GetManyDoctorsResponse struct {
 	Doctors []*domain.Doctor `json:"doctors"`
 }
 
 func (s *service) GetManyDoctors(ctx context.Context, input GetManyDoctorsInput) (*GetManyDoctorsResponse, error) {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID, OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
 	doctors, err := s.doctors.GetMany(ctx, domain.GetManyDoctorsInput{
 		DepartmentID: input.DepartmentID,
 		IsActive:     true,

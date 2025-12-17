@@ -45,6 +45,24 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
+type getAppointmentInput struct {
+	UserID        string `json:"user_id"`
+	AppointmentID string `json:"appointment_id"`
+}
+
+func (s *service) getAppointment(ctx context.Context, input getAppointmentInput) (*domain.Appointment, error) {
+	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if appt.UserID != input.UserID {
+		return nil, domain.ErrAppointmentNotFound
+	}
+
+	return appt, nil
+}
+
 // swagger:parameters createAppointment
 type createAppointmentParams struct {
 	// in: body
@@ -77,7 +95,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 	}
 
 	if doctor.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrInvalidDoctor
+		return nil, domain.ErrInvalidAppointment
 	}
 
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
@@ -110,13 +128,13 @@ type getAppointmentResponseWrapper struct {
 	Body GetAppointmentResponse
 }
 
-// swagger:model GetDoctorAppointmentResponse
+// swagger:model GetAppointmentResponseForUser
 type GetAppointmentResponse struct {
 	Appointment *domain.Appointment `json:"appointment"`
 }
 
 func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
-	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	appt, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return nil, err
 	}
@@ -167,7 +185,7 @@ type UpdateAppointmentInput struct {
 }
 
 func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error {
-	_, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	_, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return err
 	}
@@ -184,7 +202,7 @@ type DeleteAppointmentInput struct {
 }
 
 func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error {
-	_, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	_, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return err
 	}

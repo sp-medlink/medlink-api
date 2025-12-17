@@ -14,7 +14,7 @@ type ChatsRepository interface {
 	Delete(ctx context.Context, input DeleteChatInput) error
 }
 
-// swagger:model DoctorChat
+// swagger:model ChatInfoForDoctor
 type Chat struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`

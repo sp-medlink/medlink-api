@@ -14,7 +14,7 @@ type DepartmentsRepository interface {
 	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
 }
 
-// swagger:model AdminDepartmentInfo
+// swagger:model DepartmentInfoForOrgAdmin
 type Department struct {
 	ID               string    `json:"id"`
 	OrganizationID   string    `json:"organization_id"`

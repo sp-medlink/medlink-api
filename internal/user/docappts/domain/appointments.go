@@ -11,10 +11,9 @@ type AppointmentsRepository interface {
 	GetMany(ctx context.Context, input GetManyAppointmentsInput) ([]*Appointment, error)
 }
 
-// swagger:model DoctorAppointmentInfo
+// swagger:model DoctorAppointmentInfoForUser
 type Appointment struct {
 	ID                 string    `json:"id"`
-	UserID             string    `json:"user_id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	DoctorID           string    `json:"doctor_id"`
 	FirstName          string    `json:"first_name"`
@@ -36,6 +35,5 @@ type GetManyAppointmentsInput struct {
 }
 
 var (
-	ErrAppointmentExists   = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
 	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
 )

@@ -32,15 +32,39 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 }
 
 func decodeGetManyDoctorsSchedule(_ context.Context, r *http.Request) (interface{}, error) {
+	orgId, ok := mux.Vars(r)["org_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+	}
+
+	_, err := uuid.Parse(orgId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	depId, ok := mux.Vars(r)["dep_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+	}
+
+	_, err = uuid.Parse(depId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
 	docDepId, ok := mux.Vars(r)["doc_dep_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err = uuid.Parse(docDepId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetManyDoctorsScheduleInput{DoctorDepartmentID: docDepId}, nil
+	return GetManyDoctorsScheduleInput{
+		OrganizationID:     orgId,
+		DepartmentID:       depId,
+		DoctorDepartmentID: docDepId,
+	}, nil
 }

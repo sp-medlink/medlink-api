@@ -14,8 +14,8 @@ import (
 )
 
 type Service interface {
-	CreateDoctor(ctx context.Context, input CreateDoctorInput) error
-	GetDoctor(ctx context.Context) (*GetDoctorResponse, error)
+	CreateProfile(ctx context.Context, input CreateProfileInput) error
+	GetProfile(ctx context.Context) (*GetProfileResponse, error)
 }
 
 type service struct {
@@ -45,19 +45,19 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:parameters createDoctor
-type createDoctorParams struct {
+// swagger:parameters createProfile
+type createProfileParams struct {
 	// in: body
 	// required: true
-	Body CreateDoctorInput
+	Body CreateProfileInput
 }
 
 // swagger:model
-type CreateDoctorInput struct {
+type CreateProfileInput struct {
 	Experience string `json:"experience"`
 }
 
-func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) error {
+func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) error {
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		_, err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
 			UserID:     auth.GetCurrentUser(ctx).ID,
@@ -98,22 +98,22 @@ func (s *service) CreateDoctor(ctx context.Context, input CreateDoctorInput) err
 	return nil
 }
 
-// swagger:response getDoctorResponse
-type getDoctorResponseWrapper struct {
+// swagger:response getProfileResponse
+type getProfileResponseWrapper struct {
 	// in: body
-	Body GetDoctorResponse
+	Body GetProfileResponse
 }
 
-// swagger:model DoctorViewPersonalProfileResponse
-type GetDoctorResponse struct {
+// swagger:model GetProfileResponseForDoctor
+type GetProfileResponse struct {
 	Doctor *domain.Doctor `json:"doctor"`
 }
 
-func (s *service) GetDoctor(ctx context.Context) (*GetDoctorResponse, error) {
+func (s *service) GetProfile(ctx context.Context) (*GetProfileResponse, error) {
 	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		return nil, err
 	}
 
-	return &GetDoctorResponse{Doctor: doc}, nil
+	return &GetProfileResponse{Doctor: doc}, nil
 }

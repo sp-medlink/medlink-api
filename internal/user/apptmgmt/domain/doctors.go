@@ -12,7 +12,6 @@ type DoctorsRepository interface {
 	GetMany(ctx context.Context, input GetManyDoctorsInput) ([]*Doctor, error)
 }
 
-// swagger:model PublicDoctorInfo
 type Doctor struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	DoctorID           string    `json:"doctor_id"`
@@ -43,5 +42,4 @@ type GetManyDoctorsInput struct {
 
 var (
 	ErrDoctorNotFound = herodot.ErrNotFound.WithReason("DATABASE: Doctor not found")
-	ErrInvalidDoctor  = herodot.ErrBadRequest.WithReason("Attempt to book appointment with themself")
 )

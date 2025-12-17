@@ -7,6 +7,7 @@ import (
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/appointments/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/appointments/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 )
 
 type Service interface {
@@ -16,7 +17,8 @@ type Service interface {
 }
 
 type service struct {
-	appointments domain.AppointmentsRepository
+	appointments      domain.AppointmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -35,11 +37,48 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
+type getDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrDocDepNotFound
+	}
+
+	return docDep, nil
+}
+
+type getAppointmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	AppointmentID      string `json:"appointment_id"`
+}
+
+func (s *service) getAppointment(ctx context.Context, input getAppointmentInput) (*domain.Appointment, error) {
+	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if appt.DoctorDepartmentID != input.DoctorDepartmentID {
+		return nil, domain.ErrAppointmentNotFound
+	}
+
+	return appt, nil
+}
+
 type GetAppointmentInput struct {
-	AppointmentID string `json:"appointment_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	AppointmentID      string `json:"appointment_id"`
 }
 
 // swagger:response getAppointmentResponse
@@ -48,13 +87,18 @@ type getAppointmentResponseWrapper struct {
 	Body GetAppointmentResponse
 }
 
-// swagger:model GetUserAppointmentResponse
+// swagger:model GetAppointmentResponseForDoctor
 type GetAppointmentResponse struct {
 	Appointment *domain.Appointment `json:"appointment"`
 }
 
 func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
-	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return nil, err
 	}
@@ -74,12 +118,17 @@ type getManyAppointmentsResponseWrapper struct {
 	Body GetManyAppointmentsResponse
 }
 
-// swagger:model GetManyUserAppointmentsResponse
+// swagger:model GetManyAppointmentsResponseForDoctor
 type GetManyAppointmentsResponse struct {
 	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error) {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		OrderBy:            "a.created_at DESC",
@@ -106,12 +155,18 @@ type SetAppointmentStatusParams struct {
 }
 
 type SetAppointmentStatusInput struct {
-	AppointmentID string `json:"appointment_id"`
-	IsOnSchedule  bool   `json:"is_on_schedule"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	AppointmentID      string `json:"appointment_id"`
+	IsOnSchedule       bool   `json:"is_on_schedule"`
 }
 
 func (s *service) SetAppointmentStatus(ctx context.Context, input SetAppointmentStatusInput) error {
-	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return err
 	}

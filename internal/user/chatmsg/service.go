@@ -16,9 +16,14 @@ type Service interface {
 	DeleteChatMessage(ctx context.Context, input DeleteChatMessageInput) error
 }
 
+type ChatService interface {
+	GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error)
+}
+
 type service struct {
 	hub          *Hub
 	chatMessages domain.ChatMessagesRepository
+	chats        domain.ChatsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -37,6 +42,7 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.chatMessages = adapters.NewChatMessagesRepositoryPg(pg)
+		d.chats = adapters.NewChatsRepositoryPg(pg)
 	}
 }
 
@@ -46,22 +52,86 @@ func WithWebsockets(hub *Hub) option {
 	}
 }
 
-// swagger:model UserSendChatMessageInput
-type SendChatMessageInput struct {
+type GetChatInput struct {
+	UserID string `json:"user_id"`
 	ChatID string `json:"chat_id"`
-	Text   string `json:"text"`
 }
 
-// swagger:model UserSendChatMessageResponse
+func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error) {
+	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	if err != nil {
+		return nil, err
+	}
+
+	/*
+		if chat.UserID != input.UserID {
+			return nil, domain.ErrChatNotFound
+		}
+	*/
+
+	return chat, nil
+}
+
+type getChatMessageInput struct {
+	ChatID    string `json:"chat_id"`
+	MessageID string `json:"message_id"`
+}
+
+func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput) (*domain.ChatMessage, error) {
+	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
+	if err != nil {
+		return nil, err
+	}
+
+	if msg.ChatID != input.ChatID {
+		return nil, domain.ErrChatMessageNotFound
+	}
+
+	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
+		return nil, domain.ErrInvalidUpdOrDelMsgAttempt
+	}
+
+	return msg, nil
+}
+
+// swagger:parameters sendChatMessage
+type sendChatMessageParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SendChatMessageParams
+}
+
+// swagger:model
+type SendChatMessageParams struct {
+	TextContent string `json:"text_content"`
+}
+
+type SendChatMessageInput struct {
+	ChatID      string `json:"chat_id"`
+	TextContent string `json:"text_content"`
+}
+
+// swagger:response sendChatMessageResponse
+type sendChatMessageResponseWrapper struct {
+	// in: body
+	Body SendChatMessageResponse
+}
+
+// swagger:model
 type SendChatMessageResponse struct {
 	Message *domain.ChatMessage `json:"message"`
 }
 
 func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInput) (*SendChatMessageResponse, error) {
+	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
+	if err != nil {
+		return nil, err
+	}
+
 	msgId, err := s.chatMessages.Create(ctx, domain.CreateChatMessageInput{
-		ChatID:   input.ChatID,
-		SenderID: auth.GetCurrentUser(ctx).ID,
-		Content:  input.Text,
+		ChatID:      input.ChatID,
+		SenderID:    auth.GetCurrentUser(ctx).ID,
+		TextContent: input.TextContent,
 	})
 	if err != nil {
 		return nil, err
@@ -77,18 +147,31 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 	return &SendChatMessageResponse{Message: msg}, nil
 }
 
-// swagger:model UserGetManyChatMessagesInput
 type GetManyChatMessagesInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-// swagger:model UserGetManyChatMessagesResponse
+// swagger:response getManyChatMessagesResponse
+type getManyChatMessagesResponseWrapper struct {
+	// in: body
+	Body GetManyChatMessagesResponse
+}
+
+// swagger:model
 type GetManyChatMessagesResponse struct {
 	Messages []*domain.ChatMessage `json:"messages"`
 }
 
 func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMessagesInput) (*GetManyChatMessagesResponse, error) {
-	msgs, err := s.chatMessages.GetMany(ctx, domain.GetManyChatMessagesInput{ChatID: input.ChatID})
+	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
+	if err != nil {
+		return nil, err
+	}
+
+	msgs, err := s.chatMessages.GetMany(ctx, domain.GetManyChatMessagesInput{
+		ChatID:  input.ChatID,
+		OrderBy: "cm.created_at DESC",
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -96,35 +179,54 @@ func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMess
 	return &GetManyChatMessagesResponse{Messages: msgs}, nil
 }
 
-// swagger:model UserUpdateChatMessageInput
-type UpdateChatMessageInput struct {
-	MessageID string `json:"message_id"`
-	Text      string `json:"text"`
+// swagger:parameters updateChatMessage
+type updateChatMessageParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SendChatMessageParams
 }
 
-// swagger:model UserUpdateChatMessageResponse
+// swagger:model
+type UpdateChatMessageParams struct {
+	TextContent string `json:"text_content"`
+}
+
+type UpdateChatMessageInput struct {
+	ChatID      string `json:"chat_id"`
+	MessageID   string `json:"message_id"`
+	TextContent string `json:"text_content"`
+}
+
+// swagger:response updateChatMessageResponse
+type updateChatMessageResponseWrapper struct {
+	// in: body
+	Body UpdateChatMessageResponse
+}
+
+// swagger:model
 type UpdateChatMessageResponse struct {
 	Message *domain.ChatMessage `json:"message"`
 }
 
 func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) (*UpdateChatMessageResponse, error) {
-	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
+	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
 
-	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
-		return nil, domain.ErrInvalidUpdOrDelMsgAttempt
+	msg, err := s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
+	if err != nil {
+		return nil, err
 	}
 
 	if err := s.chatMessages.Update(ctx, domain.UpdateChatMessageInput{
 		ChatMessageID: input.MessageID,
-		Content:       input.Text,
+		TextContent:   input.TextContent,
 	}); err != nil {
 		return nil, err
 	}
 
-	msg, err = s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
+	msg, err = s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
 	if err != nil {
 		return nil, err
 	}
@@ -134,19 +236,20 @@ func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessage
 	return &UpdateChatMessageResponse{Message: msg}, nil
 }
 
-// swagger:model UserDeleteChatMessageInput
 type DeleteChatMessageInput struct {
+	ChatID    string `json:"chat_id"`
 	MessageID string `json:"message_id"`
 }
 
 func (s *service) DeleteChatMessage(ctx context.Context, input DeleteChatMessageInput) error {
-	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
+	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
 	if err != nil {
 		return err
 	}
 
-	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
-		return domain.ErrInvalidUpdOrDelMsgAttempt
+	msg, err := s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
+	if err != nil {
+		return err
 	}
 
 	s.hub.BroadcastMessageDeleted(msg.ChatID, msg.ID)

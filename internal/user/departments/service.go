@@ -14,7 +14,8 @@ type Service interface {
 }
 
 type service struct {
-	departments domain.DepartmentsRepository
+	departments   domain.DepartmentsRepository
+	organizations domain.OrganizationsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -33,11 +34,39 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
 	}
 }
 
+type getOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+	return s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+}
+
+type getDepartmentInput struct {
+	DepartmentID   string `json:"department_id"`
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if dep.OrganizationID != input.OrganizationID {
+		return nil, domain.ErrDepNotFound
+	}
+
+	return dep, nil
+}
+
 type GetDepartmentInput struct {
-	DepartmentID string `json:"department_id"`
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
 }
 
 // swagger:response getDepartmentResponse
@@ -46,13 +75,21 @@ type getDepartmentResponseWrapper struct {
 	Body GetDepartmentResponse
 }
 
-// swagger:model GetPublicDepartmentResponse
+// swagger:model GetDepartmentResponseForUser
 type GetDepartmentResponse struct {
 	Department *domain.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
-	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	dep, err := s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID:   input.DepartmentID,
+		OrganizationID: input.OrganizationID,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -70,12 +107,17 @@ type getManyDepartmentsResponseWrapper struct {
 	Body GetManyDepartmentsResponse
 }
 
-// swagger:model GetManyPublicDepartmentsResponse
+// swagger:model GetManyDepartmentsResponseForUser
 type GetManyDepartmentsResponse struct {
 	Departments []*domain.Department `json:"departments"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
 	deps, err := s.departments.GetMany(ctx, domain.GetManyDepartmentsInput{
 		OrganizationID: input.OrganizationID,
 		IsActive:       true,

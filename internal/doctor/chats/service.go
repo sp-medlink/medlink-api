@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/chats/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/chats/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -19,7 +20,8 @@ type Service interface {
 }
 
 type service struct {
-	chats domain.ChatsRepository
+	chats             domain.ChatsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -38,25 +40,64 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.chats = adapters.NewChatsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
+}
+
+type getDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrDocDepNotFound
+	}
+
+	return docDep, nil
+}
+
+type getChatInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	ChatID             string `json:"chat_id"`
+}
+
+func (s *service) getChat(ctx context.Context, input getChatInput) (*domain.Chat, error) {
+	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	if err != nil {
+		return nil, err
+	}
+
+	if chat.DoctorDepartmentID != input.DoctorDepartmentID {
+		return nil, domain.ErrChatNotFound
+	}
+
+	return chat, nil
 }
 
 type CreateChatParams struct {
 	UserID string `json:"user_id"`
 }
 
-// swagger:model DoctorCreateChatInput
 type CreateChatInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	UserID             string `json:"user_id"`
 }
 
-// swagger:model DoctorCreateChatResponse
 type CreateChatResponse struct {
 	ChatID string `json:"chat_id"`
 }
 
 func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*CreateChatResponse, error) {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
 	if input.UserID == auth.GetCurrentUser(ctx).ID {
 		return nil, domain.ErrInvalidChat
 	}
@@ -79,17 +120,27 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 	return &CreateChatResponse{ChatID: chatId}, nil
 }
 
-// swagger:model DoctorGetManyChatsInput
 type GetManyChatsInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:model DoctorGetManyChatsResponse
+// swagger:response getManyChatsResponse
+type getManyChatsResponseWrapper struct {
+	// in: body
+	Body GetManyChatsResponse
+}
+
+// swagger:model GetManyChatsResponseForDoctor
 type GetManyChatsResponse struct {
 	Chats []*domain.Chat `json:"chats"`
 }
 
 func (s *service) GetManyChats(ctx context.Context, input GetManyChatsInput) (*GetManyChatsResponse, error) {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
 	chats, err := s.chats.GetMany(ctx, domain.GetManyChatsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		OrderBy:            "c.created_at DESC",
@@ -101,18 +152,29 @@ func (s *service) GetManyChats(ctx context.Context, input GetManyChatsInput) (*G
 	return &GetManyChatsResponse{Chats: chats}, nil
 }
 
-// swagger:model DoctorGetChatInput
 type GetChatInput struct {
-	ChatID string `json:"chat_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	ChatID             string `json:"chat_id"`
 }
 
-// swagger:model DoctorGetChatResponse
+// swagger:response getChatResponse
+type getChatResponseWrapper struct {
+	// in: body
+	Body GetChatResponse
+}
+
+// swagger:model GetChatResponseForDoctor
 type GetChatResponse struct {
 	Chat *domain.Chat `json:"chat"`
 }
 
 func (s *service) GetChat(ctx context.Context, input GetChatInput) (*GetChatResponse, error) {
-	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	chat, err := s.getChat(ctx, getChatInput{DoctorDepartmentID: input.DoctorDepartmentID, ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
@@ -120,13 +182,18 @@ func (s *service) GetChat(ctx context.Context, input GetChatInput) (*GetChatResp
 	return &GetChatResponse{Chat: chat}, nil
 }
 
-// swagger:model DoctorDeleteChatInput
 type DeleteChatInput struct {
-	ChatID string `json:"chat_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	ChatID             string `json:"chat_id"`
 }
 
 func (s *service) DeleteChat(ctx context.Context, input DeleteChatInput) error {
-	_, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getChat(ctx, getChatInput{DoctorDepartmentID: input.DoctorDepartmentID, ChatID: input.ChatID})
 	if err != nil {
 		return err
 	}

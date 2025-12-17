@@ -44,12 +44,43 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:model UserCreateChatInput
+type getChatInput struct {
+	UserID string `json:"user_id"`
+	ChatID string `json:"chat_id"`
+}
+
+func (s *service) getChat(ctx context.Context, input getChatInput) (*domain.Chat, error) {
+	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	if err != nil {
+		return nil, err
+	}
+
+	if chat.UserID != input.UserID {
+		return nil, domain.ErrChatNotFound
+	}
+
+	return chat, nil
+}
+
+// swagger:parameters createChat
+type createChatParams struct {
+	// in: body
+	// required: true
+	Body CreateChatInput
+}
+
+// swagger:model
 type CreateChatInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:model UserCreateChatResponse
+// swagger:response createChatResponse
+type createChatResponseWrapper struct {
+	// in: body
+	Body CreateChatResponse
+}
+
+// swagger:model
 type CreateChatResponse struct {
 	ChatID string `json:"chat_id"`
 }
@@ -82,7 +113,13 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 	return &CreateChatResponse{ChatID: chatId}, nil
 }
 
-// swagger:model UserGetManyChatsResponse
+// swagger:response getManyChatsResponse
+type getManyChatsResponseWrapper struct {
+	// in: body
+	Body GetManyChatsResponse
+}
+
+// swagger:model GetManyChatsResponseForUser
 type GetManyChatsResponse struct {
 	Chats []*domain.Chat `json:"chats"`
 }
@@ -99,18 +136,23 @@ func (s *service) GetManyChats(ctx context.Context) (*GetManyChatsResponse, erro
 	return &GetManyChatsResponse{Chats: chats}, nil
 }
 
-// swagger:model UserGetChatInput
 type GetChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-// swagger:model UserGetChatResponse
+// swagger:response getChatResponse
+type getChatResponseWrapper struct {
+	// in: body
+	Body GetChatResponse
+}
+
+// swagger:model GetChatResponseForUser
 type GetChatResponse struct {
 	Chat *domain.Chat `json:"chat"`
 }
 
 func (s *service) GetChat(ctx context.Context, input GetChatInput) (*GetChatResponse, error) {
-	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	chat, err := s.getChat(ctx, getChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
@@ -118,13 +160,12 @@ func (s *service) GetChat(ctx context.Context, input GetChatInput) (*GetChatResp
 	return &GetChatResponse{Chat: chat}, nil
 }
 
-// swagger:model UserDeleteChatInput
 type DeleteChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
 func (s *service) DeleteChat(ctx context.Context, input DeleteChatInput) error {
-	_, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
+	_, err := s.getChat(ctx, getChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
 	if err != nil {
 		return err
 	}

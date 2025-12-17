@@ -13,7 +13,7 @@ type DoctorsRepository interface {
 	Delete(ctx context.Context, input DeleteDoctorInput) error
 }
 
-// swagger:model AdminDoctorInfo
+// swagger:model DoctorInfoForOrgAdmin
 type Doctor struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	DoctorID           string    `json:"doctor_id"`

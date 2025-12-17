@@ -217,7 +217,7 @@ func main() {
 		router.PathPrefix("/user/me/doctor/departments").Subrouter(),
 		docdept.MakeEndpoints(docDepMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		}), dynamic.DoctorAuthMiddleware(docAuthSvc, false)),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -225,7 +225,7 @@ func main() {
 		router.PathPrefix("/user/me/doctor/departments/{doc_dep_id}/schedule").Subrouter(),
 		schedule.MakeEndpoints(docScheduleMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -233,7 +233,7 @@ func main() {
 		router.PathPrefix("/user/me/doctor/departments/{doc_dep_id}/appointments").Subrouter(),
 		appointments.MakeEndpoints(appointmentsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -241,7 +241,7 @@ func main() {
 		router.PathPrefix("/user/me/doctor/departments/{doc_dep_id}/chats").Subrouter(),
 		docChats.MakeEndpoints(docChatsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -261,7 +261,7 @@ func main() {
 
 	doctors.RegisterHTTPHandlers(
 		router.PathPrefix("/organizations/{org_id}/departments/{dep_id}/doctors").Subrouter(),
-		doctors.MakeEndpoints(doctorsSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc, true)),
+		doctors.MakeEndpoints(doctorsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -279,13 +279,13 @@ func main() {
 
 	apptmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/appointments").Subrouter(),
-		apptmgmt.MakeEndpoints(apptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc, true)),
+		apptmgmt.MakeEndpoints(apptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
 	userChats.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/chats").Subrouter(),
-		userChats.MakeEndpoints(userChatsSvc, dynamic.RequireUserMiddleware(), dynamic.DoctorAuthMiddleware(docAuthSvc, true)),
+		userChats.MakeEndpoints(userChatsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -298,6 +298,8 @@ func main() {
 	chatmsg.RegisterWebsockets(
 		router.PathPrefix("/user/ws/chats").Subrouter(),
 		hub,
+		chatMessagingSvc,
+		deps.logger,
 		alice.New(dynamic.WSRequireUserMiddleware).Then,
 	)
 

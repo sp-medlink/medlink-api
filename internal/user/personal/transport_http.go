@@ -9,13 +9,13 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/me USERS.Profile getPersonalProfile
+// swagger:route GET /user/me USERS.Profile getProfile
 //
 // # Get info on my user profile
 //
 // Responses:
 //
-//	200: getPersonalProfileResponse
+//	200: getProfileResponse
 func getPersonalProfileHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

@@ -10,7 +10,7 @@ import (
 )
 
 type Service interface {
-	GetPersonalProfile(ctx context.Context) (*GetPersonalProfileResponse, error)
+	GetProfile(ctx context.Context) (*GetProfileResponse, error)
 }
 
 type service struct {
@@ -36,18 +36,18 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:response getPersonalProfileResponse
-type getPersonalProfileResponseWrapper struct {
+// swagger:response getProfileResponse
+type getProfileResponseWrapper struct {
 	// in: body
-	Body GetPersonalProfileResponse
+	Body GetProfileResponse
 }
 
-// swagger:model
-type GetPersonalProfileResponse struct {
+// swagger:model GetProfileResponseForUser
+type GetProfileResponse struct {
 	User *domain.User `json:"user"`
 }
 
-func (s *service) GetPersonalProfile(ctx context.Context) (*GetPersonalProfileResponse, error) {
+func (s *service) GetProfile(ctx context.Context) (*GetProfileResponse, error) {
 	user, err := s.users.GetOne(ctx, domain.GetUserInput{
 		ID: auth.GetCurrentUser(ctx).ID,
 	})
@@ -55,7 +55,7 @@ func (s *service) GetPersonalProfile(ctx context.Context) (*GetPersonalProfileRe
 		return nil, err
 	}
 
-	return &GetPersonalProfileResponse{
+	return &GetProfileResponse{
 		User: user,
 	}, nil
 }

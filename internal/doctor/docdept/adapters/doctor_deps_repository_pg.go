@@ -57,8 +57,9 @@ func (r *DoctorDepartmentsRepositoryPg) GetOne(ctx context.Context, input domain
 func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"dd.id",
-		"d.id",
-		"d.name",
+		"dd.doctor_id",
+		"dep.id",
+		"dep.name",
 		"o.id",
 		"o.name",
 		"dd.position",
@@ -68,7 +69,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").
-		Join("departments d ON d.id = dd.department_id").
+		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations o ON o.id = d.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
@@ -88,6 +89,7 @@ func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domai
 func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"dd.id",
+		"doc.id",
 		"dep.id",
 		"dep.name",
 		"o.id",

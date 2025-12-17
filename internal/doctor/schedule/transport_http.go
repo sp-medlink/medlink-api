@@ -48,6 +48,9 @@ func getManyScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createScheduleHandler(endpoints.createSchedule, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyScheduleHandler(endpoints.getManySchedule, options...))
+	// TODO:
+	// 1) update schedule
+	// 2) delete schedule
 }
 
 func decodeCreateDoctorSchedule(_ context.Context, r *http.Request) (interface{}, error) {

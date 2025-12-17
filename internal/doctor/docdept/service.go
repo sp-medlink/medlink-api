@@ -107,6 +107,10 @@ func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepart
 		return nil, err
 	}
 
+	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrDocDepNotFound
+	}
+
 	return &GetDoctorDepartmentResponse{DoctorDepartment: docDep}, nil
 }
 

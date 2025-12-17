@@ -15,7 +15,7 @@ type AppointmentsRepository interface {
 	Delete(ctx context.Context, input DeleteAppointmentInput) error
 }
 
-// swagger:model DoctorAppointmentInfo
+// swagger:model AppointmentInfoForUser
 type Appointment struct {
 	ID                 string    `json:"id"`
 	UserID             string    `json:"user_id"`
@@ -64,4 +64,5 @@ type DeleteAppointmentInput struct {
 var (
 	ErrAppointmentExists   = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
 	ErrAppointmentNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrInvalidAppointment  = herodot.ErrBadRequest.WithReason("Attempt to book appointment with themself")
 )

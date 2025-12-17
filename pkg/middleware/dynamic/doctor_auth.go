@@ -3,13 +3,16 @@ package dynamic
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/go-kit/kit/endpoint"
+	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
-func DoctorAuthMiddleware(s authdoc.Service, reqAllowed bool) endpoint.Middleware {
+func AuthDoctorMiddleware(s authdoc.Service, reqAllowed bool) endpoint.Middleware {
 	return func(next endpoint.Endpoint) endpoint.Endpoint {
 		return func(ctx context.Context, request interface{}) (response interface{}, err error) {
 			resp, err := s.AuthenticateDoctorRequest(ctx)
@@ -18,6 +21,8 @@ func DoctorAuthMiddleware(s authdoc.Service, reqAllowed bool) endpoint.Middlewar
 					if reqAllowed {
 						return next(ctx, request)
 					}
+
+					return nil, herodot.ErrForbidden.WithReason(fmt.Sprintf("Required role(s): doctor, received role(s): %s", auth.GetCurrentUser(ctx).Roles))
 				}
 				return nil, err
 			}

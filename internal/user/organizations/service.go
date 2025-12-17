@@ -46,7 +46,7 @@ type getOrganizationResponseWrapper struct {
 	Body GetOrganizationResponse
 }
 
-// swagger:model GetPublicOrganizationResponse
+// swagger:model GetOrganizationResponseForUser
 type GetOrganizationResponse struct {
 	Organization *domain.Organization `json:"organization"`
 }
@@ -66,7 +66,7 @@ type getManyOrganizationsResponseWrapper struct {
 	Body GetManyOrganizationsResponse
 }
 
-// swagger:model GetManyPublicOrganizationsResponse
+// swagger:model GetManyOrganizationsResponseForUser
 type GetManyOrganizationsResponse struct {
 	Organizations []*domain.Organization `json:"organizations"`
 }

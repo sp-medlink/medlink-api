@@ -58,15 +58,13 @@ func (h *Hub) BroadcastMessageUpdated(chatID string, msg *domain.ChatMessage) {
 }
 
 func (h *Hub) BroadcastMessageDeleted(chatID string, msgId string) {
-	var resp struct {
-		MessageID string `json:"message_id"`
-	}
-
-	resp.MessageID = msgId
-
 	h.Broadcast(chatID, &Event{
-		Type:    "message_deleted",
-		Payload: &resp,
+		Type: "message_deleted",
+		Payload: &struct {
+			ID string `json:"id"`
+		}{
+			ID: msgId,
+		},
 	})
 }
 

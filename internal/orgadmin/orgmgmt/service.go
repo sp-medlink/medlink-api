@@ -144,7 +144,7 @@ type getOrganizationResponseWrapper struct {
 	Body GetOrganizationResponse
 }
 
-// swagger:model AdminViewOrganizationResponse
+// swagger:model GetOrganizationResponseForOrgAdmin
 type GetOrganizationResponse struct {
 	Organization *domain.Organization `json:"organization"`
 }
@@ -155,6 +155,8 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 		return nil, err
 	}
 
+	// TODO: add check for whether org belongs to user
+
 	return &GetOrganizationResponse{Organization: org}, nil
 }
 
@@ -164,7 +166,7 @@ type getManyOrganizationsResponseWrapper struct {
 	Body GetManyOrganizationsResponse
 }
 
-// swagger:model AdminViewManyOrganizationsResponse
+// swagger:model GetManyOrganizationsResponseResponseForOrgAdmin
 type GetManyOrganizationsResponse struct {
 	Organizations []*domain.Organization `json:"organizations"`
 }

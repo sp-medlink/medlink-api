@@ -8,25 +8,25 @@ import (
 )
 
 type endpoints struct {
-	createDoctor endpoint.Endpoint
-	getDoctor    endpoint.Endpoint
+	createProfile endpoint.Endpoint
+	getProfile    endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDoctor: kithelper.ChainMiddlewares([]endpoint.Middleware{middlewares[0]}, kithelper.OperationNameMiddleware("personaldoc.createDoctor"))(newEndpointCreateDoctor(s)),
-		getDoctor:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("personaldoc.getDoctor"))(newEndpointGetDoctor(s)),
+		createProfile: kithelper.ChainMiddlewares([]endpoint.Middleware{middlewares[0]}, kithelper.OperationNameMiddleware("personaldoc.createProfile"))(newEndpointCreateDoctor(s)),
+		getProfile:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("personaldoc.getProfile"))(newEndpointGetDoctor(s)),
 	}
 }
 
 func newEndpointCreateDoctor(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.CreateDoctor(ctx, request.(CreateDoctorInput))
+		return nil, s.CreateProfile(ctx, request.(CreateProfileInput))
 	}
 }
 
 func newEndpointGetDoctor(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return s.GetDoctor(ctx)
+		return s.GetProfile(ctx)
 	}
 }
