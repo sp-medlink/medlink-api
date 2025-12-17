@@ -63,6 +63,7 @@ func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain.Chat
 		return nil, err
 	}
 
+	// TODO: check whether user belongs to chat
 	/*
 		if chat.UserID != input.UserID {
 			return nil, domain.ErrChatNotFound

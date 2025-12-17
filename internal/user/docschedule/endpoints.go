@@ -13,7 +13,7 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getManyDoctorsSchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("docschedule.getManyDoctorsSchedule"))(newEndpointGetManyDoctorsSchedule(s)),
+		getManyDoctorsSchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.docschedule.getManyDoctorsSchedule"))(newEndpointGetManyDoctorsSchedule(s)),
 	}
 }
 

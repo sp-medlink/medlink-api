@@ -15,7 +15,7 @@ type endpoints struct {
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
 		createProfile: kithelper.ChainMiddlewares([]endpoint.Middleware{middlewares[0]}, kithelper.OperationNameMiddleware("personaldoc.createProfile"))(newEndpointCreateDoctor(s)),
-		getProfile:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("personaldoc.getProfile"))(newEndpointGetDoctor(s)),
+		getProfile:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.personaldoc.getProfile"))(newEndpointGetDoctor(s)),
 	}
 }
 

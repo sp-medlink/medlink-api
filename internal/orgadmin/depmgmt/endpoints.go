@@ -15,9 +15,9 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDepartment:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("depmgmt.createDepartment"))(newEndpointCreateDepartment(s)),
-		getDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("depmgmt.getDepartment"))(newEndpointGetDepartment(s)),
-		getManyDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("depmgmt.getManyDepartments"))(newEndpointGetManyDepartments(s)),
+		createDepartment:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.depmgmt.createDepartment"))(newEndpointCreateDepartment(s)),
+		getDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.depmgmt.getDepartment"))(newEndpointGetDepartment(s)),
+		getManyDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.depmgmt.getManyDepartments"))(newEndpointGetManyDepartments(s)),
 	}
 }
 

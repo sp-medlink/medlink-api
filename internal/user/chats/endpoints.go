@@ -16,10 +16,10 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createChat:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("chats.createChat"))(newEndpointCreateChat(s)),
-		getManyChats: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("chats.getManyChats"))(newEndpointGetManyChats(s)),
-		getChat:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("chats.getChat"))(newEndpointGetChat(s)),
-		deleteChat:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("chats.deleteChat"))(newEndpointDeleteChat(s)),
+		createChat:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.createChat"))(newEndpointCreateChat(s)),
+		getManyChats: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.getManyChats"))(newEndpointGetManyChats(s)),
+		getChat:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.getChat"))(newEndpointGetChat(s)),
+		deleteChat:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.deleteChat"))(newEndpointDeleteChat(s)),
 	}
 }
 

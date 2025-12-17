@@ -17,11 +17,11 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("apptmgmt.createAppointment"))(newEndpointCreateAppointment(s)),
-		getAppointment:         kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("apptmgmt.getAppointment"))(newEndpointGetAppointment(s)),
-		getAppointmentsHistory: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("apptmgmt.getAppointmentsHistory"))(newEndpointGetAppointmentsHistory(s)),
-		updateAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("apptmgmt.updateAppointment"))(newEndpointUpdateAppointment(s)),
-		deleteAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("apptmgmt.deleteAppointment"))(newEndpointDeleteAppointment(s)),
+		createAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.apptmgmt.createAppointment"))(newEndpointCreateAppointment(s)),
+		getAppointment:         kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.apptmgmt.getAppointment"))(newEndpointGetAppointment(s)),
+		getAppointmentsHistory: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.apptmgmt.getAppointmentsHistory"))(newEndpointGetAppointmentsHistory(s)),
+		updateAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.apptmgmt.updateAppointment"))(newEndpointUpdateAppointment(s)),
+		deleteAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.apptmgmt.deleteAppointment"))(newEndpointDeleteAppointment(s)),
 	}
 }
 

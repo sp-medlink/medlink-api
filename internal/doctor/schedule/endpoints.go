@@ -14,8 +14,8 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createSchedule:  kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("schedule.createSchedule"))(newEndpointCreateSchedule(s)),
-		getManySchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("schedule.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
+		createSchedule:  kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.schedule.createSchedule"))(newEndpointCreateSchedule(s)),
+		getManySchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.schedule.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
 	}
 }
 
