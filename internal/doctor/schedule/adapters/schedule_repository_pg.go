@@ -20,18 +20,17 @@ func NewScheduleRepositoryPg(pg *pgxpool.Pool) *ScheduleRepositoryPg {
 	return &ScheduleRepositoryPg{pg: pg}
 }
 
-func (r *ScheduleRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateScheduleInput) (string, error) {
+func (r *ScheduleRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateScheduleInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
 	}
 
-	depId, err := pgxhelper.CreateReturning[string](ctx, trans, createDoctorSchedule(input))
-	if err != nil {
-		return "", err
+	if err := pgxhelper.Create(ctx, trans, createDoctorSchedule(input)); err != nil {
+		return err
 	}
 
-	return depId, nil
+	return nil
 }
 
 func createDoctorSchedule(input domain.CreateScheduleInput) squirrel.InsertBuilder {
@@ -42,7 +41,7 @@ func createDoctorSchedule(input domain.CreateScheduleInput) squirrel.InsertBuild
 			"weekday":       input.Weekday,
 			"start_time":    input.StartTime,
 			"end_time":      input.EndTime,
-		}).Suffix("RETURNING id")
+		})
 }
 
 func (r *ScheduleRepositoryPg) GetMany(ctx context.Context, input domain.GetManyScheduleInput) ([]*domain.Schedule, error) {

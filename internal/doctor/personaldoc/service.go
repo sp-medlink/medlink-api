@@ -59,11 +59,10 @@ type CreateProfileInput struct {
 
 func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) error {
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		_, err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
+		if err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
 			UserID:     auth.GetCurrentUser(ctx).ID,
 			Experience: input.Experience,
-		})
-		if err != nil {
+		}); err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) {
 				if pgErr.Code == "23505" {

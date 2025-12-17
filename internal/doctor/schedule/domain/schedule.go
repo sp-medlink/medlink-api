@@ -9,7 +9,7 @@ import (
 )
 
 type ScheduleRepository interface {
-	Create(ctx context.Context, tx pgx.Tx, input CreateScheduleInput) (string, error)
+	Create(ctx context.Context, tx pgx.Tx, input CreateScheduleInput) error
 	GetMany(ctx context.Context, input GetManyScheduleInput) ([]*Schedule, error)
 }
 

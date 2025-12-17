@@ -20,18 +20,17 @@ func NewDoctorsRepositoryPg(pg *pgxpool.Pool) *DoctorsRepositoryPg {
 	return &DoctorsRepositoryPg{pg: pg}
 }
 
-func (r *DoctorsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateDoctorInput) (string, error) {
+func (r *DoctorsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateDoctorInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
 	}
 
-	docId, err := pgxhelper.CreateReturning[string](ctx, trans, createDoctor(input))
-	if err != nil {
-		return "", err
+	if err := pgxhelper.Create(ctx, trans, createDoctor(input)); err != nil {
+		return err
 	}
 
-	return docId, nil
+	return nil
 }
 
 func createDoctor(input domain.CreateDoctorInput) squirrel.InsertBuilder {
@@ -40,7 +39,7 @@ func createDoctor(input domain.CreateDoctorInput) squirrel.InsertBuilder {
 		SetMap(squirrel.Eq{
 			"user_id":    input.UserID,
 			"experience": input.Experience,
-		}).Suffix("RETURNING id")
+		})
 }
 
 func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*domain.Doctor, error) {

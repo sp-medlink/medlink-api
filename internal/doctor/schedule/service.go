@@ -85,13 +85,12 @@ func (s *service) CreateSchedule(ctx context.Context, input CreateScheduleInput)
 		return err
 	}
 
-	_, err = s.schedule.Create(ctx, nil, domain.CreateScheduleInput{
+	if err := s.schedule.Create(ctx, nil, domain.CreateScheduleInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		Weekday:            input.Weekday,
 		StartTime:          input.StartTime,
 		EndTime:            input.EndTime,
-	})
-	if err != nil {
+	}); err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {

@@ -9,7 +9,7 @@ import (
 )
 
 type DoctorsRepository interface {
-	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorInput) (string, error)
+	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorInput) error
 	GetOne(ctx context.Context, input GetDoctorInput) (*Doctor, error)
 }
 
