@@ -29,7 +29,7 @@ type User struct {
 }
 
 type GetUserInput struct {
-	ID string
+	UserID string
 }
 
 var (

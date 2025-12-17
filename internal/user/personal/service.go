@@ -49,7 +49,7 @@ type GetProfileResponse struct {
 
 func (s *service) GetProfile(ctx context.Context) (*GetProfileResponse, error) {
 	user, err := s.users.GetOne(ctx, domain.GetUserInput{
-		ID: auth.GetCurrentUser(ctx).ID,
+		UserID: auth.GetCurrentUser(ctx).ID,
 	})
 	if err != nil {
 		return nil, err

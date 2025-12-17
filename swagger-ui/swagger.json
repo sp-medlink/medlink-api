@@ -581,6 +581,20 @@
         }
       }
     },
+    "/user/me/doctor/users/{id}": {
+      "get": {
+        "tags": [
+          "DOCTORS.Users"
+        ],
+        "summary": "Get info on a user (patient)",
+        "operationId": "getUser",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getUserResponse"
+          }
+        }
+      }
+    },
     "/user/me/organizations": {
       "get": {
         "tags": [
@@ -1931,6 +1945,16 @@
       "x-go-name": "GetProfileResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/personal"
     },
+    "GetUserResponseForDoctor": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/UserInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetUserResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/users"
+    },
     "MyProfileInfoForDoctor": {
       "type": "object",
       "properties": {
@@ -2345,6 +2369,64 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+    },
+    "UserInfoForDoctor": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "birth_date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "BirthDate"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "email": {
+          "type": "string",
+          "x-go-name": "Email"
+        },
+        "first_name": {
+          "type": "string",
+          "x-go-name": "FirstName"
+        },
+        "gender": {
+          "type": "string",
+          "x-go-name": "Gender"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "iin": {
+          "type": "string",
+          "x-go-name": "IIN"
+        },
+        "last_name": {
+          "type": "string",
+          "x-go-name": "LastName"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "User",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/users/domain"
     }
   },
   "responses": {
@@ -2490,6 +2572,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetProfileResponseForUser"
+      }
+    },
+    "getUserResponse": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetUserResponseForDoctor"
       }
     },
     "sendChatMessageResponse": {

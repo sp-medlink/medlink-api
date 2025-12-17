@@ -26,7 +26,7 @@ func (m *middleware) RequestLogger(next http.Handler) http.Handler {
 		rr := &responseRecorder{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(rr, r)
 
-		m.logger.Info("HTTP Request",
+		m.logger.Info("HTTP request",
 			"method", r.Method,
 			"path", r.URL.Path,
 			"proto", r.Proto,

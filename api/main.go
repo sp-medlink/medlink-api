@@ -20,6 +20,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/docdept"
 	"github.com/sp-medlink/medlink-api/internal/doctor/personaldoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/schedule"
+	"github.com/sp-medlink/medlink-api/internal/doctor/users"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/depmgmt"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/docmgmt"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
@@ -108,6 +109,10 @@ func main() {
 
 		appointmentsSvc = appointments.NewService(
 			appointments.WithPostgres(deps.postgres),
+		)
+
+		usersSvc = users.NewService(
+			users.WithPostgres(deps.postgres),
 		)
 
 		orgsSvc = organizations.NewService(
@@ -234,6 +239,14 @@ func main() {
 		appointments.MakeEndpoints(appointmentsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	users.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/doctor/users").Subrouter(),
+		users.MakeEndpoints(usersSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		})),
 		kithelper.ServerOptions(serverOpts),
 	)
 

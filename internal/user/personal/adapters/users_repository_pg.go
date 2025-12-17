@@ -61,7 +61,7 @@ func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
 			"u.updated_at",
 		)
 
-	stmt = pgxhelper.SelectWhereEq(stmt, "u.id", input.ID)
+	stmt = pgxhelper.SelectWhereEq(stmt, "u.id", input.UserID)
 
 	return stmt
 }
