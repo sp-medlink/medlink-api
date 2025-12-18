@@ -785,7 +785,7 @@
     },
     "/user/ws/chats/{chat_id}": {
       "get": {
-        "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message_created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message_updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message_deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
+        "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message.created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
         "tags": [
           "USERS.Chats.Messaging"
         ],
@@ -1040,15 +1040,41 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
     },
-    "ChatWSUpdate": {
+    "ChatMessageWithAttachments": {
       "type": "object",
       "properties": {
-        "payload": {
-          "x-go-name": "Payload"
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MessageAttachment"
+          },
+          "x-go-name": "Attachments"
         },
-        "type": {
+        "chat_id": {
           "type": "string",
-          "x-go-name": "Type"
+          "x-go-name": "ChatID"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "sender_id": {
+          "type": "string",
+          "x-go-name": "SenderID"
+        },
+        "text_content": {
+          "type": "string",
+          "x-go-name": "TextContent"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
@@ -1604,6 +1630,19 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule/domain"
     },
+    "EventMessage": {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "x-go-name": "Payload"
+        },
+        "type": {
+          "type": "string",
+          "x-go-name": "Type"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+    },
     "GetAppointmentResponseForDoctor": {
       "type": "object",
       "properties": {
@@ -1739,7 +1778,7 @@
         "messages": {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/ChatMessage"
+            "$ref": "#/definitions/ChatMessageWithAttachments"
           },
           "x-go-name": "Messages"
         }
@@ -1947,6 +1986,34 @@
       },
       "x-go-name": "GetUserResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/users"
+    },
+    "MessageAttachment": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "file_path": {
+          "type": "string",
+          "x-go-name": "FilePath"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "message_id": {
+          "type": "string",
+          "x-go-name": "MessageID"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
     },
     "MyProfileInfoForDoctor": {
       "type": "object",
@@ -2218,6 +2285,13 @@
     "SendChatMessageParams": {
       "type": "object",
       "properties": {
+        "attachment_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "AttachmentUrls"
+        },
         "text_content": {
           "type": "string",
           "x-go-name": "TextContent"
@@ -2229,7 +2303,7 @@
       "type": "object",
       "properties": {
         "message": {
-          "$ref": "#/definitions/ChatMessage"
+          "$ref": "#/definitions/ChatMessageWithAttachments"
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
@@ -2448,7 +2522,7 @@
     "chatWSUpdate": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/ChatWSUpdate"
+        "$ref": "#/definitions/EventMessage"
       }
     },
     "createAppointmentResponse": {

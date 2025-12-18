@@ -10,11 +10,11 @@ import (
 // swagger:response chatWSUpdate
 type eventWrapper struct {
 	// in: body
-	Body ChatWSUpdate
+	Body EventMessage
 }
 
 // swagger:model
-type ChatWSUpdate struct {
+type EventMessage struct {
 	Type    string `json:"type"`
 	Payload any    `json:"payload"`
 }
@@ -50,32 +50,34 @@ func (h *Hub) Remove(chatID string, conn *websocket.Conn) {
 	}
 }
 
-func (h *Hub) BroadcastMessageCreated(chatID string, resp *SendChatMessageResponse) {
-	h.Broadcast(chatID, &ChatWSUpdate{
+func (h *Hub) BroadcastMessageCreated(chatID string, msg *ChatMessageWithAttachments) {
+	h.Broadcast(chatID, &EventMessage{
 		Type:    "message.created",
-		Payload: resp,
+		Payload: msg,
 	})
 }
 
 func (h *Hub) BroadcastMessageUpdated(chatID string, msg *domain.ChatMessage) {
-	h.Broadcast(chatID, &ChatWSUpdate{
+	h.Broadcast(chatID, &EventMessage{
 		Type:    "message.updated",
 		Payload: msg,
 	})
 }
 
+type BroadcastMessageDeletedPayload struct {
+	ID string `json:"id"`
+}
+
 func (h *Hub) BroadcastMessageDeleted(chatID string, msgId string) {
-	h.Broadcast(chatID, &ChatWSUpdate{
+	h.Broadcast(chatID, &EventMessage{
 		Type: "message.deleted",
-		Payload: &struct {
-			ID string `json:"id"`
-		}{
+		Payload: &BroadcastMessageDeletedPayload{
 			ID: msgId,
 		},
 	})
 }
 
-func (h *Hub) Broadcast(chatID string, event *ChatWSUpdate) {
+func (h *Hub) Broadcast(chatID string, event *EventMessage) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 

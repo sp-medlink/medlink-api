@@ -94,7 +94,7 @@ func (s *service) SignUp(ctx context.Context, input SignUpInput) (*SignUpRespons
 	var userId string
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		userId, err = s.users.Create(ctx, tx, domain.CreateUserInput{
+		uId, err := s.users.Create(ctx, tx, domain.CreateUserInput{
 			AvatarPath:     input.AvatarPath,
 			FirstName:      input.FirstName,
 			LastName:       input.LastName,
@@ -117,8 +117,10 @@ func (s *service) SignUp(ctx context.Context, input SignUpInput) (*SignUpRespons
 			return err
 		}
 
+		userId = uId
+
 		if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
-			UserID: userId,
+			UserID: uId,
 			RoleID: 1,
 		}); err != nil {
 			return err

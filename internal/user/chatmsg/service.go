@@ -2,6 +2,7 @@ package chatmsg
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -90,12 +91,34 @@ func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput)
 	if msg.ChatID != input.ChatID {
 		return nil, domain.ErrChatMsgNotFound
 	}
-
 	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
 		return nil, domain.ErrInvalidUpdOrDelMsgAttempt
 	}
 
 	return msg, nil
+}
+
+// swagger:model
+type ChatMessageWithAttachments struct {
+	ID          string                      `json:"id"`
+	ChatID      string                      `json:"chat_id"`
+	SenderID    string                      `json:"sender_id"`
+	TextContent string                      `json:"text_content"`
+	Attachments []*domain.MessageAttachment `json:"attachments"`
+	CreatedAt   time.Time                   `json:"created_at"`
+	UpdatedAt   time.Time                   `json:"updated_at"`
+}
+
+func mapDBMsgToMsgWithAttachs(msg *domain.ChatMessage, attachments []*domain.MessageAttachment) *ChatMessageWithAttachments {
+	return &ChatMessageWithAttachments{
+		ID:          msg.ID,
+		ChatID:      msg.ChatID,
+		SenderID:    msg.SenderID,
+		TextContent: msg.TextContent,
+		Attachments: attachments,
+		CreatedAt:   msg.CreatedAt,
+		UpdatedAt:   msg.UpdatedAt,
+	}
 }
 
 // swagger:parameters sendChatMessage
@@ -107,7 +130,8 @@ type sendChatMessageParamsWrapper struct {
 
 // swagger:model
 type SendChatMessageParams struct {
-	TextContent string `json:"text_content"`
+	TextContent    string   `json:"text_content"`
+	AttachmentUrls []string `json:"attachment_urls"`
 }
 
 type SendChatMessageInput struct {
@@ -124,8 +148,7 @@ type sendChatMessageResponseWrapper struct {
 
 // swagger:model
 type SendChatMessageResponse struct {
-	Message     *domain.ChatMessage         `json:"message"`
-	Attachments []*domain.MessageAttachment `json:"attachments"`
+	Message *ChatMessageWithAttachments `json:"message"`
 }
 
 func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInput) (*SendChatMessageResponse, error) {
@@ -164,7 +187,7 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		return nil, err
 	}
 
-	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: messageId})
+	msg, err := s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: messageId})
 	if err != nil {
 		return nil, err
 	}
@@ -174,10 +197,11 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		return nil, err
 	}
 
-	resp := &SendChatMessageResponse{Message: msg, Attachments: attachs}
+	mappedMsg := mapDBMsgToMsgWithAttachs(msg, attachs)
 
-	s.hub.BroadcastMessageCreated(input.ChatID, resp)
-	return resp, nil
+	s.hub.BroadcastMessageCreated(input.ChatID, mappedMsg)
+
+	return &SendChatMessageResponse{Message: mappedMsg}, nil
 }
 
 type GetManyChatMessagesInput struct {
@@ -192,7 +216,7 @@ type getManyChatMessagesResponseWrapper struct {
 
 // swagger:model
 type GetManyChatMessagesResponse struct {
-	Messages []*domain.ChatMessage `json:"messages"`
+	Messages []*ChatMessageWithAttachments `json:"messages"`
 }
 
 func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMessagesInput) (*GetManyChatMessagesResponse, error) {
@@ -209,7 +233,17 @@ func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMess
 		return nil, err
 	}
 
-	return &GetManyChatMessagesResponse{Messages: msgs}, nil
+	var mappedMsgs []*ChatMessageWithAttachments
+	for _, msg := range msgs {
+		attachs, err := s.messageAttachments.GetMany(ctx, domain.GetManyMessageAttachmentsInput{MessageID: msg.ID})
+		if err != nil {
+			return nil, err
+		}
+
+		mappedMsgs = append(mappedMsgs, mapDBMsgToMsgWithAttachs(msg, attachs))
+	}
+
+	return &GetManyChatMessagesResponse{Messages: mappedMsgs}, nil
 }
 
 // swagger:parameters updateChatMessage
@@ -247,7 +281,7 @@ func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessage
 		return nil, err
 	}
 
-	msg, err := s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
+	_, err = s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
 	if err != nil {
 		return nil, err
 	}
@@ -259,12 +293,12 @@ func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessage
 		return nil, err
 	}
 
-	msg, err = s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
+	msg, err := s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
 	if err != nil {
 		return nil, err
 	}
 
-	s.hub.BroadcastMessageUpdated(msg.ChatID, msg)
+	s.hub.BroadcastMessageUpdated(input.ChatID, msg)
 
 	return &UpdateChatMessageResponse{Message: msg}, nil
 }
@@ -280,12 +314,12 @@ func (s *service) DeleteChatMessage(ctx context.Context, input DeleteChatMessage
 		return err
 	}
 
-	msg, err := s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
+	_, err = s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
 	if err != nil {
 		return err
 	}
 
-	s.hub.BroadcastMessageDeleted(msg.ChatID, msg.ID)
+	s.hub.BroadcastMessageDeleted(input.ChatID, input.MessageID)
 
 	return s.chatMessages.Delete(ctx, domain.DeleteChatMessageInput{ChatMessageID: input.MessageID})
 }
