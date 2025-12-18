@@ -248,7 +248,7 @@ func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMess
 type updateChatMessageParamsWrapper struct {
 	// in: body
 	// required: true
-	Body SendChatMessageParams
+	Body UpdateChatMessageParams
 }
 
 // swagger:model
