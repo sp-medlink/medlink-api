@@ -16,10 +16,10 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		sendChatMessage:     kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.sendChatMessage"))(newEndpointSendChatMessage(s)),
-		getManyChatMessages: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.getManyChatMessages"))(newEndpointGetManyChatMessages(s)),
-		updateChatMessage:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.updateChatMessage"))(newEndpointUpdateChatMessage(s)),
-		deleteChatMessage:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chats.deleteChatMessage"))(newEndpointDeleteChatMessage(s)),
+		sendChatMessage:     kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chatmsg.sendChatMessage"))(newEndpointSendChatMessage(s)),
+		getManyChatMessages: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chatmsg.getManyChatMessages"))(newEndpointGetManyChatMessages(s)),
+		updateChatMessage:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chatmsg.updateChatMessage"))(newEndpointUpdateChatMessage(s)),
+		deleteChatMessage:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.chatmsg.deleteChatMessage"))(newEndpointDeleteChatMessage(s)),
 	}
 }
 

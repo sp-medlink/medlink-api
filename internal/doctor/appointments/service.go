@@ -55,6 +55,10 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 		return nil, domain.ErrDocDepNotFound
 	}
 
+	if !docDep.IsActive {
+		return nil, domain.ErrDocDepNotFound
+	}
+
 	return docDep, nil
 }
 
@@ -129,9 +133,9 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 		return nil, err
 	}
 
+	// TODO: filter by date_from & date_to
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
-		OrderBy:            "a.created_at DESC",
 		DateFrom:           input.DateFrom,
 		DateTo:             input.DateTo,
 	})

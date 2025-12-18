@@ -32,8 +32,8 @@ func createChat(input domain.CreateChatInput) squirrel.InsertBuilder {
 	return pgxhelper.Builder.
 		Insert("chats").
 		SetMap(squirrel.Eq{
-			"user_id":       input.UserID,
-			"doctor_dep_id": input.DoctorDepartmentID,
+			"user_id":        input.UserID,
+			"doctor_dept_id": input.DoctorDepartmentID,
 		}).Suffix("RETURNING id")
 }
 
@@ -50,14 +50,14 @@ func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"c.id",
 		"c.user_id",
-		"c.doctor_dep_id",
+		"c.doctor_dept_id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
-		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id")
 
@@ -79,14 +79,14 @@ func selectManyChats(input domain.GetManyChatsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"c.id",
 		"c.user_id",
-		"c.doctor_dep_id",
+		"c.doctor_dept_id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
-		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id")
 

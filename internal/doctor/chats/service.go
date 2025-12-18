@@ -58,6 +58,10 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 		return nil, domain.ErrDocDepNotFound
 	}
 
+	if !docDep.IsActive {
+		return nil, domain.ErrDocDepNotFound
+	}
+
 	return docDep, nil
 }
 
@@ -141,6 +145,7 @@ func (s *service) GetManyChats(ctx context.Context, input GetManyChatsInput) (*G
 		return nil, err
 	}
 
+	// TODO: (HIGH PRIORITY) order by newest_message_created_at
 	chats, err := s.chats.GetMany(ctx, domain.GetManyChatsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		OrderBy:            "c.created_at DESC",

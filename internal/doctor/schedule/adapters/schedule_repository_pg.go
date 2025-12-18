@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
@@ -37,26 +38,26 @@ func createDoctorSchedule(input domain.CreateScheduleInput) squirrel.InsertBuild
 	return pgxhelper.Builder.
 		Insert("doctors_schedule").
 		SetMap(squirrel.Eq{
-			"doctor_dep_id": input.DoctorDepartmentID,
-			"weekday":       input.Weekday,
-			"start_time":    input.StartTime,
-			"end_time":      input.EndTime,
+			"doctor_dept_id": input.DoctorDepartmentID,
+			"weekday":        input.Weekday,
+			"start_time":     input.StartTime,
+			"end_time":       input.EndTime,
 		})
 }
 
-func (r *ScheduleRepositoryPg) GetMany(ctx context.Context, input domain.GetManyScheduleInput) ([]*domain.Schedule, error) {
-	deps, err := pgxhelper.NewRL[domain.Schedule](domain.ErrScheduleNotFound).GetMany(ctx, r.pg, selectManyDoctorsSchedule(input))
+func (r *ScheduleRepositoryPg) GetOne(ctx context.Context, input domain.GetScheduleInput) (*domain.Schedule, error) {
+	schedule, err := pgxhelper.NewRL[domain.Schedule](domain.ErrScheduleNotFound).GetOne(ctx, r.pg, selectDoctorSchedule(input))
 	if err != nil {
 		return nil, err
 	}
 
-	return deps, nil
+	return &schedule, nil
 }
 
-func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.SelectBuilder {
+func selectDoctorSchedule(input domain.GetScheduleInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"ds.id",
-		"ds.doctor_dep_id",
+		"ds.doctor_dept_id",
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
@@ -65,7 +66,63 @@ func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.Selec
 		"ds.updated_at",
 	).From("doctors_schedule ds")
 
-	stmt = stmt.Where(squirrel.Eq{"ds.doctor_dep_id": input.DoctorDepartmentID})
+	stmt = stmt.Where(squirrel.Eq{"ds.id": input.ScheduleID})
 
 	return stmt
+}
+
+func (r *ScheduleRepositoryPg) GetMany(ctx context.Context, input domain.GetManyScheduleInput) ([]*domain.Schedule, error) {
+	schedules, err := pgxhelper.NewRL[domain.Schedule](domain.ErrScheduleNotFound).GetMany(ctx, r.pg, selectManyDoctorsSchedule(input))
+	if err != nil {
+		return nil, err
+	}
+
+	return schedules, nil
+}
+
+func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.SelectBuilder {
+	stmt := pgxhelper.Builder.Select(
+		"ds.id",
+		"ds.doctor_dept_id",
+		"ds.weekday",
+		"ds.start_time",
+		"ds.end_time",
+		"ds.is_active",
+		"ds.created_at",
+		"ds.updated_at",
+	).From("doctors_schedule ds")
+
+	stmt = stmt.Where(squirrel.Eq{"ds.doctor_dept_id": input.DoctorDepartmentID})
+
+	if input.OrderBy != "" {
+		stmt = stmt.OrderBy(input.OrderBy)
+	}
+
+	return stmt
+}
+
+func (r *ScheduleRepositoryPg) Update(ctx context.Context, input domain.UpdateScheduleInput) error {
+	return pgxhelper.Update(ctx, r.pg, updateSchedule(input))
+}
+
+func updateSchedule(input domain.UpdateScheduleInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("doctors_schedule").
+		SetMap(squirrel.Eq{
+			"weekday":    input.Weekday,
+			"start_time": input.StartTime,
+			"end_time":   input.EndTime,
+			"updated_at": time.Now(),
+		}).
+		Where(squirrel.Eq{"id": input.ScheduleID})
+}
+
+func (r *ScheduleRepositoryPg) Delete(ctx context.Context, input domain.DeleteScheduleInput) error {
+	return pgxhelper.Delete(ctx, r.pg, deleteSchedule(input))
+}
+
+func deleteSchedule(input domain.DeleteScheduleInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("doctors_schedule").
+		Where(squirrel.Eq{"id": input.ScheduleID})
 }

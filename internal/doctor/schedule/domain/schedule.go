@@ -11,6 +11,9 @@ import (
 type ScheduleRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateScheduleInput) error
 	GetMany(ctx context.Context, input GetManyScheduleInput) ([]*Schedule, error)
+	GetOne(ctx context.Context, input GetScheduleInput) (*Schedule, error)
+	Update(ctx context.Context, input UpdateScheduleInput) error
+	Delete(ctx context.Context, input DeleteScheduleInput) error
 }
 
 // swagger:model MyScheduleInfoForDoctor
@@ -34,6 +37,22 @@ type CreateScheduleInput struct {
 
 type GetManyScheduleInput struct {
 	DoctorDepartmentID string
+	OrderBy            string
+}
+
+type GetScheduleInput struct {
+	ScheduleID string
+}
+
+type UpdateScheduleInput struct {
+	ScheduleID string
+	Weekday    int
+	StartTime  string
+	EndTime    string
+}
+
+type DeleteScheduleInput struct {
+	ScheduleID string
 }
 
 var (

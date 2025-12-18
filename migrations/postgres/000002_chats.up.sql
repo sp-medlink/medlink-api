@@ -3,10 +3,10 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS chats (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
+    doctor_dept_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (user_id, doctor_dep_id)
+    UNIQUE (user_id, doctor_dept_id)
 );
 
 CREATE TABLE IF NOT EXISTS chat_messages (

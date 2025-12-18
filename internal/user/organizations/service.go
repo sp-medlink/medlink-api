@@ -57,6 +57,10 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 		return nil, err
 	}
 
+	if !org.IsActive {
+		return nil, domain.ErrOrgNotFound
+	}
+
 	return &GetOrganizationResponse{Organization: org}, nil
 }
 

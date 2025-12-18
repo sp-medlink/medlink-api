@@ -125,6 +125,7 @@ type GetManyChatsResponse struct {
 }
 
 func (s *service) GetManyChats(ctx context.Context) (*GetManyChatsResponse, error) {
+	// TODO: (HIGH PRIORITY) order by newest_message_created_at
 	chats, err := s.chats.GetMany(ctx, domain.GetManyChatsInput{
 		UserID:  auth.GetCurrentUser(ctx).ID,
 		OrderBy: "c.updated_at DESC",

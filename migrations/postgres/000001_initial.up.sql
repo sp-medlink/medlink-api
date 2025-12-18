@@ -10,8 +10,9 @@ CREATE TABLE IF NOT EXISTS roles (
 
 INSERT INTO roles (id, name, description) VALUES (1, 'user', 'default user/patient role'),
                                                  (2, 'admin', 'platform admin role'),
-                                                 (3, 'org_admin', 'organization admin role'),
-                                                 (4, 'doctor', 'doctor role') ON CONFLICT DO NOTHING;
+                                                 (3, 'org-admin', 'organization admin role'),
+                                                 (4, 'doctor', 'doctor role'),
+                                                 (5, 'dept-admin', 'department admin role') ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -96,27 +97,27 @@ CREATE TABLE IF NOT EXISTS doctors_departments (
 
 CREATE TABLE IF NOT EXISTS doctors_schedule (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
+    doctor_dept_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     weekday INTEGER NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (doctor_dep_id, weekday, start_time),
-    UNIQUE (doctor_dep_id, weekday, end_time)
+    UNIQUE (doctor_dept_id, weekday, start_time),
+    UNIQUE (doctor_dept_id, weekday, end_time)
 );
 
 CREATE TABLE IF NOT EXISTS appointments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    doctor_dep_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
+    doctor_dept_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     date DATE NOT NULL,
     time TIME NOT NULL,
     is_on_schedule BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (doctor_dep_id, date, time)
+    UNIQUE (doctor_dept_id, date, time)
 );
 
 COMMIT;

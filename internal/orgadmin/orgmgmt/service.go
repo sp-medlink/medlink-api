@@ -155,7 +155,9 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 		return nil, err
 	}
 
-	// TODO: add check for whether org belongs to user
+	if org.AdminID != auth.GetCurrentUser(ctx).ID {
+		return nil, domain.ErrOrgNotFound
+	}
 
 	return &GetOrganizationResponse{Organization: org}, nil
 }

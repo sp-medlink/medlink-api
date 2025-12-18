@@ -154,6 +154,9 @@ type GetAppointmentsHistoryResponse struct {
 }
 
 func (s *service) GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error) {
+	// TODO:
+	// 1) order by appointment date and time
+	// 2) get appointments from today (or date_from & date_to)
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		UserID:  auth.GetCurrentUser(ctx).ID,
 		OrderBy: "a.created_at DESC",

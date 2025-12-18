@@ -33,10 +33,10 @@ func createAppointment(input domain.CreateAppointmentInput) squirrel.InsertBuild
 	return pgxhelper.Builder.
 		Insert("appointments").
 		SetMap(squirrel.Eq{
-			"user_id":       input.UserID,
-			"doctor_dep_id": input.DoctorDepartmentID,
-			"date":          input.Date,
-			"time":          input.Time,
+			"user_id":        input.UserID,
+			"doctor_dept_id": input.DoctorDepartmentID,
+			"date":           input.Date,
+			"time":           input.Time,
 		}).Suffix("RETURNING id")
 }
 
@@ -53,7 +53,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 	stmt := pgxhelper.Builder.Select(
 		"a.id",
 		"a.user_id",
-		"a.doctor_dep_id",
+		"a.doctor_dept_id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
@@ -67,7 +67,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
-		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
 		Join("departments dep ON dep.id = dd.department_id").
@@ -91,7 +91,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 	stmt := pgxhelper.Builder.Select(
 		"a.id",
 		"a.user_id",
-		"a.doctor_dep_id",
+		"a.doctor_dept_id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
@@ -105,7 +105,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
-		Join("doctors_departments dd ON dd.id = a.doctor_dep_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
 		Join("departments dep ON dep.id = dd.department_id").

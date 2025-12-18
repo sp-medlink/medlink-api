@@ -35,6 +35,7 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 		"o.name",
 		"d.name",
 		"d.code",
+		"d.is_active",
 		"d.created_at",
 		"d.updated_at",
 	).From("departments d").
@@ -61,6 +62,7 @@ func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.Select
 		"o.name",
 		"d.name",
 		"d.code",
+		"d.is_active",
 		"d.created_at",
 		"d.updated_at",
 	).From("departments d").

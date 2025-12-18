@@ -31,18 +31,23 @@ func (r *DoctorsScheduleRepositoryPg) GetMany(ctx context.Context, input domain.
 func selectManyDoctorsSchedule(input domain.GetManyDoctorsScheduleInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"ds.id",
-		"ds.doctor_dep_id",
+		"ds.doctor_dept_id",
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
+		"ds.is_active",
 		"ds.created_at",
 		"ds.updated_at",
 	).From("doctors_schedule ds")
 
 	stmt = stmt.Where(squirrel.And{
-		squirrel.Eq{"ds.doctor_dep_id": input.DoctorDepartmentID},
+		squirrel.Eq{"ds.doctor_dept_id": input.DoctorDepartmentID},
 		squirrel.Eq{"ds.is_active": input.IsActive},
 	})
+
+	if input.OrderBy != "" {
+		stmt = stmt.OrderBy(input.OrderBy)
+	}
 
 	return stmt
 }

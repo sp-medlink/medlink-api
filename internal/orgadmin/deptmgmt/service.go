@@ -41,6 +41,23 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
+type getOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	if !org.IsActive {
+		return nil, domain.ErrOrgNotFound
+	}
+
+	return org, nil
+}
+
 type getDepartmentInput struct {
 	DepartmentID   string `json:"department_id"`
 	OrganizationID string `json:"organization_id"`
@@ -90,7 +107,7 @@ type CreateDepartmentResponse struct {
 }
 
 func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentInput) (*CreateDepartmentResponse, error) {
-	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +148,7 @@ type GetDepartmentResponse struct {
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
-	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +180,7 @@ type GetManyDepartmentsResponse struct {
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {
-	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}

@@ -36,7 +36,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
-		"a.doctor_dep_id",
+		"a.doctor_dept_id",
 		"a.date",
 		"a.time",
 		"a.is_on_schedule",
@@ -66,7 +66,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
-		"a.doctor_dep_id",
+		"a.doctor_dept_id",
 		"a.date",
 		"a.time",
 		"a.is_on_schedule",
@@ -75,7 +75,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 	).From("appointments a").
 		Join("users u ON u.id = a.user_id")
 
-	stmt = stmt.Where(squirrel.Eq{"a.doctor_dep_id": input.DoctorDepartmentID})
+	stmt = stmt.Where(squirrel.Eq{"a.doctor_dept_id": input.DoctorDepartmentID})
 
 	if input.OrderBy != "" {
 		stmt = stmt.OrderBy(input.OrderBy)

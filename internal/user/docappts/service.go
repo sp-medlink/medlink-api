@@ -42,6 +42,23 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
+type getOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	if !org.IsActive {
+		return nil, domain.ErrOrgNotFound
+	}
+
+	return org, nil
+}
+
 type getDepartmentInput struct {
 	DepartmentID   string `json:"department_id"`
 	OrganizationID string `json:"organization_id"`
@@ -54,6 +71,10 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
+		return nil, domain.ErrDepNotFound
+	}
+
+	if !dep.IsActive {
 		return nil, domain.ErrDepNotFound
 	}
 
@@ -78,6 +99,9 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 	if docDep.OrganizationID != input.OrganizationID {
 		return nil, domain.ErrDocDepNotFound
 	}
+	if !docDep.IsActive {
+		return nil, domain.ErrDocDepNotFound
+	}
 
 	return docDep, nil
 }
@@ -100,7 +124,7 @@ type GetDoctorAppointmentsFromTodayResponse struct {
 }
 
 func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetDoctorAppointmentsFromTodayInput) (*GetDoctorAppointmentsFromTodayResponse, error) {
-	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -119,6 +143,7 @@ func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetD
 		return nil, err
 	}
 
+	// TODO: order appointments by date ASC and time ASC
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		Date:               time.Now(),

@@ -1,5 +1,0 @@
-BEGIN;
-
-DROP TABLE IF EXISTS deps_admins CASCADE;
-
-COMMIT;

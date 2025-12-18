@@ -60,6 +60,7 @@ func (r *OrganizationsRepositoryPg) GetOne(ctx context.Context, input domain.Get
 func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"o.id",
+		"oa.admin_id",
 		"o.avatar_path",
 		"o.name",
 		"o.uin",
@@ -71,7 +72,7 @@ func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilde
 		"o.is_active",
 		"o.created_at",
 		"o.updated_at",
-	).From("organizations o")
+	).From("organizations o").Join("orgs_admins oa ON o.id = oa.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"o.id": input.OrganizationID})
 
@@ -90,6 +91,7 @@ func (r *OrganizationsRepositoryPg) GetMany(ctx context.Context, input domain.Ge
 func selectManyOrganizations(input domain.GetManyOrganizationsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"o.id",
+		"oa.admin_id",
 		"o.avatar_path",
 		"o.name",
 		"o.uin",

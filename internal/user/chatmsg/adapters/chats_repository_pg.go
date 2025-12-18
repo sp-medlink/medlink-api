@@ -32,12 +32,12 @@ func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"c.id",
 		"c.user_id",
-		"c.doctor_dep_id",
+		"c.doctor_dept_id",
 		"doc.user_id",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
-		Join("doctors_departments dd ON dd.id = c.doctor_dep_id").
+		Join("doctors_departments dd ON dd.id = c.doctor_dept_id").
 		Join("doctors doc ON doc.id = dd.doctor_id")
 
 	stmt = stmt.Where(squirrel.Eq{"c.id": input.ChatID})

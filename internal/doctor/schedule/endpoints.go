@@ -10,12 +10,16 @@ import (
 type endpoints struct {
 	createSchedule  endpoint.Endpoint
 	getManySchedule endpoint.Endpoint
+	updateSchedule  endpoint.Endpoint
+	deleteSchedule  endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
 		createSchedule:  kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.schedule.createSchedule"))(newEndpointCreateSchedule(s)),
 		getManySchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.schedule.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
+		updateSchedule:  kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.schedule.updateSchedule"))(newEndpointUpdateSchedule(s)),
+		deleteSchedule:  kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.schedule.deleteSchedule"))(newEndpointDeleteSchedule(s)),
 	}
 }
 
@@ -28,5 +32,17 @@ func newEndpointCreateSchedule(s Service) endpoint.Endpoint {
 func newEndpointGetManySchedule(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return s.GetManySchedule(ctx, request.(GetManyScheduleInput))
+	}
+}
+
+func newEndpointUpdateSchedule(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.UpdateSchedule(ctx, request.(UpdateScheduleInput))
+	}
+}
+
+func newEndpointDeleteSchedule(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.DeleteSchedule(ctx, request.(DeleteScheduleInput))
 	}
 }

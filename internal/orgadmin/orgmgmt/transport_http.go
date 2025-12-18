@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/organizations ORG-ADMINS.Organizations createOrganization
+// swagger:route POST /user/org-admin/organizations ORG-ADMINS.Organizations createOrganization
 //
 // # Create an organization
 //
@@ -29,7 +29,7 @@ func createOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// swagger:route GET /user/me/organizations/{org_id} ORG-ADMINS.Organizations getOrganization
+// swagger:route GET /user/org-admin/organizations/{org_id} ORG-ADMINS.Organizations getOrganization
 //
 // # Get info on one of my organizations
 //
@@ -45,7 +45,7 @@ func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// swagger:route GET /user/me/organizations ORG-ADMINS.Organizations getManyOrganizations
+// swagger:route GET /user/org-admin/organizations ORG-ADMINS.Organizations getManyOrganizations
 //
 // # Get all my organizations
 //
@@ -65,6 +65,11 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodPost).Path("").Handler(createOrganizationHandler(endpoints.createOrganization, options...))
 	router.Methods(http.MethodGet).Path("/{id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
+	// TODO:
+	// 1) update organization
+	// 2) delete organization
+	// 3) set organization status (active/inactive)
+	// 4) set organization admin
 }
 
 func decodeCreateOrganization(_ context.Context, r *http.Request) (interface{}, error) {

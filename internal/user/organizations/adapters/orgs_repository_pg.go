@@ -37,6 +37,7 @@ func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilde
 		"o.phone_number",
 		"o.working_hours",
 		"o.rating",
+		"o.is_active",
 		"o.created_at",
 		"o.updated_at",
 	).From("organizations o")
@@ -64,6 +65,7 @@ func selectManyOrganizations(input domain.GetManyOrganizationsInput) squirrel.Se
 		"o.phone_number",
 		"o.working_hours",
 		"o.rating",
+		"o.is_active",
 		"o.created_at",
 		"o.updated_at",
 	).From("organizations o")

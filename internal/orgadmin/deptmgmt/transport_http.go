@@ -12,7 +12,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route POST /user/me/organizations/{org_id}/departments ORG-ADMINS.Departments createDepartment
+// swagger:route POST /user/org-admin/organizations/{org_id}/departments ORG-ADMINS.Departments createDepartment
 //
 // # Create a department for one of my organizations
 //
@@ -28,7 +28,7 @@ func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route GET /user/me/organizations/{org_id}/departments/{dep_id} ORG-ADMINS.Departments getDepartment
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dep_id} ORG-ADMINS.Departments getDepartment
 //
 // # Get info on a department of one of my organizations
 //
@@ -44,7 +44,7 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 	)
 }
 
-// swagger:route GET /user/me/organizations/{org_id}/departments ORG-ADMINS.Departments getManyDepartments
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments ORG-ADMINS.Departments getManyDepartments
 //
 // # Get all departments of one of my organizations
 //
@@ -64,6 +64,11 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodPost).Path("").Handler(createDepartmentHandler(endpoints.createDepartment, options...))
 	router.Methods(http.MethodGet).Path("/{id}").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDepartmentsHandler(endpoints.getManyDepartments, options...))
+	// TODO: HIGH PRIORITY
+	// 1) update department
+	// 2) delete department
+	// 3) set department status (active/inactive)
+	// 4) set department admin
 }
 
 func decodeCreateDepartment(_ context.Context, r *http.Request) (interface{}, error) {

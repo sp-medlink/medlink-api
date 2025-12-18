@@ -18,6 +18,7 @@ type DoctorSchedule struct {
 	Weekday            int       `json:"weekday"`
 	StartTime          time.Time `json:"start_time"`
 	EndTime            time.Time `json:"end_time"`
+	IsActive           bool      `json:"is_active"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -25,6 +26,7 @@ type DoctorSchedule struct {
 type GetManyDoctorsScheduleInput struct {
 	DoctorDepartmentID string
 	IsActive           bool
+	OrderBy            string
 }
 
 var (
