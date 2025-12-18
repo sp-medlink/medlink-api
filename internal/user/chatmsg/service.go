@@ -172,13 +172,11 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		messageId = msgId
 
 		if input.AttachmentUrls != nil && len(input.AttachmentUrls) > 0 {
-			for _, url := range input.AttachmentUrls {
-				if err := s.messageAttachments.Create(ctx, tx, domain.CreateMessageAttachmentInput{
-					MessageID: msgId,
-					FilePath:  url,
-				}); err != nil {
-					return err
-				}
+			if err := s.messageAttachments.Create(ctx, tx, domain.CreateMessageAttachmentInput{
+				MessageID: msgId,
+				FilePaths: input.AttachmentUrls,
+			}); err != nil {
+				return err
 			}
 		}
 

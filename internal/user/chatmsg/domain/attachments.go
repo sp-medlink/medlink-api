@@ -24,7 +24,7 @@ type MessageAttachment struct {
 
 type CreateMessageAttachmentInput struct {
 	MessageID string
-	FilePath  string
+	FilePaths []string
 }
 
 type GetManyMessageAttachmentsInput struct {

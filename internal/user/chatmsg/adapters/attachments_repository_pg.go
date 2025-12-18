@@ -30,12 +30,15 @@ func (r *AttachmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input d
 }
 
 func createMessageAttachment(input domain.CreateMessageAttachmentInput) squirrel.InsertBuilder {
-	return pgxhelper.Builder.
+	stmt := pgxhelper.Builder.
 		Insert("message_attachments").
-		SetMap(squirrel.Eq{
-			"message_id": input.MessageID,
-			"file_path":  input.FilePath,
-		})
+		Columns("message_id", "file_path")
+
+	for _, filePath := range input.FilePaths {
+		stmt = stmt.Values(input.MessageID, filePath)
+	}
+
+	return stmt
 }
 
 func (r *AttachmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyMessageAttachmentsInput) ([]*domain.MessageAttachment, error) {
