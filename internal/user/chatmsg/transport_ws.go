@@ -32,7 +32,7 @@ var upgrader = websocket.Upgrader{
 // Server → Client:
 //
 //	{
-//	  "type": "message_created",
+//	  "type": "message.created",
 //	  "payload": {
 //	    "id": "msg_123",
 //	    "chat_id": "chat_456",
@@ -44,7 +44,7 @@ var upgrader = websocket.Upgrader{
 //	}
 //
 //	{
-//	  "type": "message_updated",
+//	  "type": "message.updated",
 //	  "payload": {
 //	    "id": "msg_123",
 //	    "chat_id": "chat_456",
@@ -56,7 +56,7 @@ var upgrader = websocket.Upgrader{
 //	}
 //
 //	{
-//	  "type": "message_deleted",
+//	  "type": "message.deleted",
 //	  "payload": {
 //	    "id": "msg_123"
 //	  }

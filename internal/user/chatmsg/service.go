@@ -3,10 +3,12 @@ package chatmsg
 import (
 	"context"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
 type Service interface {
@@ -21,9 +23,11 @@ type ChatService interface {
 }
 
 type service struct {
-	hub          *Hub
-	chatMessages domain.ChatMessagesRepository
-	chats        domain.ChatsRepository
+	pg                 *pgxpool.Pool
+	hub                *Hub
+	chatMessages       domain.ChatMessagesRepository
+	chats              domain.ChatsRepository
+	messageAttachments domain.AttachmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -41,8 +45,10 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
+		d.pg = pg
 		d.chatMessages = adapters.NewChatMessagesRepositoryPg(pg)
 		d.chats = adapters.NewChatsRepositoryPg(pg)
+		d.messageAttachments = adapters.NewAttachmentsRepositoryPg(pg)
 	}
 }
 
@@ -82,7 +88,7 @@ func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput)
 	}
 
 	if msg.ChatID != input.ChatID {
-		return nil, domain.ErrChatMessageNotFound
+		return nil, domain.ErrChatMsgNotFound
 	}
 
 	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
@@ -105,8 +111,9 @@ type SendChatMessageParams struct {
 }
 
 type SendChatMessageInput struct {
-	ChatID      string `json:"chat_id"`
-	TextContent string `json:"text_content"`
+	ChatID         string   `json:"chat_id"`
+	TextContent    string   `json:"text_content"`
+	AttachmentUrls []string `json:"attachment_urls"`
 }
 
 // swagger:response sendChatMessageResponse
@@ -117,7 +124,8 @@ type sendChatMessageResponseWrapper struct {
 
 // swagger:model
 type SendChatMessageResponse struct {
-	Message *domain.ChatMessage `json:"message"`
+	Message     *domain.ChatMessage         `json:"message"`
+	Attachments []*domain.MessageAttachment `json:"attachments"`
 }
 
 func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInput) (*SendChatMessageResponse, error) {
@@ -126,23 +134,50 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		return nil, err
 	}
 
-	msgId, err := s.chatMessages.Create(ctx, domain.CreateChatMessageInput{
-		ChatID:      input.ChatID,
-		SenderID:    auth.GetCurrentUser(ctx).ID,
-		TextContent: input.TextContent,
-	})
+	var messageId string
+
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		msgId, err := s.chatMessages.Create(ctx, tx, domain.CreateChatMessageInput{
+			ChatID:      input.ChatID,
+			SenderID:    auth.GetCurrentUser(ctx).ID,
+			TextContent: input.TextContent,
+		})
+		if err != nil {
+			return err
+		}
+
+		messageId = msgId
+
+		if input.AttachmentUrls != nil && len(input.AttachmentUrls) > 0 {
+			for _, url := range input.AttachmentUrls {
+				if err := s.messageAttachments.Create(ctx, tx, domain.CreateMessageAttachmentInput{
+					MessageID: msgId,
+					FilePath:  url,
+				}); err != nil {
+					return err
+				}
+			}
+		}
+
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+
+	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: messageId})
 	if err != nil {
 		return nil, err
 	}
 
-	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: msgId})
+	attachs, err := s.messageAttachments.GetMany(ctx, domain.GetManyMessageAttachmentsInput{MessageID: messageId})
 	if err != nil {
 		return nil, err
 	}
 
-	s.hub.BroadcastMessageCreated(input.ChatID, msg)
+	resp := &SendChatMessageResponse{Message: msg, Attachments: attachs}
 
-	return &SendChatMessageResponse{Message: msg}, nil
+	s.hub.BroadcastMessageCreated(input.ChatID, resp)
+	return resp, nil
 }
 
 type GetManyChatMessagesInput struct {

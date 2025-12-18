@@ -4,11 +4,12 @@ import (
 	"context"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
 type ChatMessagesRepository interface {
-	Create(ctx context.Context, input CreateChatMessageInput) (string, error)
+	Create(ctx context.Context, tx pgx.Tx, input CreateChatMessageInput) (string, error)
 	GetOne(ctx context.Context, input GetChatMessageInput) (*ChatMessage, error)
 	GetMany(ctx context.Context, input GetManyChatMessagesInput) ([]*ChatMessage, error)
 	Update(ctx context.Context, input UpdateChatMessageInput) error
@@ -50,6 +51,6 @@ type DeleteChatMessageInput struct {
 }
 
 var (
-	ErrChatMessageNotFound       = herodot.ErrNotFound.WithReason("DATABASE: ChatMessage not found")
+	ErrChatMsgNotFound           = herodot.ErrNotFound.WithReason("DATABASE: ChatMessage not found")
 	ErrInvalidUpdOrDelMsgAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to update/delete message not created by sender")
 )

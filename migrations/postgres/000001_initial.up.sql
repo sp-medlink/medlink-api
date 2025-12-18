@@ -11,8 +11,7 @@ CREATE TABLE IF NOT EXISTS roles (
 INSERT INTO roles (id, name, description) VALUES (1, 'user', 'default user/patient role'),
                                                  (2, 'admin', 'platform admin role'),
                                                  (3, 'org-admin', 'organization admin role'),
-                                                 (4, 'doctor', 'doctor role'),
-                                                 (5, 'dept-admin', 'department admin role') ON CONFLICT DO NOTHING;
+                                                 (4, 'doctor', 'doctor role') ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

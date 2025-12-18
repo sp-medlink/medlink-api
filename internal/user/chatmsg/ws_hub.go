@@ -50,23 +50,23 @@ func (h *Hub) Remove(chatID string, conn *websocket.Conn) {
 	}
 }
 
-func (h *Hub) BroadcastMessageCreated(chatID string, msg *domain.ChatMessage) {
+func (h *Hub) BroadcastMessageCreated(chatID string, resp *SendChatMessageResponse) {
 	h.Broadcast(chatID, &ChatWSUpdate{
-		Type:    "message_created",
-		Payload: msg,
+		Type:    "message.created",
+		Payload: resp,
 	})
 }
 
 func (h *Hub) BroadcastMessageUpdated(chatID string, msg *domain.ChatMessage) {
 	h.Broadcast(chatID, &ChatWSUpdate{
-		Type:    "message_updated",
+		Type:    "message.updated",
 		Payload: msg,
 	})
 }
 
 func (h *Hub) BroadcastMessageDeleted(chatID string, msgId string) {
 	h.Broadcast(chatID, &ChatWSUpdate{
-		Type: "message_deleted",
+		Type: "message.deleted",
 		Payload: &struct {
 			ID string `json:"id"`
 		}{

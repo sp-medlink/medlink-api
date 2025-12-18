@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
@@ -20,8 +21,13 @@ func NewChatMessagesRepositoryPg(pg *pgxpool.Pool) *ChatMessagesRepositoryPg {
 	return &ChatMessagesRepositoryPg{pg: pg}
 }
 
-func (r *ChatMessagesRepositoryPg) Create(ctx context.Context, input domain.CreateChatMessageInput) (string, error) {
-	return pgxhelper.CreateReturning[string](ctx, r.pg, createChatMessage(input))
+func (r *ChatMessagesRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateChatMessageInput) (string, error) {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.CreateReturning[string](ctx, trans, createChatMessage(input))
 }
 
 func createChatMessage(input domain.CreateChatMessageInput) squirrel.InsertBuilder {
@@ -35,7 +41,7 @@ func createChatMessage(input domain.CreateChatMessageInput) squirrel.InsertBuild
 }
 
 func (r *ChatMessagesRepositoryPg) GetOne(ctx context.Context, input domain.GetChatMessageInput) (*domain.ChatMessage, error) {
-	msg, err := pgxhelper.NewRL[domain.ChatMessage](domain.ErrChatMessageNotFound).GetOne(ctx, r.pg, selectChatMessage(input))
+	msg, err := pgxhelper.NewRL[domain.ChatMessage](domain.ErrChatMsgNotFound).GetOne(ctx, r.pg, selectChatMessage(input))
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +65,7 @@ func selectChatMessage(input domain.GetChatMessageInput) squirrel.SelectBuilder 
 }
 
 func (r *ChatMessagesRepositoryPg) GetMany(ctx context.Context, input domain.GetManyChatMessagesInput) ([]*domain.ChatMessage, error) {
-	msgs, err := pgxhelper.NewRL[domain.ChatMessage](domain.ErrChatMessageNotFound).GetMany(ctx, r.pg, selectManyChatMessages(input))
+	msgs, err := pgxhelper.NewRL[domain.ChatMessage](domain.ErrChatMsgNotFound).GetMany(ctx, r.pg, selectManyChatMessages(input))
 	if err != nil {
 		return nil, err
 	}
