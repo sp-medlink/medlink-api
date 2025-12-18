@@ -90,13 +90,13 @@ type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getDoctorDepartmentResponse
+// swagger:response getDoctorDepartmentResponseForDoctor
 type getDoctorDepartmentResponseWrapper struct {
 	// in: body
 	Body GetDoctorDepartmentResponse
 }
 
-// swagger:model
+// swagger:model GetDoctorDepartmentResponseForDoctor
 type GetDoctorDepartmentResponse struct {
 	DoctorDepartment *domain.DoctorDepartment `json:"doctor_department"`
 }
@@ -114,13 +114,13 @@ func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepart
 	return &GetDoctorDepartmentResponse{DoctorDepartment: docDep}, nil
 }
 
-// swagger:response getManyDoctorDepartmentsResponse
+// swagger:response getManyDoctorDepartmentsResponseForDoctor
 type getManyDoctorDepartmentsResponseWrapper struct {
 	// in: body
 	Body GetManyDoctorDepartmentsResponse
 }
 
-// swagger:model
+// swagger:model GetManyDoctorDepartmentsResponseForDoctor
 type GetManyDoctorDepartmentsResponse struct {
 	DoctorsDepartments []*domain.DoctorDepartment `json:"doctors_departments"`
 }

@@ -17,7 +17,7 @@ import (
 //
 // Responses:
 //
-//	200: getDoctorDepartmentResponse
+//	200: getDoctorDepartmentResponseForOrgAdmin
 func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -33,7 +33,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 //
 // Responses:
 //
-//	200: getManyDoctorDepartmentsResponse
+//	200: getManyDoctorDepartmentsResponseForOrgAdmin
 func getManyDoctorDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

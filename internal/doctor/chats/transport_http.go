@@ -28,7 +28,7 @@ func createChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 //
 // Responses:
 //
-//	200: getManyChatsResponse
+//	200: getManyChatsResponseForDoctor
 func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -44,7 +44,7 @@ func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 //
 // Responses:
 //
-//	200: getChatResponse
+//	200: getChatResponseForDoctor
 func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

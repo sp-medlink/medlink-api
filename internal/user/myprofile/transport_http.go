@@ -15,7 +15,7 @@ import (
 //
 // Responses:
 //
-//	200: getProfileResponse
+//	200: getProfileResponseForUser
 func getPersonalProfileHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

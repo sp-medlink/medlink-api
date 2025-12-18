@@ -34,7 +34,7 @@ func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 //
 // Responses:
 //
-//	200: getDepartmentResponse
+//	200: getDepartmentResponseForOrgAdmin
 func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -50,7 +50,7 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 //
 // Responses:
 //
-//	200: getManyDepartmentsResponse
+//	200: getManyDepartmentsResponseForOrgAdmin
 func getManyDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

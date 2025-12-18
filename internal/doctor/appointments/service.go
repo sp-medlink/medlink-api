@@ -85,7 +85,7 @@ type GetAppointmentInput struct {
 	AppointmentID      string `json:"appointment_id"`
 }
 
-// swagger:response getAppointmentResponse
+// swagger:response getAppointmentResponseForDoctor
 type getAppointmentResponseWrapper struct {
 	// in: body
 	Body GetAppointmentResponse
@@ -116,7 +116,7 @@ type GetManyAppointmentsInput struct {
 	DateTo             string `json:"date_to"`
 }
 
-// swagger:response getManyAppointmentsResponse
+// swagger:response getManyAppointmentsResponseForDoctor
 type getManyAppointmentsResponseWrapper struct {
 	// in: body
 	Body GetManyAppointmentsResponse

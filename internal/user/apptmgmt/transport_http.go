@@ -35,7 +35,7 @@ func createAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 //
 // Responses:
 //
-//	200: getAppointmentResponse
+//	200: getAppointmentResponseForUser
 func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

@@ -41,7 +41,7 @@ type GetUserInput struct {
 	UserID string `json:"user_id"`
 }
 
-// swagger:response getUserResponse
+// swagger:response getUserResponseForDoctor
 type getUserResponseWrapper struct {
 	// in: body
 	Body GetUserResponse

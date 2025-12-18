@@ -107,7 +107,7 @@ type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getDoctorDepartmentResponse
+// swagger:response getDoctorDepartmentResponseForOrgAdmin
 type getDoctorResponseWrapper struct {
 	// in: body
 	Body GetDoctorDepartmentResponse
@@ -146,13 +146,13 @@ type GetManyDoctorDepartmentsInput struct {
 	DepartmentID   string `json:"department_id"`
 }
 
-// swagger:response getManyDoctorDepartmentsResponse
+// swagger:response getManyDoctorDepartmentsResponseForOrgAdmin
 type getManyDoctorsResponseWrapper struct {
 	// in: body
 	Body GetManyDoctorDepartmentsResponse
 }
 
-// swagger:model GetManyDoctorsResponseForOrgAdmin
+// swagger:model GetManyDoctorDepartmentsResponseForOrgAdmin
 type GetManyDoctorDepartmentsResponse struct {
 	DoctorDepartments []*domain.DoctorDepartment `json:"doctor_departments"`
 }

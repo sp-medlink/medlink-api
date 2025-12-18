@@ -20,7 +20,7 @@ import (
 //
 // Responses:
 //
-//	200: getAppointmentResponse
+//	200: getAppointmentResponseForDoctor
 func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -36,7 +36,7 @@ func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 //
 // Responses:
 //
-//	200: getManyAppointmentsResponse
+//	200: getManyAppointmentsResponseForDoctor
 func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

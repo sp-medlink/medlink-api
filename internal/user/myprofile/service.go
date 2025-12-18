@@ -36,7 +36,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	}
 }
 
-// swagger:response getProfileResponse
+// swagger:response getProfileResponseForUser
 type getProfileResponseWrapper struct {
 	// in: body
 	Body GetProfileResponse

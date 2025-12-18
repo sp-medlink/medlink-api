@@ -25,7 +25,7 @@ var upgrader = websocket.Upgrader{
 
 // swagger:route GET /user/ws/chats/{chat_id} USERS.Chats.Messaging connectChatWS
 //
-// WebSocket connection for live chat updates.
+// # WebSocket connection for live chat updates
 //
 // WebSocket messages:
 //
@@ -38,6 +38,15 @@ var upgrader = websocket.Upgrader{
 //	    "chat_id": "chat_456",
 //	    "sender_id": "user_789",
 //	    "text_content": "Hello!",
+//	  	"attachments": [
+//	  		{
+//	    		"id": "msg_123",
+//	    		"message_id": "msg_123",
+//	    		"file_path": "https://s3.com/file.png",
+//	    		"created_at": "2025-01-01T12:00:00Z",
+//	    		"updated_at": "2025-01-01T12:00:00Z"
+//	  		}
+//		],
 //	    "created_at": "2025-01-01T12:00:00Z",
 //	    "updated_at": "2025-01-01T12:00:00Z"
 //	  }
@@ -50,6 +59,15 @@ var upgrader = websocket.Upgrader{
 //	    "chat_id": "chat_456",
 //	    "sender_id": "user_789",
 //	    "text_content": "Hello!",
+//	  	"attachments": [
+//	  		{
+//	    		"id": "msg_123",
+//	    		"message_id": "msg_123",
+//	    		"file_path": "https://s3.com/file.png",
+//	    		"created_at": "2025-01-01T12:00:00Z",
+//	    		"updated_at": "2025-01-01T12:00:00Z"
+//	  		}
+//		],
 //	    "created_at": "2025-01-01T12:00:00Z",
 //	    "updated_at": "2025-01-01T12:00:00Z"
 //	  }

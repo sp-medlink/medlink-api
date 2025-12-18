@@ -40,7 +40,7 @@ type GetOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-// swagger:response getOrganizationResponse
+// swagger:response getOrganizationResponseForUser
 type getOrganizationResponseWrapper struct {
 	// in: body
 	Body GetOrganizationResponse
@@ -64,7 +64,7 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 	return &GetOrganizationResponse{Organization: org}, nil
 }
 
-// swagger:response getManyOrganizationsResponse
+// swagger:response getManyOrganizationsResponseForUser
 type getManyOrganizationsResponseWrapper struct {
 	// in: body
 	Body GetManyOrganizationsResponse

@@ -34,7 +34,7 @@ func createProfileHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 //
 // Responses:
 //
-//	200: getProfileResponse
+//	200: getProfileResponseForDoctor
 func getProfileHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

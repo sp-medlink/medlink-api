@@ -18,7 +18,7 @@ import (
 //
 // Responses:
 //
-//	200: getOrganizationResponse
+//	200: getOrganizationResponseForUser
 func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -34,7 +34,7 @@ func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 //
 // Responses:
 //
-//	200: getManyOrganizationsResponse
+//	200: getManyOrganizationsResponseForUser
 func getManyOrganizationsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

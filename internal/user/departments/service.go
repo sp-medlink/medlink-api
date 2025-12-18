@@ -82,7 +82,7 @@ type GetDepartmentInput struct {
 	DepartmentID   string `json:"department_id"`
 }
 
-// swagger:response getDepartmentResponse
+// swagger:response getDepartmentResponseForUser
 type getDepartmentResponseWrapper struct {
 	// in: body
 	Body GetDepartmentResponse
@@ -114,7 +114,7 @@ type GetManyDepartmentsInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-// swagger:response getManyDepartmentsResponse
+// swagger:response getManyDepartmentsResponseForUser
 type getManyDepartmentsResponseWrapper struct {
 	// in: body
 	Body GetManyDepartmentsResponse

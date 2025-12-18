@@ -35,7 +35,7 @@ func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 //
 // Responses:
 //
-//	200: getDoctorDepartmentResponse
+//	200: getDoctorDepartmentResponseForDoctor
 func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -51,7 +51,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 //
 // Responses:
 //
-//	200: getManyDoctorDepartmentsResponse
+//	200: getManyDoctorDepartmentsResponseForDoctor
 func getManyDoctorsDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

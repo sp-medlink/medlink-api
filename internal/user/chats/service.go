@@ -113,7 +113,7 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 	return &CreateChatResponse{ChatID: chatId}, nil
 }
 
-// swagger:response getManyChatsResponse
+// swagger:response getManyChatsResponseForUser
 type getManyChatsResponseWrapper struct {
 	// in: body
 	Body GetManyChatsResponse
@@ -141,7 +141,7 @@ type GetChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-// swagger:response getChatResponse
+// swagger:response getChatResponseForUser
 type getChatResponseWrapper struct {
 	// in: body
 	Body GetChatResponse

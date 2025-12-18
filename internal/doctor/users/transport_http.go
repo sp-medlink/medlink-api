@@ -17,7 +17,7 @@ import (
 //
 // Responses:
 //
-//	200: getUserResponse
+//	200: getUserResponseForDoctor
 func getUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

@@ -122,7 +122,7 @@ type GetAppointmentInput struct {
 	AppointmentID string `json:"appointment_id"`
 }
 
-// swagger:response getAppointmentResponse
+// swagger:response getAppointmentResponseForUser
 type getAppointmentResponseWrapper struct {
 	// in: body
 	Body GetAppointmentResponse

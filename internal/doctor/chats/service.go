@@ -128,7 +128,7 @@ type GetManyChatsInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-// swagger:response getManyChatsResponse
+// swagger:response getManyChatsResponseForDoctor
 type getManyChatsResponseWrapper struct {
 	// in: body
 	Body GetManyChatsResponse
@@ -162,7 +162,7 @@ type GetChatInput struct {
 	ChatID             string `json:"chat_id"`
 }
 
-// swagger:response getChatResponse
+// swagger:response getChatResponseForDoctor
 type getChatResponseWrapper struct {
 	// in: body
 	Body GetChatResponse

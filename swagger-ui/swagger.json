@@ -10,7 +10,7 @@
         "operationId": "getManyOrganizations",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyOrganizationsResponse"
+            "$ref": "#/responses/getManyOrganizationsResponseForUser"
           }
         }
       }
@@ -24,7 +24,7 @@
         "operationId": "getOrganization",
         "responses": {
           "200": {
-            "$ref": "#/responses/getOrganizationResponse"
+            "$ref": "#/responses/getOrganizationResponseForUser"
           }
         }
       }
@@ -38,7 +38,7 @@
         "operationId": "getManyDepartments",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyDepartmentsResponse"
+            "$ref": "#/responses/getManyDepartmentsResponseForUser"
           }
         }
       }
@@ -52,7 +52,7 @@
         "operationId": "getDepartment",
         "responses": {
           "200": {
-            "$ref": "#/responses/getDepartmentResponse"
+            "$ref": "#/responses/getDepartmentResponseForUser"
           }
         }
       }
@@ -66,7 +66,7 @@
         "operationId": "getManyDoctors",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyDoctorsResponse"
+            "$ref": "#/responses/getManyDoctorDepartmentsResponseForUser"
           }
         }
       }
@@ -80,7 +80,7 @@
         "operationId": "getDoctor",
         "responses": {
           "200": {
-            "$ref": "#/responses/getDoctorResponse"
+            "$ref": "#/responses/getDoctorDepartmentResponseForUser"
           }
         }
       }
@@ -122,7 +122,7 @@
         "operationId": "getProfile",
         "responses": {
           "200": {
-            "$ref": "#/responses/getProfileResponse"
+            "$ref": "#/responses/getProfileResponseForDoctor"
           }
         }
       },
@@ -158,7 +158,7 @@
         "operationId": "getManyDoctorDepartments",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyDoctorDepartmentsResponse"
+            "$ref": "#/responses/getManyDoctorDepartmentsResponseForDoctor"
           }
         }
       },
@@ -194,7 +194,7 @@
         "operationId": "getDoctorDepartment",
         "responses": {
           "200": {
-            "$ref": "#/responses/getDoctorDepartmentResponse"
+            "$ref": "#/responses/getDoctorDepartmentResponseForDoctor"
           }
         }
       }
@@ -208,7 +208,7 @@
         "operationId": "getManyAppointments",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyAppointmentsResponse"
+            "$ref": "#/responses/getManyAppointmentsResponseForDoctor"
           }
         }
       }
@@ -222,7 +222,7 @@
         "operationId": "getAppointment",
         "responses": {
           "200": {
-            "$ref": "#/responses/getAppointmentResponse"
+            "$ref": "#/responses/getAppointmentResponseForDoctor"
           }
         }
       },
@@ -258,7 +258,7 @@
         "operationId": "getManyChats",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyChatsResponse"
+            "$ref": "#/responses/getManyChatsResponseForDoctor"
           }
         }
       }
@@ -272,7 +272,7 @@
         "operationId": "getChat",
         "responses": {
           "200": {
-            "$ref": "#/responses/getChatResponse"
+            "$ref": "#/responses/getChatResponseForDoctor"
           }
         }
       },
@@ -298,7 +298,7 @@
         "operationId": "getManySchedule",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyScheduleResponse"
+            "$ref": "#/responses/getManyScheduleResponseForDoctor"
           }
         }
       },
@@ -370,7 +370,7 @@
         "operationId": "getUser",
         "responses": {
           "200": {
-            "$ref": "#/responses/getUserResponse"
+            "$ref": "#/responses/getUserResponseForDoctor"
           }
         }
       }
@@ -408,7 +408,7 @@
         "operationId": "getProfile",
         "responses": {
           "200": {
-            "$ref": "#/responses/getProfileResponse"
+            "$ref": "#/responses/getProfileResponseForUser"
           }
         }
       }
@@ -458,7 +458,7 @@
         "operationId": "getAppointment",
         "responses": {
           "200": {
-            "$ref": "#/responses/getAppointmentResponse"
+            "$ref": "#/responses/getAppointmentResponseForUser"
           }
         }
       },
@@ -506,7 +506,7 @@
         "operationId": "getManyChats",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyChatsResponse"
+            "$ref": "#/responses/getManyChatsResponseForUser"
           }
         }
       },
@@ -614,7 +614,7 @@
         "operationId": "getChat",
         "responses": {
           "200": {
-            "$ref": "#/responses/getChatResponse"
+            "$ref": "#/responses/getChatResponseForUser"
           }
         }
       },
@@ -690,7 +690,7 @@
         "operationId": "getManyDepartments",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyDepartmentsResponse"
+            "$ref": "#/responses/getManyDepartmentsResponseForOrgAdmin"
           }
         }
       },
@@ -726,7 +726,7 @@
         "operationId": "getDepartment",
         "responses": {
           "200": {
-            "$ref": "#/responses/getDepartmentResponse"
+            "$ref": "#/responses/getDepartmentResponseForOrgAdmin"
           }
         }
       }
@@ -740,7 +740,7 @@
         "operationId": "getManyDoctors",
         "responses": {
           "200": {
-            "$ref": "#/responses/getManyDoctorDepartmentsResponse"
+            "$ref": "#/responses/getManyDoctorDepartmentsResponseForOrgAdmin"
           }
         }
       }
@@ -754,7 +754,7 @@
         "operationId": "getDoctor",
         "responses": {
           "200": {
-            "$ref": "#/responses/getDoctorDepartmentResponse"
+            "$ref": "#/responses/getDoctorDepartmentResponseForOrgAdmin"
           }
         }
       }
@@ -785,11 +785,11 @@
     },
     "/user/ws/chats/{chat_id}": {
       "get": {
-        "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message.created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
+        "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message.created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"attachments\": [\n{\n\"id\": \"msg_123\",\n\"message_id\": \"msg_123\",\n\"file_path\": \"https://s3.com/file.png\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n],\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"attachments\": [\n{\n\"id\": \"msg_123\",\n\"message_id\": \"msg_123\",\n\"file_path\": \"https://s3.com/file.png\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n],\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
         "tags": [
           "USERS.Chats.Messaging"
         ],
-        "summary": "WebSocket connection for live chat updates.",
+        "summary": "WebSocket connection for live chat updates",
         "operationId": "connectChatWS",
         "responses": {
           "101": {
@@ -1608,10 +1608,6 @@
           "type": "string",
           "x-go-name": "ID"
         },
-        "is_active": {
-          "type": "boolean",
-          "x-go-name": "IsActive"
-        },
         "start_time": {
           "type": "string",
           "format": "date-time",
@@ -1729,13 +1725,14 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docappts"
     },
-    "GetDoctorDepartmentResponse": {
+    "GetDoctorDepartmentResponseForDoctor": {
       "type": "object",
       "properties": {
         "doctor_department": {
           "$ref": "#/definitions/DoctorDepartmentInfoForDoctor"
         }
       },
+      "x-go-name": "GetDoctorDepartmentResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts"
     },
     "GetDoctorDepartmentResponseForOrgAdmin": {
@@ -1841,7 +1838,7 @@
       "x-go-name": "GetManyDepartmentsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
     },
-    "GetManyDoctorDepartmentsResponse": {
+    "GetManyDoctorDepartmentsResponseForDoctor": {
       "type": "object",
       "properties": {
         "doctors_departments": {
@@ -1852,7 +1849,22 @@
           "x-go-name": "DoctorsDepartments"
         }
       },
+      "x-go-name": "GetManyDoctorDepartmentsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts"
+    },
+    "GetManyDoctorDepartmentsResponseForOrgAdmin": {
+      "type": "object",
+      "properties": {
+        "doctor_departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorDepartmentInfoForOrgAdmin"
+          },
+          "x-go-name": "DoctorDepartments"
+        }
+      },
+      "x-go-name": "GetManyDoctorDepartmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs"
     },
     "GetManyDoctorDepartmentsResponseForUser": {
       "type": "object",
@@ -1867,20 +1879,6 @@
       },
       "x-go-name": "GetManyDoctorDepartmentsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
-    },
-    "GetManyDoctorsResponseForOrgAdmin": {
-      "type": "object",
-      "properties": {
-        "doctor_departments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/DoctorDepartmentInfoForOrgAdmin"
-          },
-          "x-go-name": "DoctorDepartments"
-        }
-      },
-      "x-go-name": "GetManyDoctorDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs"
     },
     "GetManyDoctorsScheduleResponse": {
       "type": "object",
@@ -2555,7 +2553,13 @@
         "$ref": "#/definitions/CreateOrganizationResponse"
       }
     },
-    "getAppointmentResponse": {
+    "getAppointmentResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetAppointmentResponseForDoctor"
+      }
+    },
+    "getAppointmentResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetAppointmentResponseForUser"
@@ -2567,13 +2571,25 @@
         "$ref": "#/definitions/GetAppointmentsHistoryResponse"
       }
     },
-    "getChatResponse": {
+    "getChatResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetChatResponseForDoctor"
+      }
+    },
+    "getChatResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetChatResponseForUser"
       }
     },
-    "getDepartmentResponse": {
+    "getDepartmentResponseForOrgAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDepartmentResponseForOrgAdmin"
+      }
+    },
+    "getDepartmentResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetDepartmentResponseForUser"
@@ -2585,13 +2601,25 @@
         "$ref": "#/definitions/GetDoctorAppointmentsFromTodayResponse"
       }
     },
-    "getDoctorDepartmentResponse": {
+    "getDoctorDepartmentResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDoctorDepartmentResponseForDoctor"
+      }
+    },
+    "getDoctorDepartmentResponseForOrgAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDoctorDepartmentResponseForOrgAdmin"
+      }
+    },
+    "getDoctorDepartmentResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetDoctorDepartmentResponseForUser"
       }
     },
-    "getManyAppointmentsResponse": {
+    "getManyAppointmentsResponseForDoctor": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyAppointmentsResponseForDoctor"
@@ -2603,19 +2631,43 @@
         "$ref": "#/definitions/GetManyChatMessagesResponse"
       }
     },
-    "getManyChatsResponse": {
+    "getManyChatsResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyChatsResponseForDoctor"
+      }
+    },
+    "getManyChatsResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyChatsResponseForUser"
       }
     },
-    "getManyDepartmentsResponse": {
+    "getManyDepartmentsResponseForOrgAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDepartmentsResponseForOrgAdmin"
+      }
+    },
+    "getManyDepartmentsResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyDepartmentsResponseForUser"
       }
     },
-    "getManyDoctorDepartmentsResponse": {
+    "getManyDoctorDepartmentsResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDoctorDepartmentsResponseForDoctor"
+      }
+    },
+    "getManyDoctorDepartmentsResponseForOrgAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDoctorDepartmentsResponseForOrgAdmin"
+      }
+    },
+    "getManyDoctorDepartmentsResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyDoctorDepartmentsResponseForUser"
@@ -2630,10 +2682,16 @@
     "getManyOrganizationsResponse": {
       "description": "",
       "schema": {
+        "$ref": "#/definitions/GetManyOrganizationsResponseResponseForOrgAdmin"
+      }
+    },
+    "getManyOrganizationsResponseForUser": {
+      "description": "",
+      "schema": {
         "$ref": "#/definitions/GetManyOrganizationsResponseForUser"
       }
     },
-    "getManyScheduleResponse": {
+    "getManyScheduleResponseForDoctor": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyScheduleResponseForDoctor"
@@ -2642,16 +2700,28 @@
     "getOrganizationResponse": {
       "description": "",
       "schema": {
+        "$ref": "#/definitions/GetOrganizationResponseForOrgAdmin"
+      }
+    },
+    "getOrganizationResponseForUser": {
+      "description": "",
+      "schema": {
         "$ref": "#/definitions/GetOrganizationResponseForUser"
       }
     },
-    "getProfileResponse": {
+    "getProfileResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetProfileResponseForDoctor"
+      }
+    },
+    "getProfileResponseForUser": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetProfileResponseForUser"
       }
     },
-    "getUserResponse": {
+    "getUserResponseForDoctor": {
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetUserResponseForDoctor"

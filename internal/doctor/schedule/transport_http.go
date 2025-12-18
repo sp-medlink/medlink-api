@@ -35,7 +35,7 @@ func createScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 //
 // Responses:
 //
-//	200: getManyScheduleResponse
+//	200: getManyScheduleResponseForDoctor
 func getManyScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

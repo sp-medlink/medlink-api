@@ -99,7 +99,7 @@ func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) e
 	return nil
 }
 
-// swagger:response getProfileResponse
+// swagger:response getProfileResponseForDoctor
 type getProfileResponseWrapper struct {
 	// in: body
 	Body GetProfileResponse
