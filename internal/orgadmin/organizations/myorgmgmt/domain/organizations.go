@@ -14,7 +14,7 @@ type OrganizationsRepository interface {
 	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*Organization, error)
 	Update(ctx context.Context, input UpdateOrganizationInput) error
 	Delete(ctx context.Context, input DeleteOrganizationInput) error
-	UpdateStatus(ctx context.Context, input SetOrganizationStatusInput) error
+	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetOrganizationStatusInput) error
 }
 
 // swagger:model OrganizationInfoForOrgAdmin

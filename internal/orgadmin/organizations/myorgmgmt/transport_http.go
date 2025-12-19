@@ -95,7 +95,7 @@ func deleteOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 
 // swagger:route PATCH /user/org-admin/organizations/{org_id}/status ORG-ADMINS.Organizations setOrganizationStatus
 //
-// # Set status one of my organizations - Active/Inactive
+// # Set status for one of my organizations - Active/Inactive
 //
 // Responses:
 //

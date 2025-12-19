@@ -765,6 +765,40 @@
             "$ref": "#/responses/getDepartmentResponseForOrgAdmin"
           }
         }
+      },
+      "put": {
+        "tags": [
+          "ORG-ADMINS.Departments"
+        ],
+        "summary": "Update info of a department",
+        "operationId": "updateDepartment",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDepartmentParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ORG-ADMINS.Departments"
+        ],
+        "summary": "Delete a department",
+        "operationId": "deleteDepartment",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
       }
     },
     "/user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors": {
@@ -795,12 +829,36 @@
         }
       }
     },
+    "/user/org-admin/organizations/{org_id}/departments/{dept_id}/status": {
+      "patch": {
+        "tags": [
+          "ORG-ADMINS.Departments"
+        ],
+        "summary": "Set status for a department - Active/Inactive",
+        "operationId": "setDepartmentStatus",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetDepartmentStatusParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/org-admin/organizations/{org_id}/status": {
       "patch": {
         "tags": [
           "ORG-ADMINS.Organizations"
         ],
-        "summary": "Set status one of my organizations - Active/Inactive",
+        "summary": "Set status for one of my organizations - Active/Inactive",
         "operationId": "setOrganizationStatus",
         "parameters": [
           {
@@ -913,7 +971,7 @@
         }
       },
       "x-go-name": "Appointment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/domain"
     },
     "AppointmentInfoForUser": {
       "type": "object",
@@ -984,7 +1042,7 @@
         }
       },
       "x-go-name": "Appointment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts/domain"
     },
     "ChatInfoForDoctor": {
       "type": "object",
@@ -1025,7 +1083,7 @@
         }
       },
       "x-go-name": "Chat",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/chats/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/chats/domain"
     },
     "ChatInfoForUser": {
       "type": "object",
@@ -1066,7 +1124,7 @@
         }
       },
       "x-go-name": "Chat",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chats/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats/domain"
     },
     "ChatMessage": {
       "type": "object",
@@ -1098,7 +1156,7 @@
           "x-go-name": "UpdatedAt"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
     },
     "ChatMessageWithAttachments": {
       "type": "object",
@@ -1137,7 +1195,7 @@
           "x-go-name": "UpdatedAt"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
     "CreateAppointmentInput": {
       "type": "object",
@@ -1155,7 +1213,7 @@
           "x-go-name": "Time"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
     },
     "CreateAppointmentResponse": {
       "type": "object",
@@ -1165,7 +1223,7 @@
           "x-go-name": "AppointmentID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
     },
     "CreateChatInput": {
       "type": "object",
@@ -1175,7 +1233,7 @@
           "x-go-name": "DoctorDepartmentID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chats"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
     "CreateChatResponse": {
       "type": "object",
@@ -1185,7 +1243,7 @@
           "x-go-name": "ChatID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chats"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
     "CreateDepartmentParams": {
       "type": "object",
@@ -1199,7 +1257,7 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "CreateDepartmentResponse": {
       "type": "object",
@@ -1209,7 +1267,7 @@
           "x-go-name": "DepartmentID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "CreateDoctorDepartmentInput": {
       "type": "object",
@@ -1227,7 +1285,7 @@
           "x-go-name": "Position"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "CreateDoctorDepartmentResponse": {
       "type": "object",
@@ -1237,7 +1295,7 @@
           "x-go-name": "DoctorDepartmentID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "CreateOrganizationInput": {
       "type": "object",
@@ -1271,7 +1329,7 @@
           "x-go-name": "WorkingHours"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "CreateOrganizationResponse": {
       "type": "object",
@@ -1281,7 +1339,7 @@
           "x-go-name": "OrganizationID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "CreateProfileInput": {
       "type": "object",
@@ -1295,7 +1353,7 @@
           "x-go-name": "Experience"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydocprofile"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
     },
     "CreateScheduleParams": {
       "type": "object",
@@ -1314,7 +1372,7 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
     },
     "DepartmentInfoForOrgAdmin": {
       "type": "object",
@@ -1355,7 +1413,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
     },
     "DepartmentInfoForUser": {
       "type": "object",
@@ -1455,7 +1513,7 @@
         }
       },
       "x-go-name": "Appointment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docappts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docappts/domain"
     },
     "DoctorDepartmentInfoForDoctor": {
       "type": "object",
@@ -1513,7 +1571,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
     },
     "DoctorDepartmentInfoForOrgAdmin": {
       "type": "object",
@@ -1579,7 +1637,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -1645,7 +1703,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/doctors/domain"
     },
     "DoctorSchedule": {
       "type": "object",
@@ -1684,7 +1742,7 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docschedule/domain"
     },
     "EventMessage": {
       "type": "object",
@@ -1697,7 +1755,7 @@
           "x-go-name": "Type"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
     "GetAppointmentResponseForDoctor": {
       "type": "object",
@@ -1707,7 +1765,7 @@
         }
       },
       "x-go-name": "GetAppointmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
     },
     "GetAppointmentResponseForUser": {
       "type": "object",
@@ -1717,7 +1775,7 @@
         }
       },
       "x-go-name": "GetAppointmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
     },
     "GetAppointmentsHistoryResponse": {
       "type": "object",
@@ -1730,7 +1788,7 @@
           "x-go-name": "Appointments"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
     },
     "GetChatResponseForDoctor": {
       "type": "object",
@@ -1740,7 +1798,7 @@
         }
       },
       "x-go-name": "GetChatResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/chats"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
     },
     "GetChatResponseForUser": {
       "type": "object",
@@ -1750,7 +1808,7 @@
         }
       },
       "x-go-name": "GetChatResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chats"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
     "GetDepartmentResponseForOrgAdmin": {
       "type": "object",
@@ -1760,7 +1818,7 @@
         }
       },
       "x-go-name": "GetDepartmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "GetDepartmentResponseForUser": {
       "type": "object",
@@ -1783,7 +1841,7 @@
           "x-go-name": "Appointments"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docappts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docappts"
     },
     "GetDoctorDepartmentResponseForDoctor": {
       "type": "object",
@@ -1793,7 +1851,7 @@
         }
       },
       "x-go-name": "GetDoctorDepartmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "GetDoctorDepartmentResponseForOrgAdmin": {
       "type": "object",
@@ -1803,7 +1861,7 @@
         }
       },
       "x-go-name": "GetDoctorDepartmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
     },
     "GetDoctorDepartmentResponseForUser": {
       "type": "object",
@@ -1813,7 +1871,7 @@
         }
       },
       "x-go-name": "GetDoctorDepartmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/doctors"
     },
     "GetManyAppointmentsResponseForDoctor": {
       "type": "object",
@@ -1827,7 +1885,7 @@
         }
       },
       "x-go-name": "GetManyAppointmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
     },
     "GetManyChatMessagesResponse": {
       "type": "object",
@@ -1840,7 +1898,7 @@
           "x-go-name": "Messages"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
     "GetManyChatsResponseForDoctor": {
       "type": "object",
@@ -1854,7 +1912,7 @@
         }
       },
       "x-go-name": "GetManyChatsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/chats"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
     },
     "GetManyChatsResponseForUser": {
       "type": "object",
@@ -1868,7 +1926,7 @@
         }
       },
       "x-go-name": "GetManyChatsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chats"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
     "GetManyDepartmentsResponseForOrgAdmin": {
       "type": "object",
@@ -1882,7 +1940,7 @@
         }
       },
       "x-go-name": "GetManyDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "GetManyDepartmentsResponseForUser": {
       "type": "object",
@@ -1910,7 +1968,7 @@
         }
       },
       "x-go-name": "GetManyDoctorDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "GetManyDoctorDepartmentsResponseForOrgAdmin": {
       "type": "object",
@@ -1924,7 +1982,7 @@
         }
       },
       "x-go-name": "GetManyDoctorDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
     },
     "GetManyDoctorDepartmentsResponseForUser": {
       "type": "object",
@@ -1938,7 +1996,7 @@
         }
       },
       "x-go-name": "GetManyDoctorDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/doctors"
     },
     "GetManyDoctorsScheduleResponse": {
       "type": "object",
@@ -1951,7 +2009,7 @@
           "x-go-name": "Schedule"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/docschedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docschedule"
     },
     "GetManyOrganizationsResponseForUser": {
       "type": "object",
@@ -1979,7 +2037,7 @@
         }
       },
       "x-go-name": "GetManyOrganizationsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "GetManyScheduleResponseForDoctor": {
       "type": "object",
@@ -1993,7 +2051,7 @@
         }
       },
       "x-go-name": "GetManyScheduleResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
     },
     "GetOrganizationResponseForOrgAdmin": {
       "type": "object",
@@ -2003,7 +2061,7 @@
         }
       },
       "x-go-name": "GetOrganizationResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "GetOrganizationResponseForUser": {
       "type": "object",
@@ -2023,7 +2081,7 @@
         }
       },
       "x-go-name": "GetProfileResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydocprofile"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
     },
     "GetProfileResponseForUser": {
       "type": "object",
@@ -2033,7 +2091,7 @@
         }
       },
       "x-go-name": "GetProfileResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/myprofile"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
     },
     "GetUserResponseForDoctor": {
       "type": "object",
@@ -2071,7 +2129,7 @@
           "x-go-name": "UpdatedAt"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
     },
     "MyProfileInfoForDoctor": {
       "type": "object",
@@ -2116,7 +2174,7 @@
         }
       },
       "x-go-name": "Doctor",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/mydocprofile/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/domain"
     },
     "MyProfileInfoForUser": {
       "type": "object",
@@ -2181,7 +2239,7 @@
         }
       },
       "x-go-name": "User",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/myprofile/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myprofile/domain"
     },
     "MyScheduleInfoForDoctor": {
       "type": "object",
@@ -2225,7 +2283,7 @@
         }
       },
       "x-go-name": "Schedule",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule/domain"
     },
     "OrganizationInfoForOrgAdmin": {
       "type": "object",
@@ -2291,7 +2349,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
     },
     "OrganizationInfoForUser": {
       "type": "object",
@@ -2358,7 +2416,7 @@
           "x-go-name": "TextContent"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
     "SendChatMessageResponse": {
       "type": "object",
@@ -2367,7 +2425,7 @@
           "$ref": "#/definitions/ChatMessageWithAttachments"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
     "SetAppointmentStatusParams": {
       "type": "object",
@@ -2377,7 +2435,17 @@
           "x-go-name": "IsOnSchedule"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
+    },
+    "SetDepartmentStatusParams": {
+      "type": "object",
+      "properties": {
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "SetOrganizationStatusParams": {
       "type": "object",
@@ -2387,7 +2455,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "SignInInput": {
       "type": "object",
@@ -2490,7 +2558,7 @@
           "x-go-name": "Time"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/apptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
     },
     "UpdateChatMessageParams": {
       "type": "object",
@@ -2500,7 +2568,7 @@
           "x-go-name": "TextContent"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
     "UpdateChatMessageResponse": {
       "type": "object",
@@ -2509,7 +2577,21 @@
           "$ref": "#/definitions/ChatMessage"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
+    },
+    "UpdateDepartmentParams": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "x-go-name": "Code"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "UpdateOrganizationParams": {
       "type": "object",
@@ -2543,7 +2625,7 @@
           "x-go-name": "WorkingHours"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "UpdateScheduleParams": {
       "type": "object",
@@ -2562,7 +2644,7 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
     },
     "UserInfoForDoctor": {
       "type": "object",

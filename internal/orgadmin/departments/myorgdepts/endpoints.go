@@ -8,16 +8,22 @@ import (
 )
 
 type endpoints struct {
-	createDepartment   endpoint.Endpoint
-	getDepartment      endpoint.Endpoint
-	getManyDepartments endpoint.Endpoint
+	createDepartment    endpoint.Endpoint
+	getDepartment       endpoint.Endpoint
+	getManyDepartments  endpoint.Endpoint
+	updateDepartment    endpoint.Endpoint
+	deleteDepartment    endpoint.Endpoint
+	setDepartmentStatus endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDepartment:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.createDepartment"))(newEndpointCreateDepartment(s)),
-		getDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.getDepartment"))(newEndpointGetDepartment(s)),
-		getManyDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.getManyDepartments"))(newEndpointGetManyDepartments(s)),
+		createDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.createDepartment"))(newEndpointCreateDepartment(s)),
+		getDepartment:       kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.getDepartment"))(newEndpointGetDepartment(s)),
+		getManyDepartments:  kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.getManyDepartments"))(newEndpointGetManyDepartments(s)),
+		updateDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.updateDepartment"))(newEndpointUpdateDepartment(s)),
+		deleteDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.deleteDepartment"))(newEndpointDeleteDepartment(s)),
+		setDepartmentStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.departments.myorgdepts.setDepartmentStatus"))(newEndpointSetDepartmentStatus(s)),
 	}
 }
 
@@ -36,5 +42,23 @@ func newEndpointGetDepartment(s Service) endpoint.Endpoint {
 func newEndpointGetManyDepartments(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return s.GetManyDepartments(ctx, request.(GetManyDepartmentsInput))
+	}
+}
+
+func newEndpointSetDepartmentStatus(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.SetDepartmentStatus(ctx, request.(SetDepartmentStatusInput))
+	}
+}
+
+func newEndpointUpdateDepartment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.UpdateDepartment(ctx, request.(UpdateDepartmentInput))
+	}
+}
+
+func newEndpointDeleteDepartment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.DeleteDepartment(ctx, request.(DeleteDepartmentInput))
 	}
 }

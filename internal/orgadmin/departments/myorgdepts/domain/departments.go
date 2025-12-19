@@ -12,6 +12,9 @@ type DepartmentsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDepartmentInput) (string, error)
 	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
 	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
+	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentStatusInput) error
+	Update(ctx context.Context, input UpdateDepartmentInput) error
+	Delete(ctx context.Context, input DeleteDepartmentInput) error
 }
 
 // swagger:model DepartmentInfoForOrgAdmin
@@ -38,6 +41,21 @@ type GetDepartmentInput struct {
 
 type GetManyDepartmentsInput struct {
 	OrganizationID string
+}
+
+type SetDepartmentStatusInput struct {
+	DepartmentID string
+	IsActive     bool
+}
+
+type UpdateDepartmentInput struct {
+	DepartmentID string
+	Name         string
+	Code         string
+}
+
+type DeleteDepartmentInput struct {
+	DepartmentID string
 }
 
 var (

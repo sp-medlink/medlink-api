@@ -1,0 +1,113 @@
+package adapters
+
+import (
+	"context"
+	"time"
+
+	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
+)
+
+type DoctorDepartmentsRepositoryPg struct {
+	pg *pgxpool.Pool
+}
+
+var _ domain.DoctorDepartmentsRepository = (*DoctorDepartmentsRepositoryPg)(nil)
+
+func NewDoctorDepartmentsRepositoryPg(pg *pgxpool.Pool) *DoctorDepartmentsRepositoryPg {
+	return &DoctorDepartmentsRepositoryPg{pg: pg}
+}
+
+func (r *DoctorDepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	doc, err := pgxhelper.NewRL[domain.DoctorDepartment](domain.ErrDocDepNotFound).GetOne(ctx, r.pg, selectDoctorDepartment(input))
+	if err != nil {
+		return nil, err
+	}
+
+	return &doc, nil
+}
+
+func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.SelectBuilder {
+	stmt := pgxhelper.Builder.Select(
+		"dd.id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"dep.id",
+		"dep.name",
+		"org.id",
+		"org.name",
+		"dd.position",
+		"dd.description",
+		"dd.rating",
+		"dd.is_active",
+		"dd.created_at",
+		"dd.updated_at",
+	).From("doctors_departments dd").
+		Join("doctors doc ON doc.id = dd.doctor_id").
+		Join("users u ON u.id = doc.user_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations org ON org.id = dep.org_id")
+
+	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+
+	return stmt
+}
+
+func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorDepartmentsInput) ([]*domain.DoctorDepartment, error) {
+	docs, err := pgxhelper.NewRL[domain.DoctorDepartment](domain.ErrDocDepNotFound).GetMany(ctx, r.pg, selectManyDoctorDepartments(input))
+	if err != nil {
+		return nil, err
+	}
+
+	return docs, nil
+}
+
+func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squirrel.SelectBuilder {
+	stmt := pgxhelper.Builder.Select(
+		"dd.id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"dep.id",
+		"dep.name",
+		"org.id",
+		"org.name",
+		"dd.position",
+		"dd.description",
+		"dd.rating",
+		"dd.is_active",
+		"dd.created_at",
+		"dd.updated_at",
+	).From("doctors_departments dd").
+		Join("doctors doc ON doc.id = dd.doctor_id").
+		Join("users u ON u.id = doc.user_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations org ON org.id = dep.org_id")
+
+	stmt = stmt.Where(squirrel.Eq{"dep.id": input.DepartmentID})
+
+	return stmt
+}
+
+func (r *DoctorDepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Update(ctx, trans, setDoctorDepartmentStatus(input))
+}
+
+func setDoctorDepartmentStatus(input domain.SetDoctorDepartmentStatusInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("doctors_departments").
+		SetMap(squirrel.Eq{
+			"is_active":  input.IsActive,
+			"updated_at": time.Now(),
+		}).
+		Where(squirrel.Eq{"department_id": input.DepartmentID})
+}

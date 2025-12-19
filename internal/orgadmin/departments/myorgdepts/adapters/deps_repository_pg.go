@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
@@ -96,4 +97,48 @@ func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.Select
 	stmt = stmt.Where(squirrel.Eq{"d.org_id": input.OrganizationID})
 
 	return stmt
+}
+
+func (r *DepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetDepartmentStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Update(ctx, trans, setDepartmentStatus(input))
+}
+
+func setDepartmentStatus(input domain.SetDepartmentStatusInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("departments").
+		SetMap(squirrel.Eq{
+			"is_active":  input.IsActive,
+			"updated_at": time.Now(),
+		}).
+		Where(squirrel.Eq{"id": input.DepartmentID})
+}
+
+func (r *DepartmentsRepositoryPg) Update(ctx context.Context, input domain.UpdateDepartmentInput) error {
+	return pgxhelper.Update(ctx, r.pg, updateDepartment(input))
+}
+
+func updateDepartment(input domain.UpdateDepartmentInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("departments").
+		SetMap(squirrel.Eq{
+			"name":       input.Name,
+			"code":       input.Code,
+			"updated_at": time.Now(),
+		}).
+		Where(squirrel.Eq{"id": input.DepartmentID})
+}
+
+func (r *DepartmentsRepositoryPg) Delete(ctx context.Context, input domain.DeleteDepartmentInput) error {
+	return pgxhelper.Delete(ctx, r.pg, deleteDepartment(input))
+}
+
+func deleteDepartment(input domain.DeleteDepartmentInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("departments").
+		Where(squirrel.Eq{"id": input.DepartmentID})
 }

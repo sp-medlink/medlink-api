@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
@@ -141,12 +142,7 @@ func selectManyOrganizations(input domain.GetManyOrganizationsInput) squirrel.Se
 }
 
 func (r *OrganizationsRepositoryPg) Update(ctx context.Context, input domain.UpdateOrganizationInput) error {
-	err := pgxhelper.Update(ctx, r.pg, updateOrganization(input))
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return pgxhelper.Update(ctx, r.pg, updateOrganization(input))
 }
 
 func updateOrganization(input domain.UpdateOrganizationInput) squirrel.UpdateBuilder {
@@ -160,17 +156,13 @@ func updateOrganization(input domain.UpdateOrganizationInput) squirrel.UpdateBui
 			"phone_number":  input.PhoneNumber,
 			"launch_date":   input.LaunchDate,
 			"working_hours": input.WorkingHours,
+			"updated_at":    time.Now(),
 		}).
 		Where(squirrel.Eq{"id": input.OrganizationID})
 }
 
 func (r *OrganizationsRepositoryPg) Delete(ctx context.Context, input domain.DeleteOrganizationInput) error {
-	err := pgxhelper.Delete(ctx, r.pg, deleteOrganization(input))
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return pgxhelper.Delete(ctx, r.pg, deleteOrganization(input))
 }
 
 func deleteOrganization(input domain.DeleteOrganizationInput) squirrel.DeleteBuilder {
@@ -179,20 +171,21 @@ func deleteOrganization(input domain.DeleteOrganizationInput) squirrel.DeleteBui
 		Where(squirrel.Eq{"id": input.OrganizationID})
 }
 
-func (r *OrganizationsRepositoryPg) UpdateStatus(ctx context.Context, input domain.SetOrganizationStatusInput) error {
-	err := pgxhelper.Update(ctx, r.pg, setOrganizationStatus(input))
-	if err != nil {
-		return err
+func (r *OrganizationsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetOrganizationStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
 	}
 
-	return nil
+	return pgxhelper.Update(ctx, trans, setOrganizationStatus(input))
 }
 
 func setOrganizationStatus(input domain.SetOrganizationStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("organizations").
 		SetMap(squirrel.Eq{
-			"is_active": input.IsActive,
+			"is_active":  input.IsActive,
+			"updated_at": time.Now(),
 		}).
 		Where(squirrel.Eq{"id": input.OrganizationID})
 }

@@ -4,21 +4,29 @@ import (
 	"context"
 	"errors"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/adapters"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
 type Service interface {
 	CreateDepartment(ctx context.Context, input CreateDepartmentInput) (*CreateDepartmentResponse, error)
 	GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error)
 	GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error)
+	UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error
+	DeleteDepartment(ctx context.Context, input DeleteDepartmentInput) error
+	SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error
 }
 
 type service struct {
-	departments   domain2.DepartmentsRepository
-	organizations domain2.OrganizationsRepository
+	pg                *pgxpool.Pool
+	departments       domain.DepartmentsRepository
+	organizations     domain.OrganizationsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -36,8 +44,10 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.departments = adapters2.NewDepartmentsRepositoryPg(pg)
-		d.organizations = adapters2.NewOrganizationsRepositoryPg(pg)
+		d.pg = pg
+		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -45,17 +55,19 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain2.Organization, error) {
-	org, err := s.organizations.GetOne(ctx, domain2.GetOrganizationInput{OrganizationID: input.OrganizationID})
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
-	if !org.IsActive {
-		return nil, domain2.ErrOrgNotFound
+	for _, id := range org.AdminsID {
+		if id == auth.GetCurrentUser(ctx).ID {
+			return org, nil
+		}
 	}
 
-	return org, nil
+	return nil, domain.ErrOrgNotFound
 }
 
 type getDepartmentInput struct {
@@ -63,14 +75,14 @@ type getDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain2.Department, error) {
-	dep, err := s.departments.GetOne(ctx, domain2.GetDepartmentInput{DepartmentID: input.DepartmentID})
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
-		return nil, domain2.ErrDepNotFound
+		return nil, domain.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -112,7 +124,7 @@ func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentIn
 		return nil, err
 	}
 
-	depId, err := s.departments.Create(ctx, nil, domain2.CreateDepartmentInput{
+	depId, err := s.departments.Create(ctx, nil, domain.CreateDepartmentInput{
 		OrganizationID: input.OrganizationID,
 		Name:           input.Name,
 		Code:           input.Code,
@@ -121,7 +133,7 @@ func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentIn
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {
-				return nil, domain2.ErrDepExists
+				return nil, domain.ErrDepExists
 			}
 		}
 
@@ -144,7 +156,7 @@ type getDepartmentResponseWrapper struct {
 
 // swagger:model GetDepartmentResponseForOrgAdmin
 type GetDepartmentResponse struct {
-	Department *domain2.Department `json:"department"`
+	Department *domain.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
@@ -176,7 +188,7 @@ type getManyDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDepartmentsResponseForOrgAdmin
 type GetManyDepartmentsResponse struct {
-	Departments []*domain2.Department `json:"departments"`
+	Departments []*domain.Department `json:"departments"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {
@@ -185,10 +197,128 @@ func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmen
 		return nil, err
 	}
 
-	deps, err := s.departments.GetMany(ctx, domain2.GetManyDepartmentsInput{OrganizationID: input.OrganizationID})
+	deps, err := s.departments.GetMany(ctx, domain.GetManyDepartmentsInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
 	return &GetManyDepartmentsResponse{Departments: deps}, nil
+}
+
+// swagger:parameters setDepartmentStatus
+type setDepartmentStatusParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SetDepartmentStatusParams
+}
+
+// swagger:model
+type SetDepartmentStatusParams struct {
+	IsActive bool `json:"is_active"`
+}
+
+type SetDepartmentStatusInput struct {
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
+	IsActive       bool   `json:"is_active"`
+}
+
+func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.DepartmentID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID:   input.DepartmentID,
+		OrganizationID: input.OrganizationID,
+	})
+	if err != nil {
+		return err
+	}
+
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.departments.UpdateStatus(ctx, tx, domain.SetDepartmentStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// swagger:parameters updateDepartment
+type updateDepartmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateDepartmentParams
+}
+
+// swagger:model
+type UpdateDepartmentParams struct {
+	Name string `json:"name"`
+	Code string `json:"code"`
+}
+
+type UpdateDepartmentInput struct {
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
+	Name           string `json:"name"`
+	Code           string `json:"code"`
+}
+
+func (s *service) UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID:   input.DepartmentID,
+		OrganizationID: input.OrganizationID,
+	})
+	if err != nil {
+		return err
+	}
+
+	return s.departments.Update(ctx, domain.UpdateDepartmentInput{
+		DepartmentID: input.DepartmentID,
+		Name:         input.Name,
+		Code:         input.Code,
+	})
+}
+
+type DeleteDepartmentInput struct {
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
+}
+
+func (s *service) DeleteDepartment(ctx context.Context, input DeleteDepartmentInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID:   input.DepartmentID,
+		OrganizationID: input.OrganizationID,
+	})
+	if err != nil {
+		return err
+	}
+
+	return s.departments.Delete(ctx, domain.DeleteDepartmentInput{DepartmentID: input.DepartmentID})
 }
