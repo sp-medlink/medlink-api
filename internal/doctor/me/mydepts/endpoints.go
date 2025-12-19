@@ -11,6 +11,9 @@ type endpoints struct {
 	createDoctorDepartment    endpoint.Endpoint
 	getDoctorDepartment       endpoint.Endpoint
 	getManyDoctorsDepartments endpoint.Endpoint
+	updateDoctorDepartment    endpoint.Endpoint
+	deleteDoctorDepartment    endpoint.Endpoint
+	setDoctorDepartmentStatus endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
@@ -18,6 +21,8 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 		createDoctorDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.createDoctorDepartment"))(newEndpointCreateDoctorDepartment(s)),
 		getDoctorDepartment:       kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
 		getManyDoctorsDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.getManyDoctorsDepartments"))(newEndpointGetManyDoctorsDepartments(s)),
+		updateDoctorDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.updateDoctorDepartment"))(newEndpointUpdateDoctorDepartment(s)),
+		deleteDoctorDepartment:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.deleteDoctorDepartment"))(newEndpointDeleteDoctorDepartment(s)),
 	}
 }
 
@@ -36,5 +41,17 @@ func newEndpointGetDoctorDepartment(s Service) endpoint.Endpoint {
 func newEndpointGetManyDoctorsDepartments(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return s.GetManyDoctorDepartments(ctx)
+	}
+}
+
+func newEndpointUpdateDoctorDepartment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.UpdateDoctorDepartment(ctx, request.(UpdateDoctorDepartmentInput))
+	}
+}
+
+func newEndpointDeleteDoctorDepartment(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.DeleteDoctorDepartment(ctx, request.(DeleteDoctorDepartmentInput))
 	}
 }

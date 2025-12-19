@@ -58,13 +58,19 @@ func selectDoctorSchedule(input domain.GetScheduleInput) squirrel.SelectBuilder 
 	stmt := pgxhelper.Builder.Select(
 		"ds.id",
 		"ds.doctor_dept_id",
+		"dd.is_active",
+		"dep.is_active",
+		"o.is_active",
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
 		"ds.is_active",
 		"ds.created_at",
 		"ds.updated_at",
-	).From("doctors_schedule ds")
+	).From("doctors_schedule ds").
+		Join("doctors_departments dd ON dd.id = ds.doctor_dept_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations o ON o.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"ds.id": input.ScheduleID})
 
@@ -84,13 +90,19 @@ func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.Selec
 	stmt := pgxhelper.Builder.Select(
 		"ds.id",
 		"ds.doctor_dept_id",
+		"dd.is_active",
+		"dep.is_active",
+		"o.is_active",
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
 		"ds.is_active",
 		"ds.created_at",
 		"ds.updated_at",
-	).From("doctors_schedule ds")
+	).From("doctors_schedule ds").
+		Join("doctors_departments dd ON dd.id = ds.doctor_dept_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations o ON o.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"ds.doctor_dept_id": input.DoctorDepartmentID})
 
@@ -124,5 +136,24 @@ func (r *ScheduleRepositoryPg) Delete(ctx context.Context, input domain.DeleteSc
 func deleteSchedule(input domain.DeleteScheduleInput) squirrel.DeleteBuilder {
 	return pgxhelper.Builder.
 		Delete("doctors_schedule").
+		Where(squirrel.Eq{"id": input.ScheduleID})
+}
+
+func (r *ScheduleRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetScheduleStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Update(ctx, trans, setScheduleStatus(input))
+}
+
+func setScheduleStatus(input domain.SetScheduleStatusInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("doctors_schedule").
+		SetMap(squirrel.Eq{
+			"is_active":  input.IsActive,
+			"updated_at": time.Now(),
+		}).
 		Where(squirrel.Eq{"id": input.ScheduleID})
 }

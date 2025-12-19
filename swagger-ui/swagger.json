@@ -197,6 +197,40 @@
             "$ref": "#/responses/getDoctorDepartmentResponseForDoctor"
           }
         }
+      },
+      "put": {
+        "tags": [
+          "DOCTORS.Departments"
+        ],
+        "summary": "Update info of my profile in a department",
+        "operationId": "updateDoctorDepartment",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDoctorDepartmentParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "DOCTORS.Departments"
+        ],
+        "summary": "Remove my profile in a department",
+        "operationId": "deleteDoctorDepartment",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
       }
     },
     "/user/doctor/departments/{doc_dept_id}/appointments": {
@@ -356,6 +390,54 @@
         ],
         "summary": "Delete a schedule instance in a department",
         "operationId": "deleteSchedule",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/user/doctor/departments/{doc_dept_id}/schedule/{schedule_id}/status": {
+      "patch": {
+        "tags": [
+          "DOCTORS.Schedule"
+        ],
+        "summary": "Set status of a schedule instance - Active/Inactive",
+        "operationId": "setScheduleStatus",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetScheduleStatusParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/user/doctor/departments/{doc_dept_id}/status": {
+      "patch": {
+        "tags": [
+          "DOCTORS.Departments"
+        ],
+        "summary": "Set status of my profile in a department - Active/Inactive",
+        "operationId": "setDoctorDepartmentStatus",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetDoctorDepartmentStatusParams"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -1561,6 +1643,10 @@
           "type": "string",
           "x-go-name": "DepartmentID"
         },
+        "department_is_active": {
+          "type": "boolean",
+          "x-go-name": "DepartmentIsActive"
+        },
         "department_name": {
           "type": "string",
           "x-go-name": "DepartmentName"
@@ -1584,6 +1670,10 @@
         "organization_id": {
           "type": "string",
           "x-go-name": "OrganizationID"
+        },
+        "organization_is_active": {
+          "type": "boolean",
+          "x-go-name": "OrganizationIsActive"
         },
         "organization_name": {
           "type": "string",
@@ -1671,7 +1761,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -2283,9 +2373,17 @@
           "format": "date-time",
           "x-go-name": "CreatedAt"
         },
+        "department_is_active": {
+          "type": "boolean",
+          "x-go-name": "DepartmentIsActive"
+        },
         "doctor_department_id": {
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_department_is_active": {
+          "type": "boolean",
+          "x-go-name": "DoctorDepartmentIsActive"
         },
         "end_time": {
           "type": "string",
@@ -2299,6 +2397,10 @@
         "is_active": {
           "type": "boolean",
           "x-go-name": "IsActive"
+        },
+        "organization_is_active": {
+          "type": "boolean",
+          "x-go-name": "OrganizationIsActive"
         },
         "start_time": {
           "type": "string",
@@ -2481,6 +2583,16 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
+    "SetDoctorDepartmentStatusParams": {
+      "type": "object",
+      "properties": {
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+    },
     "SetOrganizationStatusParams": {
       "type": "object",
       "properties": {
@@ -2490,6 +2602,16 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
+    },
+    "SetScheduleStatusParams": {
+      "type": "object",
+      "properties": {
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
     },
     "SignInInput": {
       "type": "object",
@@ -2626,6 +2748,20 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+    },
+    "UpdateDoctorDepartmentParams": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "x-go-name": "Description"
+        },
+        "position": {
+          "type": "string",
+          "x-go-name": "Position"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "UpdateOrganizationParams": {
       "type": "object",

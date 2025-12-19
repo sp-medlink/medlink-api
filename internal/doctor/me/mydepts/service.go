@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
@@ -15,6 +16,9 @@ type Service interface {
 	CreateDoctorDepartment(ctx context.Context, input CreateDoctorDepartmentInput) (*CreateDoctorDepartmentResponse, error)
 	GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error)
 	GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorDepartmentsResponse, error)
+	UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error
+	DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error
+	SetDoctorDepartmentStatus(ctx context.Context, input SetDoctorDepartmentStatusInput) error
 }
 
 type service struct {
@@ -38,6 +42,23 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
+}
+
+type getDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
+		return nil, domain.ErrDocDepNotFound
+	}
+
+	return docDep, nil
 }
 
 // swagger:parameters createDoctorDepartment
@@ -102,13 +123,9 @@ type GetDoctorDepartmentResponse struct {
 }
 
 func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error) {
-	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
-	}
-
-	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrDocDepNotFound
 	}
 
 	return &GetDoctorDepartmentResponse{DoctorDepartment: docDep}, nil
@@ -128,11 +145,96 @@ type GetManyDoctorDepartmentsResponse struct {
 func (s *service) GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorDepartmentsResponse, error) {
 	docsDeps, err := s.doctorDepartments.GetMany(ctx, domain.GetManyDoctorsDepartmentsInput{
 		DoctorID: authdoc.GetCurrentDoctorID(ctx),
-		IsActive: true,
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	return &GetManyDoctorDepartmentsResponse{DoctorsDepartments: docsDeps}, nil
+}
+
+// swagger:parameters setDoctorDepartmentStatus
+type setDoctorDepartmentStatusParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SetDoctorDepartmentStatusParams
+}
+
+// swagger:model
+type SetDoctorDepartmentStatusParams struct {
+	IsActive bool `json:"is_active"`
+}
+
+type SetDoctorDepartmentStatusInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	IsActive           bool   `json:"is_active"`
+}
+
+func (s *service) SetDoctorDepartmentStatus(ctx context.Context, input SetDoctorDepartmentStatusInput) error {
+	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	if docDep.IsActive == input.IsActive {
+		return nil
+	}
+
+	if input.IsActive != docDep.DepartmentIsActive || input.IsActive != docDep.OrganizationIsActive {
+		return herodot.ErrConflict.WithReason("DOCTOR: DoctorDepartment status will conflict with department/organization status")
+	}
+
+	if err := s.doctorDepartments.UpdateStatus(ctx, nil, domain.SetDoctorDepartmentStatusInput{
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		IsActive:           input.IsActive,
+	}); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// swagger:parameters updateDoctorDepartment
+type updateDoctorDepartmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateDoctorDepartmentParams
+}
+
+// swagger:model
+type UpdateDoctorDepartmentParams struct {
+	Position    string `json:"position"`
+	Description string `json:"description"`
+}
+
+type UpdateDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	Position           string `json:"position"`
+	Description        string `json:"description"`
+}
+
+func (s *service) UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctorDepartments.Update(ctx, domain.UpdateDoctorDepartmentInput{
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		Position:           input.Position,
+		Description:        input.Description,
+	})
+}
+
+type DeleteDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctorDepartments.Delete(ctx, domain.DeleteDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 }

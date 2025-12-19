@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -224,17 +225,25 @@ type SetDepartmentStatusInput struct {
 }
 
 func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.DepartmentID})
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.DepartmentID})
 	if err != nil {
 		return err
 	}
 
-	_, err = s.getDepartment(ctx, getDepartmentInput{
+	dep, err := s.getDepartment(ctx, getDepartmentInput{
 		DepartmentID:   input.DepartmentID,
 		OrganizationID: input.OrganizationID,
 	})
 	if err != nil {
 		return err
+	}
+
+	if input.IsActive == dep.IsActive {
+		return nil
+	}
+
+	if input.IsActive != org.IsActive {
+		return herodot.ErrConflict.WithReason("ORG-ADMIN: Department status will conflict with organization status")
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
