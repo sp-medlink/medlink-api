@@ -3,13 +3,16 @@ package mydepts
 import (
 	"context"
 	"errors"
+	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
 type Service interface {
@@ -22,7 +25,10 @@ type Service interface {
 }
 
 type service struct {
+	pg                *pgxpool.Pool
 	doctorDepartments domain.DoctorDepartmentsRepository
+	schedule          domain.ScheduleRepository
+	appointments      domain.AppointmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -40,7 +46,10 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
+		d.pg = pg
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+		d.schedule = adapters.NewScheduleRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 	}
 }
 
@@ -184,9 +193,30 @@ func (s *service) SetDoctorDepartmentStatus(ctx context.Context, input SetDoctor
 		return herodot.ErrConflict.WithReason("DOCTOR: DoctorDepartment status will conflict with department/organization status")
 	}
 
-	if err := s.doctorDepartments.UpdateStatus(ctx, nil, domain.SetDoctorDepartmentStatusInput{
-		DoctorDepartmentID: input.DoctorDepartmentID,
-		IsActive:           input.IsActive,
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsActive:           input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.schedule.UpdateStatus(ctx, tx, domain.SetScheduleStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsActive:           input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsOnSchedule:       input.IsActive,
+			DateAndTime:        time.Now(),
+		}); err != nil {
+			return err
+		}
+
+		return nil
 	}); err != nil {
 		return err
 	}

@@ -21,13 +21,13 @@ type ScheduleRepository interface {
 type Schedule struct {
 	ID                       string    `json:"id"`
 	DoctorDepartmentID       string    `json:"doctor_department_id"`
-	DoctorDepartmentIsActive bool      `json:"doctor_department_is_active"`
-	DepartmentIsActive       bool      `json:"department_is_active"`
-	OrganizationIsActive     bool      `json:"organization_is_active"`
 	Weekday                  int       `json:"weekday"`
 	StartTime                time.Time `json:"start_time"`
 	EndTime                  time.Time `json:"end_time"`
 	IsActive                 bool      `json:"is_active"`
+	DoctorDepartmentIsActive bool      `json:"doctor_department_is_active"`
+	DepartmentIsActive       bool      `json:"department_is_active"`
+	OrganizationIsActive     bool      `json:"organization_is_active"`
 	CreatedAt                time.Time `json:"created_at"`
 	UpdatedAt                time.Time `json:"updated_at"`
 }

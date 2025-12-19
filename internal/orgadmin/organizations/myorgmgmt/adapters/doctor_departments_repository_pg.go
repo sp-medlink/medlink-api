@@ -109,5 +109,8 @@ func setDoctorDepartmentStatus(input domain.SetDoctorDepartmentStatusInput) squi
 			"is_active":  input.IsActive,
 			"updated_at": time.Now(),
 		}).
-		Suffix("FROM departments d WHERE dd.department_id = d.id AND d.org_id = ?", input.OrganizationID)
+		Suffix("FROM departments d WHERE dd.department_id = d.id AND d.org_id = ? AND dd.is_active <> ?",
+			input.OrganizationID,
+			input.IsActive,
+		)
 }

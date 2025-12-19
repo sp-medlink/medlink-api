@@ -23,14 +23,14 @@ type DoctorDepartment struct {
 	DoctorID             string    `json:"doctor_id"`
 	DepartmentID         string    `json:"department_id"`
 	DepartmentName       string    `json:"department_name"`
-	DepartmentIsActive   bool      `json:"department_is_active"`
 	OrganizationID       string    `json:"organization_id"`
 	OrganizationName     string    `json:"organization_name"`
-	OrganizationIsActive bool      `json:"organization_is_active"`
 	Position             string    `json:"position"`
 	Description          string    `json:"description"`
 	Rating               float64   `json:"rating"`
 	IsActive             bool      `json:"is_active"`
+	DepartmentIsActive   bool      `json:"department_is_active"`
+	OrganizationIsActive bool      `json:"organization_is_active"`
 	CreatedAt            time.Time `json:"created_at"`
 	UpdatedAt            time.Time `json:"updated_at"`
 }

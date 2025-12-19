@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/user/me/myappts/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/user/me/myappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/me/myappts/adapters"
+	"github.com/sp-medlink/medlink-api/internal/user/me/myappts/domain"
 )
 
 type Service interface {
@@ -21,8 +21,8 @@ type Service interface {
 }
 
 type service struct {
-	appointments      domain2.AppointmentsRepository
-	doctorDepartments domain2.DoctorDepartmentsRepository
+	appointments      domain.AppointmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -40,8 +40,8 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.appointments = adapters2.NewAppointmentsRepositoryPg(pg)
-		d.doctorDepartments = adapters2.NewDoctorDepartmentsRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -50,14 +50,14 @@ type getAppointmentInput struct {
 	AppointmentID string `json:"appointment_id"`
 }
 
-func (s *service) getAppointment(ctx context.Context, input getAppointmentInput) (*domain2.Appointment, error) {
-	appt, err := s.appointments.GetOne(ctx, domain2.GetAppointmentInput{AppointmentID: input.AppointmentID})
+func (s *service) getAppointment(ctx context.Context, input getAppointmentInput) (*domain.Appointment, error) {
+	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if appt.UserID != input.UserID {
-		return nil, domain2.ErrApptNotFound
+		return nil, domain.ErrApptNotFound
 	}
 
 	return appt, nil
@@ -89,16 +89,16 @@ type CreateAppointmentResponse struct {
 }
 
 func (s *service) CreateAppointment(ctx context.Context, input CreateAppointmentInput) (*CreateAppointmentResponse, error) {
-	docDep, err := s.doctorDepartments.GetOne(ctx, domain2.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain2.ErrInvalidApptAttempt
+		return nil, domain.ErrInvalidApptAttempt
 	}
 
-	apptId, err := s.appointments.Create(ctx, domain2.CreateAppointmentInput{
+	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
 		UserID:             auth.GetCurrentUser(ctx).ID,
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		Date:               input.Date,
@@ -108,7 +108,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {
-				return nil, domain2.ErrApptExists
+				return nil, domain.ErrApptExists
 			}
 		}
 
@@ -130,7 +130,7 @@ type getAppointmentResponseWrapper struct {
 
 // swagger:model GetAppointmentResponseForUser
 type GetAppointmentResponse struct {
-	Appointment *domain2.Appointment `json:"appointment"`
+	Appointment *domain.Appointment `json:"appointment"`
 }
 
 func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
@@ -150,14 +150,15 @@ type getAppointmentsHistoryResponseWrapper struct {
 
 // swagger:model
 type GetAppointmentsHistoryResponse struct {
-	Appointments []*domain2.Appointment `json:"appointments"`
+	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error) {
 	// TODO:
-	// 1) order by appointment date and time
-	// 2) get appointments from today (or date_from & date_to)
-	appts, err := s.appointments.GetMany(ctx, domain2.GetManyAppointmentsInput{
+	// 1) order by latest first
+	// 1.5) order by created DESC
+	// 2) get appointments from today (or in range date_from & date_to)
+	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		UserID:  auth.GetCurrentUser(ctx).ID,
 		OrderBy: "a.created_at DESC",
 	})
@@ -193,7 +194,7 @@ func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointment
 		return err
 	}
 
-	return s.appointments.Update(ctx, domain2.UpdateAppointmentInput{
+	return s.appointments.Update(ctx, domain.UpdateAppointmentInput{
 		AppointmentID: input.AppointmentID,
 		Date:          input.Date,
 		Time:          input.Time,
@@ -210,5 +211,5 @@ func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointment
 		return err
 	}
 
-	return s.appointments.Delete(ctx, domain2.DeleteAppointmentInput{AppointmentID: input.AppointmentID})
+	return s.appointments.Delete(ctx, domain.DeleteAppointmentInput{AppointmentID: input.AppointmentID})
 }

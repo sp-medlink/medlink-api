@@ -59,10 +59,6 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 		return nil, domain.ErrDocDepNotFound
 	}
 
-	if !docDep.IsActive {
-		return nil, domain.ErrDocDepNotFound
-	}
-
 	return docDep, nil
 }
 

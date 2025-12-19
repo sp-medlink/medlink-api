@@ -40,10 +40,16 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.date",
 		"a.time",
 		"a.is_on_schedule",
+		"dd.is_active",
+		"dep.is_active",
+		"o.is_active",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
-		Join("users u ON u.id = a.user_id")
+		Join("users u ON u.id = a.user_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations o ON o.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
 
@@ -70,10 +76,16 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"a.date",
 		"a.time",
 		"a.is_on_schedule",
+		"dd.is_active",
+		"dep.is_active",
+		"o.is_active",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
-		Join("users u ON u.id = a.user_id")
+		Join("users u ON u.id = a.user_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations o ON o.id = dep.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.doctor_dept_id": input.DoctorDepartmentID})
 
@@ -84,8 +96,8 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 	return stmt
 }
 
-func (r *AppointmentsRepositoryPg) Update(ctx context.Context, input domain.UpdateAppointmentInput) error {
-	err := pgxhelper.Update(ctx, r.pg, updateAppointment(input))
+func (r *AppointmentsRepositoryPg) UpdateStatus(ctx context.Context, input domain.SetAppointmentStatusInput) error {
+	err := pgxhelper.Update(ctx, r.pg, setAppointmentStatus(input))
 	if err != nil {
 		return err
 	}
@@ -93,7 +105,7 @@ func (r *AppointmentsRepositoryPg) Update(ctx context.Context, input domain.Upda
 	return nil
 }
 
-func updateAppointment(input domain.UpdateAppointmentInput) squirrel.UpdateBuilder {
+func setAppointmentStatus(input domain.SetAppointmentStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("appointments").
 		SetMap(squirrel.Eq{

@@ -3,6 +3,7 @@ package myorgdepts
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -28,6 +29,8 @@ type service struct {
 	departments       domain.DepartmentsRepository
 	organizations     domain.OrganizationsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
+	doctorSchedule    domain.ScheduleRepository
+	appointments      domain.AppointmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -49,6 +52,8 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+		d.doctorSchedule = adapters.NewScheduleRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 	}
 }
 
@@ -261,7 +266,20 @@ func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentSt
 			return err
 		}
 
-		// TODO: set status accordingly for doctor_schedule(s), appointments (date & time - from current timestamp)
+		if err := s.doctorSchedule.UpdateStatus(ctx, tx, domain.SetScheduleStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsOnSchedule: input.IsActive,
+			DateAndTime:  time.Now(),
+		}); err != nil {
+			return err
+		}
 
 		return nil
 	}); err != nil {

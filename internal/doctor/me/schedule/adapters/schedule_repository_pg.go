@@ -58,13 +58,13 @@ func selectDoctorSchedule(input domain.GetScheduleInput) squirrel.SelectBuilder 
 	stmt := pgxhelper.Builder.Select(
 		"ds.id",
 		"ds.doctor_dept_id",
-		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
 		"ds.is_active",
+		"dd.is_active",
+		"dep.is_active",
+		"o.is_active",
 		"ds.created_at",
 		"ds.updated_at",
 	).From("doctors_schedule ds").
@@ -90,13 +90,13 @@ func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.Selec
 	stmt := pgxhelper.Builder.Select(
 		"ds.id",
 		"ds.doctor_dept_id",
-		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
 		"ds.is_active",
+		"dd.is_active",
+		"dep.is_active",
+		"o.is_active",
 		"ds.created_at",
 		"ds.updated_at",
 	).From("doctors_schedule ds").

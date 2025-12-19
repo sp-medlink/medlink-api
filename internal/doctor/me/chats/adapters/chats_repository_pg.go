@@ -54,12 +54,23 @@ func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
 		"u.first_name",
 		"u.last_name",
 		"c.doctor_dept_id",
+		"MAX(cm.created_at)",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
-		Join("users u ON u.id = c.user_id")
+		Join("users u ON u.id = c.user_id").
+		LeftJoin("chat_messages cm ON cm.chat_id = c.id")
 
-	stmt = stmt.Where(squirrel.Eq{"c.id": input.ChatID})
+	stmt = stmt.Where(squirrel.Eq{"c.id": input.ChatID}).GroupBy(
+		"c.id",
+		"c.user_id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"c.doctor_dept_id",
+		"c.created_at",
+		"c.updated_at",
+	)
 
 	return stmt
 }
@@ -81,12 +92,23 @@ func selectManyChats(input domain.GetManyChatsInput) squirrel.SelectBuilder {
 		"u.first_name",
 		"u.last_name",
 		"c.doctor_dept_id",
+		"MAX(cm.created_at)",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").
-		Join("users u ON u.id = c.user_id")
+		Join("users u ON u.id = c.user_id").
+		LeftJoin("chat_messages cm ON cm.chat_id = c.id")
 
-	stmt = stmt.Where(squirrel.Eq{"c.doctor_dept_id": input.DoctorDepartmentID})
+	stmt = stmt.Where(squirrel.Eq{"c.doctor_dept_id": input.DoctorDepartmentID}).GroupBy(
+		"c.id",
+		"c.user_id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"c.doctor_dept_id",
+		"c.created_at",
+		"c.updated_at",
+	)
 
 	if input.OrderBy != "" {
 		stmt = stmt.OrderBy(input.OrderBy)

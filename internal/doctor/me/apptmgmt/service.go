@@ -6,8 +6,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/domain"
 )
 
 type Service interface {
@@ -17,8 +17,8 @@ type Service interface {
 }
 
 type service struct {
-	appointments      domain2.AppointmentsRepository
-	doctorDepartments domain2.DoctorDepartmentsRepository
+	appointments      domain.AppointmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -36,8 +36,8 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.appointments = adapters2.NewAppointmentsRepositoryPg(pg)
-		d.doctorDepartments = adapters2.NewDoctorDepartmentsRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -45,18 +45,14 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain2.DoctorDepartment, error) {
-	docDep, err := s.doctorDepartments.GetOne(ctx, domain2.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain2.ErrDocDepNotFound
-	}
-
-	if !docDep.IsActive {
-		return nil, domain2.ErrDocDepNotFound
+		return nil, domain.ErrDocDepNotFound
 	}
 
 	return docDep, nil
@@ -67,14 +63,14 @@ type getAppointmentInput struct {
 	AppointmentID      string `json:"appointment_id"`
 }
 
-func (s *service) getAppointment(ctx context.Context, input getAppointmentInput) (*domain2.Appointment, error) {
-	appt, err := s.appointments.GetOne(ctx, domain2.GetAppointmentInput{AppointmentID: input.AppointmentID})
+func (s *service) getAppointment(ctx context.Context, input getAppointmentInput) (*domain.Appointment, error) {
+	appt, err := s.appointments.GetOne(ctx, domain.GetAppointmentInput{AppointmentID: input.AppointmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if appt.DoctorDepartmentID != input.DoctorDepartmentID {
-		return nil, domain2.ErrApptNotFound
+		return nil, domain.ErrApptNotFound
 	}
 
 	return appt, nil
@@ -93,7 +89,7 @@ type getAppointmentResponseWrapper struct {
 
 // swagger:model GetAppointmentResponseForDoctor
 type GetAppointmentResponse struct {
-	Appointment *domain2.Appointment `json:"appointment"`
+	Appointment *domain.Appointment `json:"appointment"`
 }
 
 func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
@@ -124,7 +120,7 @@ type getManyAppointmentsResponseWrapper struct {
 
 // swagger:model GetManyAppointmentsResponseForDoctor
 type GetManyAppointmentsResponse struct {
-	Appointments []*domain2.Appointment `json:"appointments"`
+	Appointments []*domain.Appointment `json:"appointments"`
 }
 
 func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error) {
@@ -134,7 +130,7 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 	}
 
 	// TODO: filter by date_from & date_to
-	appts, err := s.appointments.GetMany(ctx, domain2.GetManyAppointmentsInput{
+	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		DateFrom:           input.DateFrom,
 		DateTo:             input.DateTo,
@@ -176,10 +172,14 @@ func (s *service) SetAppointmentStatus(ctx context.Context, input SetAppointment
 	}
 
 	if appt.IsOnSchedule == input.IsOnSchedule {
-		return herodot.ErrConflict.WithReason("Messages already has the given status")
+		return nil
 	}
 
-	return s.appointments.Update(ctx, domain2.UpdateAppointmentInput{
+	if input.IsOnSchedule != appt.DoctorDepartmentIsActive || input.IsOnSchedule != appt.DepartmentIsActive || input.IsOnSchedule != appt.OrganizationIsActive {
+		return herodot.ErrConflict.WithReason("DOCTOR: Appointment status will conflict with doctorDepartment/department/organization status")
+	}
+
+	return s.appointments.UpdateStatus(ctx, domain.SetAppointmentStatusInput{
 		AppointmentID: input.AppointmentID,
 		IsOnSchedule:  input.IsOnSchedule,
 	})

@@ -1081,9 +1081,17 @@
           "format": "date-time",
           "x-go-name": "Date"
         },
+        "department_is_active": {
+          "type": "boolean",
+          "x-go-name": "DepartmentIsActive"
+        },
         "doctor_department_id": {
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_department_is_active": {
+          "type": "boolean",
+          "x-go-name": "DoctorDepartmentIsActive"
         },
         "id": {
           "type": "string",
@@ -1092,6 +1100,10 @@
         "is_on_schedule": {
           "type": "boolean",
           "x-go-name": "IsOnSchedule"
+        },
+        "organization_is_active": {
+          "type": "boolean",
+          "x-go-name": "OrganizationIsActive"
         },
         "patient_avatar_path": {
           "type": "string",
@@ -1210,6 +1222,11 @@
           "type": "string",
           "x-go-name": "ID"
         },
+        "last_message_created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "LastMessageCreatedAt"
+        },
         "patient_avatar_path": {
           "type": "string",
           "x-go-name": "PatientAvatarPath"
@@ -1262,6 +1279,11 @@
         "id": {
           "type": "string",
           "x-go-name": "ID"
+        },
+        "last_message_created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "LastMessageCreatedAt"
         },
         "updated_at": {
           "type": "string",
@@ -1796,7 +1818,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",

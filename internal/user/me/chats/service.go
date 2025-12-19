@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/user/me/chats/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/user/me/chats/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/me/chats/adapters"
+	"github.com/sp-medlink/medlink-api/internal/user/me/chats/domain"
 )
 
 type Service interface {
@@ -20,8 +20,8 @@ type Service interface {
 }
 
 type service struct {
-	chats             domain2.ChatsRepository
-	doctorDepartments domain2.DoctorDepartmentsRepository
+	chats             domain.ChatsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -39,8 +39,8 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
-		d.chats = adapters2.NewChatsRepositoryPg(pg)
-		d.doctorDepartments = adapters2.NewDoctorDepartmentsRepositoryPg(pg)
+		d.chats = adapters.NewChatsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -49,14 +49,14 @@ type getChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-func (s *service) getChat(ctx context.Context, input getChatInput) (*domain2.Chat, error) {
-	chat, err := s.chats.GetOne(ctx, domain2.GetChatInput{ChatID: input.ChatID})
+func (s *service) getChat(ctx context.Context, input getChatInput) (*domain.Chat, error) {
+	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
 
 	if chat.UserID != input.UserID {
-		return nil, domain2.ErrChatNotFound
+		return nil, domain.ErrChatNotFound
 	}
 
 	return chat, nil
@@ -86,16 +86,16 @@ type CreateChatResponse struct {
 }
 
 func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*CreateChatResponse, error) {
-	docDep, err := s.doctorDepartments.GetOne(ctx, domain2.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain2.ErrInvalidChatAttempt
+		return nil, domain.ErrInvalidChatAttempt
 	}
 
-	chatId, err := s.chats.Create(ctx, domain2.CreateChatInput{
+	chatId, err := s.chats.Create(ctx, domain.CreateChatInput{
 		UserID:             auth.GetCurrentUser(ctx).ID,
 		DoctorDepartmentID: input.DoctorDepartmentID,
 	})
@@ -103,7 +103,7 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {
-				return nil, domain2.ErrChatExists
+				return nil, domain.ErrChatExists
 			}
 		}
 
@@ -121,14 +121,13 @@ type getManyChatsResponseWrapper struct {
 
 // swagger:model GetManyChatsResponseForUser
 type GetManyChatsResponse struct {
-	Chats []*domain2.Chat `json:"chats"`
+	Chats []*domain.Chat `json:"chats"`
 }
 
 func (s *service) GetManyChats(ctx context.Context) (*GetManyChatsResponse, error) {
-	// TODO: (HIGH PRIORITY) order by newest_message_created_at
-	chats, err := s.chats.GetMany(ctx, domain2.GetManyChatsInput{
+	chats, err := s.chats.GetMany(ctx, domain.GetManyChatsInput{
 		UserID:  auth.GetCurrentUser(ctx).ID,
-		OrderBy: "c.updated_at DESC",
+		OrderBy: "ORDER BY COALESCE(MAX(cm.created_at), c.created_at) DESC",
 	})
 	if err != nil {
 		return nil, err
@@ -149,7 +148,7 @@ type getChatResponseWrapper struct {
 
 // swagger:model GetChatResponseForUser
 type GetChatResponse struct {
-	Chat *domain2.Chat `json:"chat"`
+	Chat *domain.Chat `json:"chat"`
 }
 
 func (s *service) GetChat(ctx context.Context, input GetChatInput) (*GetChatResponse, error) {
@@ -171,5 +170,5 @@ func (s *service) DeleteChat(ctx context.Context, input DeleteChatInput) error {
 		return err
 	}
 
-	return s.chats.Delete(ctx, domain2.DeleteChatInput{ChatID: input.ChatID})
+	return s.chats.Delete(ctx, domain.DeleteChatInput{ChatID: input.ChatID})
 }

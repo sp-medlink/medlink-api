@@ -64,5 +64,8 @@ func setDepartmentStatus(input domain.SetDepartmentStatusInput) squirrel.UpdateB
 			"is_active":  input.IsActive,
 			"updated_at": time.Now(),
 		}).
-		Where(squirrel.Eq{"org_id": input.OrganizationID})
+		Where(squirrel.And{
+			squirrel.Eq{"org_id": input.OrganizationID},
+			squirrel.NotEq{"is_active": input.IsActive},
+		})
 }

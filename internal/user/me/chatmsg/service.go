@@ -7,8 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/adapters"
+	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -20,15 +20,15 @@ type Service interface {
 }
 
 type ChatService interface {
-	GetChat(ctx context.Context, input GetChatInput) (*domain2.Chat, error)
+	GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error)
 }
 
 type service struct {
 	pg                 *pgxpool.Pool
 	hub                *Hub
-	chatMessages       domain2.ChatMessagesRepository
-	chats              domain2.ChatsRepository
-	messageAttachments domain2.AttachmentsRepository
+	chatMessages       domain.ChatMessagesRepository
+	chats              domain.ChatsRepository
+	messageAttachments domain.AttachmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -47,9 +47,9 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.pg = pg
-		d.chatMessages = adapters2.NewChatMessagesRepositoryPg(pg)
-		d.chats = adapters2.NewChatsRepositoryPg(pg)
-		d.messageAttachments = adapters2.NewAttachmentsRepositoryPg(pg)
+		d.chatMessages = adapters.NewChatMessagesRepositoryPg(pg)
+		d.chats = adapters.NewChatsRepositoryPg(pg)
+		d.messageAttachments = adapters.NewAttachmentsRepositoryPg(pg)
 	}
 }
 
@@ -64,14 +64,14 @@ type GetChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain2.Chat, error) {
-	chat, err := s.chats.GetOne(ctx, domain2.GetChatInput{ChatID: input.ChatID})
+func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error) {
+	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
 
 	if chat.UserID != input.UserID && chat.DoctorUserID != input.UserID {
-		return nil, domain2.ErrChatNotFound
+		return nil, domain.ErrChatNotFound
 	}
 
 	return chat, nil
@@ -82,17 +82,17 @@ type getChatMessageInput struct {
 	MessageID string `json:"message_id"`
 }
 
-func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput) (*domain2.ChatMessage, error) {
-	msg, err := s.chatMessages.GetOne(ctx, domain2.GetChatMessageInput{ChatMessageID: input.MessageID})
+func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput) (*domain.ChatMessage, error) {
+	msg, err := s.chatMessages.GetOne(ctx, domain.GetChatMessageInput{ChatMessageID: input.MessageID})
 	if err != nil {
 		return nil, err
 	}
 
 	if msg.ChatID != input.ChatID {
-		return nil, domain2.ErrChatMsgNotFound
+		return nil, domain.ErrChatMsgNotFound
 	}
 	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
-		return nil, domain2.ErrInvalidUpdOrDelMsgAttempt
+		return nil, domain.ErrInvalidUpdOrDelMsgAttempt
 	}
 
 	return msg, nil
@@ -100,16 +100,16 @@ func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput)
 
 // swagger:model
 type ChatMessageWithAttachments struct {
-	ID          string                       `json:"id"`
-	ChatID      string                       `json:"chat_id"`
-	SenderID    string                       `json:"sender_id"`
-	TextContent string                       `json:"text_content"`
-	Attachments []*domain2.MessageAttachment `json:"attachments"`
-	CreatedAt   time.Time                    `json:"created_at"`
-	UpdatedAt   time.Time                    `json:"updated_at"`
+	ID          string                      `json:"id"`
+	ChatID      string                      `json:"chat_id"`
+	SenderID    string                      `json:"sender_id"`
+	TextContent string                      `json:"text_content"`
+	Attachments []*domain.MessageAttachment `json:"attachments"`
+	CreatedAt   time.Time                   `json:"created_at"`
+	UpdatedAt   time.Time                   `json:"updated_at"`
 }
 
-func mapDBMsgToMsgWithAttachs(msg *domain2.ChatMessage, attachments []*domain2.MessageAttachment) *ChatMessageWithAttachments {
+func mapDBMsgToMsgWithAttachs(msg *domain.ChatMessage, attachments []*domain.MessageAttachment) *ChatMessageWithAttachments {
 	return &ChatMessageWithAttachments{
 		ID:          msg.ID,
 		ChatID:      msg.ChatID,
@@ -160,7 +160,7 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 	var messageId string
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		msgId, err := s.chatMessages.Create(ctx, tx, domain2.CreateChatMessageInput{
+		msgId, err := s.chatMessages.Create(ctx, tx, domain.CreateChatMessageInput{
 			ChatID:      input.ChatID,
 			SenderID:    auth.GetCurrentUser(ctx).ID,
 			TextContent: input.TextContent,
@@ -172,7 +172,7 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		messageId = msgId
 
 		if input.AttachmentUrls != nil && len(input.AttachmentUrls) > 0 {
-			if err := s.messageAttachments.Create(ctx, tx, domain2.CreateMessageAttachmentInput{
+			if err := s.messageAttachments.Create(ctx, tx, domain.CreateMessageAttachmentInput{
 				MessageID: msgId,
 				FilePaths: input.AttachmentUrls,
 			}); err != nil {
@@ -190,7 +190,7 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 		return nil, err
 	}
 
-	attachs, err := s.messageAttachments.GetMany(ctx, domain2.GetManyMessageAttachmentsInput{MessageID: messageId})
+	attachs, err := s.messageAttachments.GetMany(ctx, domain.GetManyMessageAttachmentsInput{MessageID: messageId})
 	if err != nil {
 		return nil, err
 	}
@@ -223,7 +223,7 @@ func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMess
 		return nil, err
 	}
 
-	msgs, err := s.chatMessages.GetMany(ctx, domain2.GetManyChatMessagesInput{
+	msgs, err := s.chatMessages.GetMany(ctx, domain.GetManyChatMessagesInput{
 		ChatID:  input.ChatID,
 		OrderBy: "cm.created_at DESC",
 	})
@@ -233,7 +233,7 @@ func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMess
 
 	var mappedMsgs []*ChatMessageWithAttachments
 	for _, msg := range msgs {
-		attachs, err := s.messageAttachments.GetMany(ctx, domain2.GetManyMessageAttachmentsInput{MessageID: msg.ID})
+		attachs, err := s.messageAttachments.GetMany(ctx, domain.GetManyMessageAttachmentsInput{MessageID: msg.ID})
 		if err != nil {
 			return nil, err
 		}
@@ -270,7 +270,7 @@ type updateChatMessageResponseWrapper struct {
 
 // swagger:model
 type UpdateChatMessageResponse struct {
-	Message *domain2.ChatMessage `json:"message"`
+	Message *domain.ChatMessage `json:"message"`
 }
 
 func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) (*UpdateChatMessageResponse, error) {
@@ -284,7 +284,7 @@ func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessage
 		return nil, err
 	}
 
-	if err := s.chatMessages.Update(ctx, domain2.UpdateChatMessageInput{
+	if err := s.chatMessages.Update(ctx, domain.UpdateChatMessageInput{
 		ChatMessageID: input.MessageID,
 		TextContent:   input.TextContent,
 	}); err != nil {
@@ -319,5 +319,5 @@ func (s *service) DeleteChatMessage(ctx context.Context, input DeleteChatMessage
 
 	s.hub.BroadcastMessageDeleted(input.ChatID, input.MessageID)
 
-	return s.chatMessages.Delete(ctx, domain2.DeleteChatMessageInput{ChatMessageID: input.MessageID})
+	return s.chatMessages.Delete(ctx, domain.DeleteChatMessageInput{ChatMessageID: input.MessageID})
 }

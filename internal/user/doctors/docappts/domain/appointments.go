@@ -30,6 +30,7 @@ type Appointment struct {
 type GetManyAppointmentsInput struct {
 	DoctorDepartmentID string
 	Date               time.Time
+	OrderBy            string
 }
 
 var (

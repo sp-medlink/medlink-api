@@ -54,5 +54,9 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		squirrel.GtOrEq{"a.date": input.Date},
 	})
 
+	if input.OrderBy != "" {
+		stmt = stmt.OrderBy(input.OrderBy)
+	}
+
 	return stmt
 }

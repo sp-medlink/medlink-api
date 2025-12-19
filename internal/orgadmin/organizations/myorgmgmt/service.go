@@ -282,9 +282,13 @@ type SetOrganizationStatusInput struct {
 }
 
 func (s *service) SetOrganizationStatus(ctx context.Context, input SetOrganizationStatusInput) error {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return err
+	}
+
+	if input.IsActive == org.IsActive {
+		return nil
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
