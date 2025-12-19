@@ -178,3 +178,21 @@ func deleteOrganization(input domain.DeleteOrganizationInput) squirrel.DeleteBui
 		Delete("organizations").
 		Where(squirrel.Eq{"id": input.OrganizationID})
 }
+
+func (r *OrganizationsRepositoryPg) UpdateStatus(ctx context.Context, input domain.SetOrganizationStatusInput) error {
+	err := pgxhelper.Update(ctx, r.pg, setOrganizationStatus(input))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func setOrganizationStatus(input domain.SetOrganizationStatusInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("organizations").
+		SetMap(squirrel.Eq{
+			"is_active": input.IsActive,
+		}).
+		Where(squirrel.Eq{"id": input.OrganizationID})
+}

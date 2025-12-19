@@ -93,13 +93,29 @@ func deleteOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
+// swagger:route PATCH /user/org-admin/organizations/{org_id}/status ORG-ADMINS.Organizations setOrganizationStatus
+//
+// # Set status one of my organizations - Active/Inactive
+//
+// Responses:
+//
+//	200:
+func setOrganizationStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeSetOrganizationStatus,
+		kithelper.EmptyResponse,
+		options...,
+	)
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createOrganizationHandler(endpoints.createOrganization, options...))
 	router.Methods(http.MethodGet).Path("/{org_id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
 	router.Methods(http.MethodPut).Path("/{org_id}").Handler(updateOrganizationHandler(endpoints.updateOrganization, options...))
 	router.Methods(http.MethodDelete).Path("/{org_id}").Handler(deleteOrganizationHandler(endpoints.deleteOrganization, options...))
-	// TODO: set organization status (active/inactive)
+	router.Methods(http.MethodPatch).Path("/{org_id}/status").Handler(setOrganizationStatusHandler(endpoints.setOrganizationStatus, options...))
 }
 
 func decodeCreateOrganization(_ context.Context, r *http.Request) (interface{}, error) {
@@ -162,4 +178,27 @@ func decodeDeleteOrganization(_ context.Context, r *http.Request) (interface{}, 
 	}
 
 	return DeleteOrganizationInput{OrganizationID: orgId}, nil
+}
+
+func decodeSetOrganizationStatus(_ context.Context, r *http.Request) (interface{}, error) {
+	orgId, ok := mux.Vars(r)["org_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
+	}
+
+	_, err := uuid.Parse(orgId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	var input SetOrganizationStatusInput
+
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
+	}
+	defer r.Body.Close()
+
+	input.OrganizationID = orgId
+
+	return input, nil
 }

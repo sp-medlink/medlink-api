@@ -225,7 +225,9 @@
             "$ref": "#/responses/getAppointmentResponseForDoctor"
           }
         }
-      },
+      }
+    },
+    "/user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/status": {
       "patch": {
         "tags": [
           "DOCTORS.Appointments"
@@ -789,6 +791,30 @@
         "responses": {
           "200": {
             "$ref": "#/responses/getDoctorDepartmentResponseForOrgAdmin"
+          }
+        }
+      }
+    },
+    "/user/org-admin/organizations/{org_id}/status": {
+      "patch": {
+        "tags": [
+          "ORG-ADMINS.Organizations"
+        ],
+        "summary": "Set status one of my organizations - Active/Inactive",
+        "operationId": "setOrganizationStatus",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetOrganizationStatusParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
           }
         }
       }
@@ -2352,6 +2378,16 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/appointments"
+    },
+    "SetOrganizationStatusParams": {
+      "type": "object",
+      "properties": {
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
     },
     "SignInInput": {
       "type": "object",

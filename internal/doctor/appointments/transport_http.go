@@ -46,7 +46,7 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id} DOCTORS.Appointments setAppointmentStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/status DOCTORS.Appointments setAppointmentStatus
 //
 // # Set appointment status to - On Schedule/Cancelled
 //
@@ -65,7 +65,7 @@ func setAppointmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyAppointmentsHandler(endpoints.getManyAppointments, options...))
-	router.Methods(http.MethodPatch).Path("/{appt_id}").Handler(setAppointmentStatusHandler(endpoints.setAppointmentStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{appt_id}/status").Handler(setAppointmentStatusHandler(endpoints.setAppointmentStatus, options...))
 }
 
 func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {

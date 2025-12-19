@@ -19,6 +19,7 @@ type Service interface {
 	GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error)
 	UpdateOrganization(ctx context.Context, input UpdateOrganizationInput) error
 	DeleteOrganization(ctx context.Context, input DeleteOrganizationInput) error
+	SetOrganizationStatus(ctx context.Context, input SetOrganizationStatusInput) error
 }
 
 type service struct {
@@ -257,4 +258,33 @@ func (s *service) DeleteOrganization(ctx context.Context, input DeleteOrganizati
 	}
 
 	return s.organizations.Delete(ctx, domain.DeleteOrganizationInput{OrganizationID: input.OrganizationID})
+}
+
+// swagger:parameters setOrganizationStatus
+type setOrganizationStatusParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SetOrganizationStatusParams
+}
+
+// swagger:model
+type SetOrganizationStatusParams struct {
+	IsActive bool `json:"is_active"`
+}
+
+type SetOrganizationStatusInput struct {
+	OrganizationID string `json:"organization_id"`
+	IsActive       bool   `json:"is_active"`
+}
+
+func (s *service) SetOrganizationStatus(ctx context.Context, input SetOrganizationStatusInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	return s.organizations.UpdateStatus(ctx, domain.SetOrganizationStatusInput{
+		OrganizationID: input.OrganizationID,
+		IsActive:       input.IsActive,
+	})
 }
