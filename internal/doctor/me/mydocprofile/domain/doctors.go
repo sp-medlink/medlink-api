@@ -11,6 +11,8 @@ import (
 type DoctorsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorInput) error
 	GetOne(ctx context.Context, input GetDoctorInput) (*Doctor, error)
+	Update(ctx context.Context, input UpdateDoctorInput) error
+	Delete(ctx context.Context, input DeleteDoctorInput) error
 }
 
 // swagger:model MyProfileInfoForDoctor
@@ -33,6 +35,16 @@ type CreateDoctorInput struct {
 }
 
 type GetDoctorInput struct {
+	UserID string
+}
+
+type UpdateDoctorInput struct {
+	UserID     string
+	Education  string
+	Experience string
+}
+
+type DeleteDoctorInput struct {
 	UserID string
 }
 

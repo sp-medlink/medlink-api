@@ -261,6 +261,8 @@ func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentSt
 			return err
 		}
 
+		// TODO: set status accordingly for doctor_schedule(s), appointments (date & time - from current timestamp)
+
 		return nil
 	}); err != nil {
 		return err

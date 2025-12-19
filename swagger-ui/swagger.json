@@ -119,10 +119,32 @@
           "DOCTORS.Profile"
         ],
         "summary": "Get my doctor profile",
-        "operationId": "getProfile",
+        "operationId": "getProfileForDoctor",
         "responses": {
           "200": {
             "$ref": "#/responses/getProfileResponseForDoctor"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "DOCTORS.Profile"
+        ],
+        "summary": "Update my doctor profile",
+        "operationId": "updateProfileForDoctor",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateProfileInputForDoctor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
           }
         }
       },
@@ -131,17 +153,29 @@
           "DOCTORS.Profile"
         ],
         "summary": "Create a doctor profile for myself",
-        "operationId": "createProfile",
+        "operationId": "createProfileForDoctor",
         "parameters": [
           {
             "name": "Body",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/CreateProfileInput"
+              "$ref": "#/definitions/CreateProfileInputForDoctor"
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "DOCTORS.Profile"
+        ],
+        "summary": "Delete my doctor profile",
+        "operationId": "deleteProfile",
         "responses": {
           "200": {
             "description": ""
@@ -1457,7 +1491,7 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
-    "CreateProfileInput": {
+    "CreateProfileInputForDoctor": {
       "type": "object",
       "properties": {
         "education": {
@@ -1469,6 +1503,7 @@
           "x-go-name": "Experience"
         }
       },
+      "x-go-name": "CreateProfileInput",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
     },
     "CreateScheduleParams": {
@@ -1761,7 +1796,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -2842,6 +2877,21 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
+    },
+    "UpdateProfileInputForDoctor": {
+      "type": "object",
+      "properties": {
+        "education": {
+          "type": "string",
+          "x-go-name": "Education"
+        },
+        "experience": {
+          "type": "string",
+          "x-go-name": "Experience"
+        }
+      },
+      "x-go-name": "UpdateProfileInput",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
     },
     "UpdateScheduleParams": {
       "type": "object",

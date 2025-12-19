@@ -95,7 +95,7 @@ func updateUser(input domain.UpdateUserInput) squirrel.UpdateBuilder {
 }
 
 func (r *UsersRepositoryPg) Delete(ctx context.Context, input domain.DeleteUserInput) error {
-	err := pgxhelper.Delete(ctx, r.pg, deleteAppointment(input))
+	err := pgxhelper.Delete(ctx, r.pg, deleteUser(input))
 	if err != nil {
 		return err
 	}
@@ -103,7 +103,7 @@ func (r *UsersRepositoryPg) Delete(ctx context.Context, input domain.DeleteUserI
 	return nil
 }
 
-func deleteAppointment(input domain.DeleteUserInput) squirrel.DeleteBuilder {
+func deleteUser(input domain.DeleteUserInput) squirrel.DeleteBuilder {
 	return pgxhelper.Builder.
 		Delete("users").
 		Where(squirrel.Eq{"id": input.UserID})

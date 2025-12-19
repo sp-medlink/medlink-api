@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
@@ -69,4 +70,39 @@ func selectDoctor(input domain.GetDoctorInput) squirrel.SelectBuilder {
 	stmt = stmt.Where(squirrel.Eq{"d.user_id": input.UserID})
 
 	return stmt
+}
+
+func (r *DoctorsRepositoryPg) Update(ctx context.Context, input domain.UpdateDoctorInput) error {
+	err := pgxhelper.Update(ctx, r.pg, updateDoctor(input))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func updateDoctor(input domain.UpdateDoctorInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("doctors").
+		SetMap(squirrel.Eq{
+			"education":  input.Education,
+			"experience": input.Experience,
+			"updated_at": time.Now(),
+		}).
+		Where(squirrel.Eq{"user_id": input.UserID})
+}
+
+func (r *DoctorsRepositoryPg) Delete(ctx context.Context, input domain.DeleteDoctorInput) error {
+	err := pgxhelper.Delete(ctx, r.pg, deleteDoctor(input))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func deleteDoctor(input domain.DeleteDoctorInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("doctors").
+		Where(squirrel.Eq{"user_id": input.UserID})
 }

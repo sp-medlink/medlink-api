@@ -7,8 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	adapters2 "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/adapters"
-	domain2 "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -16,12 +16,14 @@ import (
 type Service interface {
 	CreateProfile(ctx context.Context, input CreateProfileInput) error
 	GetProfile(ctx context.Context) (*GetProfileResponse, error)
+	UpdateProfile(ctx context.Context, input UpdateProfileInput) error
+	DeleteProfile(ctx context.Context) error
 }
 
 type service struct {
 	pg         *pgxpool.Pool
-	doctors    domain2.DoctorsRepository
-	usersRoles domain2.UsersRolesRepository
+	doctors    domain.DoctorsRepository
+	usersRoles domain.UsersRolesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -40,19 +42,19 @@ type option func(*service)
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.pg = pg
-		d.doctors = adapters2.NewDoctorsRepositoryPg(pg)
-		d.usersRoles = adapters2.NewUsersRolesRepositoryPg(pg)
+		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
+		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
 	}
 }
 
-// swagger:parameters createProfile
+// swagger:parameters createProfileForDoctor
 type createProfileParams struct {
 	// in: body
 	// required: true
 	Body CreateProfileInput
 }
 
-// swagger:model
+// swagger:model CreateProfileInputForDoctor
 type CreateProfileInput struct {
 	Education  string `json:"education"`
 	Experience string `json:"experience"`
@@ -60,7 +62,7 @@ type CreateProfileInput struct {
 
 func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) error {
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		if err := s.doctors.Create(ctx, tx, domain2.CreateDoctorInput{
+		if err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
 			UserID:     auth.GetCurrentUser(ctx).ID,
 			Education:  input.Education,
 			Experience: input.Experience,
@@ -68,22 +70,22 @@ func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) e
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) {
 				if pgErr.Code == "23505" {
-					return domain2.ErrDocExists
+					return domain.ErrDocExists
 				}
 			}
 
 			return err
 		}
 
-		userRole, err := s.usersRoles.GetOne(ctx, tx, domain2.GetUserRoleInput{
+		userRole, err := s.usersRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
 			UserID: auth.GetCurrentUser(ctx).ID,
 			RoleID: 4,
 		})
-		if err != nil && !errors.Is(err, domain2.ErrUserRoleNotFound) {
+		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 			return err
 		}
 		if userRole == nil {
-			if err := s.usersRoles.Create(ctx, tx, domain2.CreateUserRoleInput{
+			if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 				UserID: auth.GetCurrentUser(ctx).ID,
 				RoleID: 4,
 			}); err != nil {
@@ -107,14 +109,49 @@ type getProfileResponseWrapper struct {
 
 // swagger:model GetProfileResponseForDoctor
 type GetProfileResponse struct {
-	Doctor *domain2.Doctor `json:"doctor"`
+	Doctor *domain.Doctor `json:"doctor"`
 }
 
 func (s *service) GetProfile(ctx context.Context) (*GetProfileResponse, error) {
-	doc, err := s.doctors.GetOne(ctx, domain2.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		return nil, err
 	}
 
 	return &GetProfileResponse{Doctor: doc}, nil
+}
+
+// swagger:parameters updateProfileForDoctor
+type updateProfileParams struct {
+	// in: body
+	// required: true
+	Body UpdateProfileInput
+}
+
+// swagger:model UpdateProfileInputForDoctor
+type UpdateProfileInput struct {
+	Education  string `json:"education"`
+	Experience string `json:"experience"`
+}
+
+func (s *service) UpdateProfile(ctx context.Context, input UpdateProfileInput) error {
+	_, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctors.Update(ctx, domain.UpdateDoctorInput{
+		UserID:     auth.GetCurrentUser(ctx).ID,
+		Education:  input.Education,
+		Experience: input.Experience,
+	})
+}
+
+func (s *service) DeleteProfile(ctx context.Context) error {
+	_, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctors.Delete(ctx, domain.DeleteDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
 }
