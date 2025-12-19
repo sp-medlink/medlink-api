@@ -45,7 +45,7 @@ func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 	)
 }
 
-// swagger:route GET /user/me/chats/{id} USERS.Chats getChat
+// swagger:route GET /user/me/chats/{chat_id} USERS.Chats getChat
 //
 // # Get info on one of my existing chats
 //
@@ -61,7 +61,7 @@ func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 	)
 }
 
-// swagger:route DELETE /user/me/chats/{id} USERS.Chats deleteChat
+// swagger:route DELETE /user/me/chats/{chat_id} USERS.Chats deleteChat
 //
 // # Delete one of my existing chats
 //
@@ -98,7 +98,7 @@ func decodeCreateChat(_ context.Context, r *http.Request) (interface{}, error) {
 func decodeGetChat(_ context.Context, r *http.Request) (interface{}, error) {
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err := uuid.Parse(chatId)
@@ -112,7 +112,7 @@ func decodeGetChat(_ context.Context, r *http.Request) (interface{}, error) {
 func decodeDeleteChat(_ context.Context, r *http.Request) (interface{}, error) {
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err := uuid.Parse(chatId)

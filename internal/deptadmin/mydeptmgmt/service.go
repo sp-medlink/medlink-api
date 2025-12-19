@@ -6,8 +6,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt/adapters"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts/adapters"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts/domain"
 )
 
 type Service interface {

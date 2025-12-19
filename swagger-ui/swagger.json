@@ -43,7 +43,7 @@
         }
       }
     },
-    "/organizations/{org_id}/departments/{dep_id}": {
+    "/organizations/{org_id}/departments/{dept_id}": {
       "get": {
         "tags": [
           "USERS.Departments"
@@ -57,7 +57,7 @@
         }
       }
     },
-    "/organizations/{org_id}/departments/{dep_id}/doctors": {
+    "/organizations/{org_id}/departments/{dept_id}/doctors": {
       "get": {
         "tags": [
           "USERS.Doctors"
@@ -71,7 +71,7 @@
         }
       }
     },
-    "/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}": {
+    "/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}": {
       "get": {
         "tags": [
           "USERS.Doctors"
@@ -85,7 +85,7 @@
         }
       }
     },
-    "/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/appointments": {
+    "/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments": {
       "get": {
         "tags": [
           "USERS.DoctorAppointments"
@@ -99,7 +99,7 @@
         }
       }
     },
-    "/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}/schedule": {
+    "/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule": {
       "get": {
         "tags": [
           "USERS.DoctorSchedule"
@@ -185,7 +185,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}": {
+    "/user/doctor/departments/{doc_dept_id}": {
       "get": {
         "tags": [
           "DOCTORS.Departments"
@@ -199,7 +199,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}/appointments": {
+    "/user/doctor/departments/{doc_dept_id}/appointments": {
       "get": {
         "tags": [
           "DOCTORS.Appointments"
@@ -213,7 +213,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}/appointments/{id}": {
+    "/user/doctor/departments/{doc_dept_id}/appointments/{appt_id}": {
       "get": {
         "tags": [
           "DOCTORS.Appointments"
@@ -249,7 +249,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}/chats": {
+    "/user/doctor/departments/{doc_dept_id}/chats": {
       "get": {
         "tags": [
           "DOCTORS.Chats"
@@ -263,7 +263,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}/chats/{id}": {
+    "/user/doctor/departments/{doc_dept_id}/chats/{chat_id}": {
       "get": {
         "tags": [
           "DOCTORS.Chats"
@@ -289,7 +289,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}/schedule": {
+    "/user/doctor/departments/{doc_dept_id}/schedule": {
       "get": {
         "tags": [
           "DOCTORS.Schedule"
@@ -325,7 +325,7 @@
         }
       }
     },
-    "/user/doctor/departments/{doc_dep_id}/schedule/{id}": {
+    "/user/doctor/departments/{doc_dept_id}/schedule/{schedule_id}": {
       "put": {
         "tags": [
           "DOCTORS.Schedule"
@@ -361,7 +361,7 @@
         }
       }
     },
-    "/user/doctor/users/{id}": {
+    "/user/doctor/users/{user_id}": {
       "get": {
         "tags": [
           "DOCTORS.Users"
@@ -449,7 +449,7 @@
         }
       }
     },
-    "/user/me/appointments/{id}": {
+    "/user/me/appointments/{appt_id}": {
       "get": {
         "tags": [
           "USERS.Appointments"
@@ -533,6 +533,32 @@
         }
       }
     },
+    "/user/me/chats/{chat_id}": {
+      "get": {
+        "tags": [
+          "USERS.Chats"
+        ],
+        "summary": "Get info on one of my existing chats",
+        "operationId": "getChat",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getChatResponseForUser"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "USERS.Chats"
+        ],
+        "summary": "Delete one of my existing chats",
+        "operationId": "deleteChat",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/me/chats/{chat_id}/messages": {
       "get": {
         "tags": [
@@ -569,7 +595,7 @@
         }
       }
     },
-    "/user/me/chats/{chat_id}/messages/{id}": {
+    "/user/me/chats/{chat_id}/messages/{msg_id}": {
       "put": {
         "tags": [
           "USERS.Chats.Messaging"
@@ -598,32 +624,6 @@
         ],
         "summary": "Delete a message in a chat",
         "operationId": "deleteChatMessage",
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/user/me/chats/{id}": {
-      "get": {
-        "tags": [
-          "USERS.Chats"
-        ],
-        "summary": "Get info on one of my existing chats",
-        "operationId": "getChat",
-        "responses": {
-          "200": {
-            "$ref": "#/responses/getChatResponseForUser"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "USERS.Chats"
-        ],
-        "summary": "Delete one of my existing chats",
-        "operationId": "deleteChat",
         "responses": {
           "200": {
             "description": ""
@@ -679,6 +679,40 @@
             "$ref": "#/responses/getOrganizationResponse"
           }
         }
+      },
+      "put": {
+        "tags": [
+          "ORG-ADMINS.Organizations"
+        ],
+        "summary": "Update one of my organizations",
+        "operationId": "updateOrganization",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateOrganizationParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ORG-ADMINS.Organizations"
+        ],
+        "summary": "Delete one of my organizations",
+        "operationId": "deleteOrganization",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
       }
     },
     "/user/org-admin/organizations/{org_id}/departments": {
@@ -717,7 +751,7 @@
         }
       }
     },
-    "/user/org-admin/organizations/{org_id}/departments/{dep_id}": {
+    "/user/org-admin/organizations/{org_id}/departments/{dept_id}": {
       "get": {
         "tags": [
           "ORG-ADMINS.Departments"
@@ -731,7 +765,7 @@
         }
       }
     },
-    "/user/org-admin/organizations/{org_id}/departments/{dep_id}/doctors": {
+    "/user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors": {
       "get": {
         "tags": [
           "ORG-ADMINS.Doctors"
@@ -745,7 +779,7 @@
         }
       }
     },
-    "/user/org-admin/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id}": {
+    "/user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}": {
       "get": {
         "tags": [
           "ORG-ADMINS.Doctors"
@@ -793,7 +827,7 @@
         "operationId": "connectChatWS",
         "responses": {
           "101": {
-            "$ref": "#/responses/chatWSUpdate"
+            "$ref": "#/responses/eventMessage"
           }
         }
       }
@@ -1139,7 +1173,7 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
     },
     "CreateDepartmentResponse": {
       "type": "object",
@@ -1149,7 +1183,7 @@
           "x-go-name": "DepartmentID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
     },
     "CreateDoctorDepartmentInput": {
       "type": "object",
@@ -1211,7 +1245,7 @@
           "x-go-name": "WorkingHours"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
     },
     "CreateOrganizationResponse": {
       "type": "object",
@@ -1221,7 +1255,7 @@
           "x-go-name": "OrganizationID"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
     },
     "CreateProfileInput": {
       "type": "object",
@@ -1295,7 +1329,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts/domain"
     },
     "DepartmentInfoForUser": {
       "type": "object",
@@ -1519,7 +1553,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -1700,7 +1734,7 @@
         }
       },
       "x-go-name": "GetDepartmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
     },
     "GetDepartmentResponseForUser": {
       "type": "object",
@@ -1743,7 +1777,7 @@
         }
       },
       "x-go-name": "GetDoctorDepartmentResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs"
     },
     "GetDoctorDepartmentResponseForUser": {
       "type": "object",
@@ -1822,7 +1856,7 @@
         }
       },
       "x-go-name": "GetManyDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdepts"
     },
     "GetManyDepartmentsResponseForUser": {
       "type": "object",
@@ -1864,7 +1898,7 @@
         }
       },
       "x-go-name": "GetManyDoctorDepartmentsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs"
     },
     "GetManyDoctorDepartmentsResponseForUser": {
       "type": "object",
@@ -1919,7 +1953,7 @@
         }
       },
       "x-go-name": "GetManyOrganizationsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
     },
     "GetManyScheduleResponseForDoctor": {
       "type": "object",
@@ -1943,7 +1977,7 @@
         }
       },
       "x-go-name": "GetOrganizationResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
     },
     "GetOrganizationResponseForUser": {
       "type": "object",
@@ -2174,9 +2208,12 @@
           "type": "string",
           "x-go-name": "Address"
         },
-        "admin_id": {
-          "type": "string",
-          "x-go-name": "AdminID"
+        "admins_id": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "AdminsID"
         },
         "avatar_path": {
           "type": "string",
@@ -2228,7 +2265,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt/domain"
     },
     "OrganizationInfoForUser": {
       "type": "object",
@@ -2438,6 +2475,40 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/chatmsg"
     },
+    "UpdateOrganizationParams": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "launch_date": {
+          "type": "string",
+          "x-go-name": "LaunchDate"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "uin": {
+          "type": "string",
+          "x-go-name": "UIN"
+        },
+        "working_hours": {
+          "type": "string",
+          "x-go-name": "WorkingHours"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt"
+    },
     "UpdateScheduleParams": {
       "type": "object",
       "properties": {
@@ -2517,12 +2588,6 @@
     }
   },
   "responses": {
-    "chatWSUpdate": {
-      "description": "",
-      "schema": {
-        "$ref": "#/definitions/EventMessage"
-      }
-    },
     "createAppointmentResponse": {
       "description": "",
       "schema": {
@@ -2551,6 +2616,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/CreateOrganizationResponse"
+      }
+    },
+    "eventMessage": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/EventMessage"
       }
     },
     "getAppointmentResponseForDoctor": {

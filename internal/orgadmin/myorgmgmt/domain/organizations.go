@@ -12,12 +12,14 @@ type OrganizationsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateOrganizationInput) (string, error)
 	GetOne(ctx context.Context, input GetOrganizationInput) (*Organization, error)
 	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*Organization, error)
+	Update(ctx context.Context, input UpdateOrganizationInput) error
+	Delete(ctx context.Context, input DeleteOrganizationInput) error
 }
 
 // swagger:model OrganizationInfoForOrgAdmin
 type Organization struct {
 	ID           string    `json:"id"`
-	AdminID      string    `json:"admin_id"`
+	AdminsID     []string  `json:"admins_id"`
 	AvatarPath   string    `json:"avatar_path"`
 	Name         string    `json:"name"`
 	UIN          string    `json:"uin"`
@@ -47,6 +49,21 @@ type GetOrganizationInput struct {
 
 type GetManyOrganizationsInput struct {
 	AdminID string
+}
+
+type UpdateOrganizationInput struct {
+	OrganizationID string
+	AvatarPath     string
+	Name           string
+	UIN            string
+	Address        string
+	PhoneNumber    string
+	LaunchDate     string
+	WorkingHours   string
+}
+
+type DeleteOrganizationInput struct {
+	OrganizationID string
 }
 
 var (

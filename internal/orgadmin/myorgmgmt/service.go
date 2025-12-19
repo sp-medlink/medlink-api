@@ -1,4 +1,4 @@
-package orgmgmt
+package myorgmgmt
 
 import (
 	"context"
@@ -7,8 +7,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/adapters"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/orgmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/myorgmgmt/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -17,6 +17,8 @@ type Service interface {
 	CreateOrganization(ctx context.Context, input CreateOrganizationInput) (*CreateOrganizationResponse, error)
 	GetOrganization(ctx context.Context, input GetOrganizationInput) (*GetOrganizationResponse, error)
 	GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error)
+	UpdateOrganization(ctx context.Context, input UpdateOrganizationInput) error
+	DeleteOrganization(ctx context.Context, input DeleteOrganizationInput) error
 }
 
 type service struct {
@@ -46,6 +48,25 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.orgsAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
 		d.userRoles = adapters.NewUserRolesRepositoryPg(pg)
 	}
+}
+
+type getOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return nil, err
+	}
+
+	for _, id := range org.AdminsID {
+		if id == auth.GetCurrentUser(ctx).ID {
+			return org, nil
+		}
+	}
+
+	return nil, domain.ErrOrgNotFound
 }
 
 // swagger:parameters createOrganization
@@ -150,13 +171,9 @@ type GetOrganizationResponse struct {
 }
 
 func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInput) (*GetOrganizationResponse, error) {
-	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
-	}
-
-	if org.AdminID != auth.GetCurrentUser(ctx).ID {
-		return nil, domain.ErrOrgNotFound
 	}
 
 	return &GetOrganizationResponse{Organization: org}, nil
@@ -180,4 +197,64 @@ func (s *service) GetManyOrganizations(ctx context.Context) (*GetManyOrganizatio
 	}
 
 	return &GetManyOrganizationsResponse{Organizations: orgs}, nil
+}
+
+// swagger:parameters updateOrganization
+type updateOrganizationParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateOrganizationParams
+}
+
+// swagger:model
+type UpdateOrganizationParams struct {
+	AvatarPath   string `json:"avatar_path"`
+	Name         string `json:"name"`
+	UIN          string `json:"uin"`
+	Address      string `json:"address"`
+	PhoneNumber  string `json:"phone_number"`
+	LaunchDate   string `json:"launch_date"`
+	WorkingHours string `json:"working_hours"`
+}
+
+type UpdateOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+	AvatarPath     string `json:"avatar_path"`
+	Name           string `json:"name"`
+	UIN            string `json:"uin"`
+	Address        string `json:"address"`
+	PhoneNumber    string `json:"phone_number"`
+	LaunchDate     string `json:"launch_date"`
+	WorkingHours   string `json:"working_hours"`
+}
+
+func (s *service) UpdateOrganization(ctx context.Context, input UpdateOrganizationInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	return s.organizations.Update(ctx, domain.UpdateOrganizationInput{
+		OrganizationID: input.OrganizationID,
+		AvatarPath:     input.AvatarPath,
+		Name:           input.Name,
+		UIN:            input.UIN,
+		Address:        input.Address,
+		PhoneNumber:    input.PhoneNumber,
+		LaunchDate:     input.LaunchDate,
+		WorkingHours:   input.WorkingHours,
+	})
+}
+
+type DeleteOrganizationInput struct {
+	OrganizationID string `json:"organization_id"`
+}
+
+func (s *service) DeleteOrganization(ctx context.Context, input DeleteOrganizationInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	return s.organizations.Delete(ctx, domain.DeleteOrganizationInput{OrganizationID: input.OrganizationID})
 }

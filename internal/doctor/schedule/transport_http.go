@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule createSchedule
+// swagger:route POST /user/doctor/departments/{doc_dept_id}/schedule DOCTORS.Schedule createSchedule
 //
 // # Create a schedule instance for myself in a department
 //
@@ -29,7 +29,7 @@ func createScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dep_id}/schedule DOCTORS.Schedule getManySchedule
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/schedule DOCTORS.Schedule getManySchedule
 //
 // # Get my schedule in a department
 //
@@ -45,7 +45,7 @@ func getManyScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// swagger:route PUT /user/doctor/departments/{doc_dep_id}/schedule/{id} DOCTORS.Schedule updateSchedule
+// swagger:route PUT /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id} DOCTORS.Schedule updateSchedule
 //
 // # Update a schedule instance in a department
 //
@@ -61,7 +61,7 @@ func updateScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route DELETE /user/doctor/departments/{doc_dep_id}/schedule/{id} DOCTORS.Schedule deleteSchedule
+// swagger:route DELETE /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id} DOCTORS.Schedule deleteSchedule
 //
 // # Delete a schedule instance in a department
 //
@@ -80,18 +80,18 @@ func deleteScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createScheduleHandler(endpoints.createSchedule, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyScheduleHandler(endpoints.getManySchedule, options...))
-	router.Methods(http.MethodPut).Path("/{id}").Handler(updateScheduleHandler(endpoints.updateSchedule, options...))
-	router.Methods(http.MethodDelete).Path("/{id}").Handler(deleteScheduleHandler(endpoints.deleteSchedule, options...))
+	router.Methods(http.MethodPut).Path("/{schedule_id}").Handler(updateScheduleHandler(endpoints.updateSchedule, options...))
+	router.Methods(http.MethodDelete).Path("/{schedule_id}").Handler(deleteScheduleHandler(endpoints.deleteSchedule, options...))
 	// TODO: set schedule status (active/inactive)
 }
 
 func decodeCreateDoctorSchedule(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
@@ -103,39 +103,39 @@ func decodeCreateDoctorSchedule(_ context.Context, r *http.Request) (interface{}
 	}
 	defer r.Body.Close()
 
-	input.DoctorDepartmentID = docDepId
+	input.DoctorDepartmentID = docDeptId
 
 	return input, nil
 }
 
 func decodeGetManySchedule(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetManyScheduleInput{DoctorDepartmentID: docDepId}, nil
+	return GetManyScheduleInput{DoctorDepartmentID: docDeptId}, nil
 }
 
 func decodeUpdateSchedule(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	scheduleId, ok := mux.Vars(r)["id"]
+	scheduleId, ok := mux.Vars(r)["schedule_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (schedule_id)")
 	}
 
 	_, err = uuid.Parse(scheduleId)
@@ -150,26 +150,26 @@ func decodeUpdateSchedule(_ context.Context, r *http.Request) (interface{}, erro
 	}
 	defer r.Body.Close()
 
-	input.DoctorDepartmentID = docDepId
+	input.DoctorDepartmentID = docDeptId
 	input.ScheduleID = scheduleId
 
 	return input, nil
 }
 
 func decodeDeleteSchedule(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	scheduleId, ok := mux.Vars(r)["id"]
+	scheduleId, ok := mux.Vars(r)["schedule_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (schedule_id)")
 	}
 
 	_, err = uuid.Parse(scheduleId)
@@ -179,6 +179,6 @@ func decodeDeleteSchedule(_ context.Context, r *http.Request) (interface{}, erro
 
 	return DeleteScheduleInput{
 		ScheduleID:         scheduleId,
-		DoctorDepartmentID: docDepId,
+		DoctorDepartmentID: docDeptId,
 	}, nil
 }

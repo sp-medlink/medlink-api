@@ -57,7 +57,7 @@ func (s *service) getAppointment(ctx context.Context, input getAppointmentInput)
 	}
 
 	if appt.UserID != input.UserID {
-		return nil, domain.ErrAppNotFound
+		return nil, domain.ErrApptNotFound
 	}
 
 	return appt, nil
@@ -95,7 +95,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 	}
 
 	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrInvalidAppAttempt
+		return nil, domain.ErrInvalidApptAttempt
 	}
 
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
@@ -108,7 +108,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) {
 			if pgErr.Code == "23505" {
-				return nil, domain.ErrAppExists
+				return nil, domain.ErrApptExists
 			}
 		}
 

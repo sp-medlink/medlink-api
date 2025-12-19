@@ -82,12 +82,12 @@ var upgrader = websocket.Upgrader{
 //
 // Responses:
 //
-//	101: chatWSUpdate
+//	101: eventMessage
 func ChatWSHandler(hub *Hub, s ChatService, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		chatId, ok := mux.Vars(r)["chat_id"]
 		if !ok {
-			http.Error(w, "Invalid request path parameter", http.StatusBadRequest)
+			http.Error(w, "Invalid path parameter (chat_id)", http.StatusBadRequest)
 			return
 		}
 

@@ -29,7 +29,7 @@ func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dep_id} DOCTORS.Departments getDoctorDepartment
+// swagger:route GET /user/doctor/departments/{doc_dept_id} DOCTORS.Departments getDoctorDepartment
 //
 // # Get info on a department I'm assigned to
 //
@@ -63,7 +63,7 @@ func getManyDoctorsDepartmentsHandler(endpoint endpoint.Endpoint, options ...kit
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createDoctorDepartmentHandler(endpoints.createDoctorDepartment, options...))
-	router.Methods(http.MethodGet).Path("/{id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
+	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorsDepartmentsHandler(endpoints.getManyDoctorsDepartments, options...))
 	// TODO:
 	// 1) update doctor-department
@@ -83,15 +83,15 @@ func decodeCreateDoctorDepartment(_ context.Context, r *http.Request) (interface
 }
 
 func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetDoctorDepartmentInput{DoctorDepartmentID: docDepId}, nil
+	return GetDoctorDepartmentInput{DoctorDepartmentID: docDeptId}, nil
 }

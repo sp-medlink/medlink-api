@@ -1,4 +1,4 @@
-package deptmgmt
+package myorgdepts
 
 import (
 	"context"
@@ -28,7 +28,7 @@ func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dep_id} ORG-ADMINS.Departments getDepartment
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMINS.Departments getDepartment
 //
 // # Get info on a department of one of my organizations
 //
@@ -62,19 +62,18 @@ func getManyDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createDepartmentHandler(endpoints.createDepartment, options...))
-	router.Methods(http.MethodGet).Path("/{id}").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
+	router.Methods(http.MethodGet).Path("/{dept_id}").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDepartmentsHandler(endpoints.getManyDepartments, options...))
 	// TODO: HIGH PRIORITY
 	// 1) update department
 	// 2) delete department
 	// 3) set department status (active/inactive)
-	// 4) set department admin
 }
 
 func decodeCreateDepartment(_ context.Context, r *http.Request) (interface{}, error) {
 	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
 	_, err := uuid.Parse(orgId)
@@ -97,7 +96,7 @@ func decodeCreateDepartment(_ context.Context, r *http.Request) (interface{}, er
 func decodeGetDepartment(_ context.Context, r *http.Request) (interface{}, error) {
 	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
 	_, err := uuid.Parse(orgId)
@@ -105,26 +104,26 @@ func decodeGetDepartment(_ context.Context, r *http.Request) (interface{}, error
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["id"]
+	deptId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
-	_, err = uuid.Parse(depId)
+	_, err = uuid.Parse(deptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
 	return GetDepartmentInput{
 		OrganizationID: orgId,
-		DepartmentID:   depId,
+		DepartmentID:   deptId,
 	}, nil
 }
 
 func decodeGetManyDepartments(_ context.Context, r *http.Request) (interface{}, error) {
 	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
 	_, err := uuid.Parse(orgId)

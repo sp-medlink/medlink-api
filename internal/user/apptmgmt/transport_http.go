@@ -29,7 +29,7 @@ func createAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
-// swagger:route GET /user/me/appointments/{id} USERS.Appointments getAppointment
+// swagger:route GET /user/me/appointments/{appt_id} USERS.Appointments getAppointment
 //
 // # Get info on an appointment
 //
@@ -61,7 +61,7 @@ func getAppointmentsHistoryHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route PUT /user/me/appointments/{id} USERS.Appointments updateAppointment
+// swagger:route PUT /user/me/appointments/{appt_id} USERS.Appointments updateAppointment
 //
 // # Update an appointment
 //
@@ -77,7 +77,7 @@ func updateAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
-// swagger:route DELETE /user/me/appointments/{id} USERS.Appointments deleteAppointment
+// swagger:route DELETE /user/me/appointments/{appt_id} USERS.Appointments deleteAppointment
 //
 // # Delete an appointment
 //
@@ -95,10 +95,10 @@ func deleteAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createAppointmentHandler(endpoints.createAppointment, options...))
-	router.Methods(http.MethodGet).Path("/{id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
+	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getAppointmentsHistoryHandler(endpoints.getAppointmentsHistory, options...))
-	router.Methods(http.MethodPut).Path("/{id}").Handler(updateAppointmentHandler(endpoints.updateAppointment, options...))
-	router.Methods(http.MethodDelete).Path("/{id}").Handler(deleteAppointmentHandler(endpoints.deleteAppointment, options...))
+	router.Methods(http.MethodPut).Path("/{appt_id}").Handler(updateAppointmentHandler(endpoints.updateAppointment, options...))
+	router.Methods(http.MethodDelete).Path("/{appt_id}").Handler(deleteAppointmentHandler(endpoints.deleteAppointment, options...))
 }
 
 func decodeCreateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
@@ -113,9 +113,9 @@ func decodeCreateAppointment(_ context.Context, r *http.Request) (interface{}, e
 }
 
 func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {
-	apptId, ok := mux.Vars(r)["id"]
+	apptId, ok := mux.Vars(r)["appt_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
 	}
 
 	_, err := uuid.Parse(apptId)
@@ -127,9 +127,9 @@ func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, erro
 }
 
 func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
-	apptId, ok := mux.Vars(r)["id"]
+	apptId, ok := mux.Vars(r)["appt_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
 	}
 
 	_, err := uuid.Parse(apptId)
@@ -150,9 +150,9 @@ func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, e
 }
 
 func decodeDeleteAppointment(_ context.Context, r *http.Request) (interface{}, error) {
-	apptId, ok := mux.Vars(r)["id"]
+	apptId, ok := mux.Vars(r)["appt_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
 	}
 
 	_, err := uuid.Parse(apptId)

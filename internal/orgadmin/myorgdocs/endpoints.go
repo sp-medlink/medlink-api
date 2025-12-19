@@ -1,4 +1,4 @@
-package deptdocs
+package myorgdocs
 
 import (
 	"context"
@@ -14,8 +14,8 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getDoctorDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.deptdocs.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
-		getManyDoctorDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.deptdocs.getManyDoctorDepartments"))(newEndpointGetManyDoctorDepartments(s)),
+		getDoctorDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.myorgdocs.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
+		getManyDoctorDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.myorgdocs.getManyDoctorDepartments"))(newEndpointGetManyDoctorDepartments(s)),
 	}
 }
 

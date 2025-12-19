@@ -49,7 +49,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
 	depId, ok := mux.Vars(r)["dep_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter")
 	}
 
 	_, err := uuid.Parse(depId)
@@ -59,7 +59,7 @@ func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{},
 
 	docDepId, ok := mux.Vars(r)["doc_dep_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter")
 	}
 
 	_, err = uuid.Parse(docDepId)
@@ -76,7 +76,7 @@ func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{},
 func decodeGetManyDoctorDepartments(_ context.Context, r *http.Request) (interface{}, error) {
 	depId, ok := mux.Vars(r)["dep_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter")
 	}
 
 	_, err := uuid.Parse(depId)
@@ -92,7 +92,7 @@ func decodeGetManyDoctorDepartments(_ context.Context, r *http.Request) (interfa
 func decodeRemoveDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
 	depId, ok := mux.Vars(r)["dep_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter")
 	}
 
 	_, err := uuid.Parse(depId)
@@ -102,7 +102,7 @@ func decodeRemoveDoctorDepartment(_ context.Context, r *http.Request) (interface
 
 	docDepId, ok := mux.Vars(r)["doc_dep_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter")
 	}
 
 	_, err = uuid.Parse(docDepId)

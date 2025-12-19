@@ -7,7 +7,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/chatmsg/domain"
 )
 
-// swagger:response chatWSUpdate
+// swagger:response eventMessage
 type eventWrapper struct {
 	// in: body
 	Body EventMessage

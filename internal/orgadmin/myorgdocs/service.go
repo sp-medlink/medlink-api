@@ -1,11 +1,11 @@
-package deptdocs
+package myorgdocs
 
 import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs/adapters"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/deptdocs/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs/adapters"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/myorgdocs/domain"
 )
 
 type Service interface {

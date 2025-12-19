@@ -45,14 +45,14 @@ func getManyOrganizationsHandler(endpoint endpoint.Endpoint, options ...kithttp.
 }
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/{id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
+	router.Methods(http.MethodGet).Path("/{org_id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
 }
 
 func decodeGetOrganization(_ context.Context, r *http.Request) (interface{}, error) {
-	orgId, ok := mux.Vars(r)["id"]
+	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
 	_, err := uuid.Parse(orgId)

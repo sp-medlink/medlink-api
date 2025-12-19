@@ -33,5 +33,5 @@ type GetManyAppointmentsInput struct {
 }
 
 var (
-	ErrAppNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrApptNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
 )

@@ -11,7 +11,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /user/doctor/users/{id} DOCTORS.Users getUser
+// swagger:route GET /user/doctor/users/{user_id} DOCTORS.Users getUser
 //
 // # Get info on a user (patient)
 //
@@ -28,13 +28,13 @@ func getUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 }
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/{id}").Handler(getUserHandler(endpoints.getUser, options...))
+	router.Methods(http.MethodGet).Path("/{user_id}").Handler(getUserHandler(endpoints.getUser, options...))
 }
 
 func decodeGetUser(_ context.Context, r *http.Request) (interface{}, error) {
-	userId, ok := mux.Vars(r)["id"]
+	userId, ok := mux.Vars(r)["user_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (user_id)")
 	}
 
 	_, err := uuid.Parse(userId)

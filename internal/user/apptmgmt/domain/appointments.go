@@ -61,7 +61,7 @@ type DeleteAppointmentInput struct {
 }
 
 var (
-	ErrAppExists         = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
-	ErrAppNotFound       = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
-	ErrInvalidAppAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to book appointment with themselves")
+	ErrApptExists         = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
+	ErrApptNotFound       = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrInvalidApptAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to book appointment with themselves")
 )

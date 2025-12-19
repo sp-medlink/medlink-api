@@ -22,7 +22,7 @@ func createChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dep_id}/chats DOCTORS.Chats getManyChats
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/chats DOCTORS.Chats getManyChats
 //
 // # Get all my existing chats
 //
@@ -38,7 +38,7 @@ func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dep_id}/chats/{id} DOCTORS.Chats getChat
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/chats/{chat_id} DOCTORS.Chats getChat
 //
 // # Get info on one of my existing chats
 //
@@ -54,7 +54,7 @@ func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 	)
 }
 
-// swagger:route DELETE /user/doctor/departments/{doc_dep_id}/chats/{id} DOCTORS.Chats deleteChat
+// swagger:route DELETE /user/doctor/departments/{doc_dept_id}/chats/{chat_id} DOCTORS.Chats deleteChat
 //
 // # Delete one of my existing chats
 //
@@ -78,12 +78,12 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 }
 
 func decodeCreateChat(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
@@ -95,25 +95,25 @@ func decodeCreateChat(_ context.Context, r *http.Request) (interface{}, error) {
 	}
 	defer r.Body.Close()
 
-	input.DoctorDepartmentID = docDepId
+	input.DoctorDepartmentID = docDeptId
 
 	return input, nil
 }
 
 func decodeGetChat(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err = uuid.Parse(chatId)
@@ -122,39 +122,39 @@ func decodeGetChat(_ context.Context, r *http.Request) (interface{}, error) {
 	}
 
 	return GetChatInput{
-		DoctorDepartmentID: docDepId,
+		DoctorDepartmentID: docDeptId,
 		ChatID:             chatId,
 	}, nil
 }
 
 func decodeGetManyChats(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetManyChatsInput{DoctorDepartmentID: docDepId}, nil
+	return GetManyChatsInput{DoctorDepartmentID: docDeptId}, nil
 }
 
 func decodeDeleteChat(_ context.Context, r *http.Request) (interface{}, error) {
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err := uuid.Parse(docDepId)
+	_, err := uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err = uuid.Parse(chatId)
@@ -163,7 +163,7 @@ func decodeDeleteChat(_ context.Context, r *http.Request) (interface{}, error) {
 	}
 
 	return DeleteChatInput{
-		DoctorDepartmentID: docDepId,
+		DoctorDepartmentID: docDeptId,
 		ChatID:             chatId,
 	}, nil
 }

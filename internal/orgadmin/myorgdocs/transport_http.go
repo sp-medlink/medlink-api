@@ -1,4 +1,4 @@
-package deptdocs
+package myorgdocs
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dep_id}/doctors/{doc_dep_id} ORG-ADMINS.Doctors getDoctor
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id} ORG-ADMINS.Doctors getDoctor
 //
 // # Get info on a doctor of a department of one of my organizations
 //
@@ -27,7 +27,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dep_id}/doctors ORG-ADMINS.Doctors getManyDoctors
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors ORG-ADMINS.Doctors getManyDoctors
 //
 // # Get all doctors of a department of one of my organizations
 //
@@ -44,14 +44,14 @@ func getManyDoctorDepartmentsHandler(endpoint endpoint.Endpoint, options ...kith
 }
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("/{doc_dep_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
+	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorDepartmentsHandler(endpoints.getManyDoctorDepartments, options...))
 }
 
 func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
 	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
 	_, err := uuid.Parse(orgId)
@@ -59,9 +59,9 @@ func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{},
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["dep_id"]
+	depId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
 	_, err = uuid.Parse(depId)
@@ -69,9 +69,9 @@ func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{},
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	docDepId, ok := mux.Vars(r)["doc_dep_id"]
+	docDepId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
 	_, err = uuid.Parse(docDepId)
@@ -89,7 +89,7 @@ func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{},
 func decodeGetManyDoctorDepartments(_ context.Context, r *http.Request) (interface{}, error) {
 	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
 	_, err := uuid.Parse(orgId)
@@ -97,9 +97,9 @@ func decodeGetManyDoctorDepartments(_ context.Context, r *http.Request) (interfa
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["dep_id"]
+	depId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
 	_, err = uuid.Parse(depId)

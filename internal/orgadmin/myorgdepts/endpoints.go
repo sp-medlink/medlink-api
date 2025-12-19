@@ -1,4 +1,4 @@
-package deptmgmt
+package myorgdepts
 
 import (
 	"context"
@@ -15,9 +15,9 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createDepartment:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.deptmgmt.createDepartment"))(newEndpointCreateDepartment(s)),
-		getDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.deptmgmt.getDepartment"))(newEndpointGetDepartment(s)),
-		getManyDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.deptmgmt.getManyDepartments"))(newEndpointGetManyDepartments(s)),
+		createDepartment:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.myorgdepts.createDepartment"))(newEndpointCreateDepartment(s)),
+		getDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.myorgdepts.getDepartment"))(newEndpointGetDepartment(s)),
+		getManyDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.myorgdepts.getManyDepartments"))(newEndpointGetManyDepartments(s)),
 	}
 }
 

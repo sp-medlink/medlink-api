@@ -45,7 +45,7 @@ func getManyChatMessagesHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route PUT /user/me/chats/{chat_id}/messages/{id} USERS.Chats.Messaging updateChatMessage
+// swagger:route PUT /user/me/chats/{chat_id}/messages/{msg_id} USERS.Chats.Messaging updateChatMessage
 //
 // # Update a message in a chat
 //
@@ -61,7 +61,7 @@ func updateChatMessageHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
-// swagger:route DELETE /user/me/chats/{chat_id}/messages/{id} USERS.Chats.Messaging deleteChatMessage
+// swagger:route DELETE /user/me/chats/{chat_id}/messages/{msg_id} USERS.Chats.Messaging deleteChatMessage
 //
 // # Delete a message in a chat
 //
@@ -80,14 +80,14 @@ func deleteChatMessageHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(sendChatMessageHandler(endpoints.sendChatMessage, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyChatMessagesHandler(endpoints.getManyChatMessages, options...))
-	router.Methods(http.MethodPut).Path("/{id}").Handler(updateChatMessageHandler(endpoints.updateChatMessage, options...))
-	router.Methods(http.MethodDelete).Path("/{id}").Handler(deleteChatMessageHandler(endpoints.deleteChatMessage, options...))
+	router.Methods(http.MethodPut).Path("/{msg_id}").Handler(updateChatMessageHandler(endpoints.updateChatMessage, options...))
+	router.Methods(http.MethodDelete).Path("/{msg_id}").Handler(deleteChatMessageHandler(endpoints.deleteChatMessage, options...))
 }
 
 func decodeSendChatMessage(_ context.Context, r *http.Request) (interface{}, error) {
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err := uuid.Parse(chatId)
@@ -110,7 +110,7 @@ func decodeSendChatMessage(_ context.Context, r *http.Request) (interface{}, err
 func decodeGetManyChatMessages(_ context.Context, r *http.Request) (interface{}, error) {
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err := uuid.Parse(chatId)
@@ -124,7 +124,7 @@ func decodeGetManyChatMessages(_ context.Context, r *http.Request) (interface{},
 func decodeUpdateChatMessage(_ context.Context, r *http.Request) (interface{}, error) {
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err := uuid.Parse(chatId)
@@ -132,9 +132,9 @@ func decodeUpdateChatMessage(_ context.Context, r *http.Request) (interface{}, e
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	msgId, ok := mux.Vars(r)["id"]
+	msgId, ok := mux.Vars(r)["msg_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (msg_id)")
 	}
 
 	_, err = uuid.Parse(msgId)
@@ -158,7 +158,7 @@ func decodeUpdateChatMessage(_ context.Context, r *http.Request) (interface{}, e
 func decodeDeleteChatMessage(_ context.Context, r *http.Request) (interface{}, error) {
 	chatId, ok := mux.Vars(r)["chat_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (chat_id)")
 	}
 
 	_, err := uuid.Parse(chatId)
@@ -166,9 +166,9 @@ func decodeDeleteChatMessage(_ context.Context, r *http.Request) (interface{}, e
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	msgId, ok := mux.Vars(r)["id"]
+	msgId, ok := mux.Vars(r)["msg_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request path parameter")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (msg_id)")
 	}
 
 	_, err = uuid.Parse(msgId)

@@ -74,7 +74,7 @@ func (s *service) getAppointment(ctx context.Context, input getAppointmentInput)
 	}
 
 	if appt.DoctorDepartmentID != input.DoctorDepartmentID {
-		return nil, domain.ErrAppNotFound
+		return nil, domain.ErrApptNotFound
 	}
 
 	return appt, nil
