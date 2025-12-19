@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -64,4 +65,46 @@ func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
 	stmt = pgxhelper.SelectWhereEq(stmt, "u.id", input.UserID)
 
 	return stmt
+}
+
+func (r *UsersRepositoryPg) Update(ctx context.Context, input domain.UpdateUserInput) error {
+	err := pgxhelper.Update(ctx, r.pg, updateUser(input))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func updateUser(input domain.UpdateUserInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("users").
+		SetMap(squirrel.Eq{
+			"avatar_path":  input.AvatarPath,
+			"first_name":   input.FirstName,
+			"last_name":    input.LastName,
+			"iin":          input.IIN,
+			"phone_number": input.PhoneNumber,
+			"email":        input.Email,
+			"birth_date":   input.BirthDate,
+			"gender":       input.Gender,
+			"address":      input.Address,
+			"updated_at":   time.Now(),
+		}).
+		Where(squirrel.Eq{"id": input.UserID})
+}
+
+func (r *UsersRepositoryPg) Delete(ctx context.Context, input domain.DeleteUserInput) error {
+	err := pgxhelper.Delete(ctx, r.pg, deleteAppointment(input))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func deleteAppointment(input domain.DeleteUserInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("users").
+		Where(squirrel.Eq{"id": input.UserID})
 }

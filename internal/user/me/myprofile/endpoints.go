@@ -8,17 +8,33 @@ import (
 )
 
 type endpoints struct {
-	getPersonalProfile endpoint.Endpoint
+	getProfile    endpoint.Endpoint
+	updateProfile endpoint.Endpoint
+	deleteProfile endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getPersonalProfile: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myprofile.getPersonalProfile"))(newEndpointGetPersonalProfile(s)),
+		getProfile:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myprofile.getProfile"))(newEndpointGetProfile(s)),
+		updateProfile: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myprofile.updateProfile"))(newEndpointUpdateProfile(s)),
+		deleteProfile: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myprofile.deleteProfile"))(newEndpointDeleteProfile(s)),
 	}
 }
 
-func newEndpointGetPersonalProfile(s Service) endpoint.Endpoint {
+func newEndpointGetProfile(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return s.GetProfile(ctx)
+	}
+}
+
+func newEndpointUpdateProfile(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.UpdateProfile(ctx, request.(UpdateProfileInput))
+	}
+}
+
+func newEndpointDeleteProfile(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.DeleteProfile(ctx)
 	}
 }

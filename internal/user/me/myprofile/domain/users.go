@@ -9,6 +9,8 @@ import (
 
 type UsersRepository interface {
 	GetOne(ctx context.Context, input GetUserInput) (*User, error)
+	Update(ctx context.Context, input UpdateUserInput) error
+	Delete(ctx context.Context, input DeleteUserInput) error
 }
 
 // swagger:model MyProfileInfoForUser
@@ -29,6 +31,23 @@ type User struct {
 }
 
 type GetUserInput struct {
+	UserID string
+}
+
+type UpdateUserInput struct {
+	UserID      string
+	AvatarPath  string
+	FirstName   string
+	LastName    string
+	IIN         string
+	PhoneNumber string
+	Email       string
+	BirthDate   string
+	Gender      string
+	Address     string
+}
+
+type DeleteUserInput struct {
 	UserID string
 }
 

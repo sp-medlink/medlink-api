@@ -413,6 +413,40 @@
             "$ref": "#/responses/getProfileResponseForUser"
           }
         }
+      },
+      "put": {
+        "tags": [
+          "USERS.Profile"
+        ],
+        "summary": "Update my user profile",
+        "operationId": "updateProfile",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateProfileInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "USERS.Profile"
+        ],
+        "summary": "Delete my user profile",
+        "operationId": "deleteProfile",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
       }
     },
     "/user/me/appointments": {
@@ -1637,7 +1671,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -2626,6 +2660,52 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
+    },
+    "UpdateProfileInput": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "birth_date": {
+          "type": "string",
+          "x-go-name": "BirthDate"
+        },
+        "email": {
+          "type": "string",
+          "x-go-name": "Email"
+        },
+        "first_name": {
+          "type": "string",
+          "x-go-name": "FirstName"
+        },
+        "gender": {
+          "type": "string",
+          "x-go-name": "Gender"
+        },
+        "iin": {
+          "type": "string",
+          "x-go-name": "IIN"
+        },
+        "last_name": {
+          "type": "string",
+          "x-go-name": "LastName"
+        },
+        "password": {
+          "type": "string",
+          "x-go-name": "Password"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
     },
     "UpdateScheduleParams": {
       "type": "object",
