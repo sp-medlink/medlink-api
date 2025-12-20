@@ -88,7 +88,7 @@
     "/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments": {
       "get": {
         "tags": [
-          "USERS.DoctorAppointments"
+          "USERS.Doctors.Appointments"
         ],
         "summary": "Get all appointments of a doctor from today",
         "operationId": "getDoctorAppointmentsFromToday",
@@ -102,13 +102,167 @@
     "/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule": {
       "get": {
         "tags": [
-          "USERS.DoctorSchedule"
+          "USERS.Doctors.Schedule"
         ],
         "summary": "Get schedule of a doctor",
         "operationId": "getManyDoctorsSchedule",
         "responses": {
           "200": {
             "$ref": "#/responses/getManyDoctorsScheduleResponse"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{doc_dept_id}": {
+      "get": {
+        "tags": [
+          "DEPT-ADMINS.Departments"
+        ],
+        "summary": "Get info on a department",
+        "operationId": "getDepartmentForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDepartmentResponseForDeptAdmin"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "DEPT-ADMINS.Departments"
+        ],
+        "summary": "Update info of a department",
+        "operationId": "updateDepartmentForDeptAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDepartmentParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{doc_dept_id}/status": {
+      "patch": {
+        "tags": [
+          "DEPT-ADMINS.Departments"
+        ],
+        "summary": "Set status for a department - Active/Inactive",
+        "operationId": "setDepartmentStatusForDeptAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetDepartmentStatusParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{my_doc_dept_id}/doctors": {
+      "get": {
+        "tags": [
+          "DEPT-ADMINS.Doctors"
+        ],
+        "summary": "Get all doctors of a department",
+        "operationId": "getManyDoctorsForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDoctorDepartmentsResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}": {
+      "get": {
+        "tags": [
+          "DEPT-ADMINS.Doctors"
+        ],
+        "summary": "Get info on a doctor of a department",
+        "operationId": "getDoctorForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDoctorDepartmentResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/appointments": {
+      "get": {
+        "tags": [
+          "DEPT-ADMINS.Doctors.Appointments"
+        ],
+        "summary": "Get all appointments of a doctor",
+        "operationId": "getManyAppointmentsForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyAppointmentsResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/appointments/{appt_id}": {
+      "get": {
+        "tags": [
+          "DEPT-ADMINS.Doctors.Appointments"
+        ],
+        "summary": "Get info on an appointment",
+        "operationId": "getAppointmentForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getAppointmentResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/schedule": {
+      "get": {
+        "tags": [
+          "DEPT-ADMINS.Doctors.Schedule"
+        ],
+        "summary": "Get schedule of a doctor in a department",
+        "operationId": "getManyScheduleForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyScheduleResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/status": {
+      "patch": {
+        "tags": [
+          "DEPT-ADMINS.Doctors"
+        ],
+        "summary": "Set status of a doctor in a department - Active/Inactive",
+        "operationId": "setDoctorDepartmentActiveStatusForDeptAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetDoctorDepartmentActiveStatusParamsForDeptAdmin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
           }
         }
       }
@@ -352,66 +506,6 @@
         ],
         "summary": "Delete one of my existing chats",
         "operationId": "deleteChat",
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/user/doctor/departments/{doc_dept_id}/department": {
-      "get": {
-        "tags": [
-          "DEPT-ADMINS.Departments"
-        ],
-        "summary": "Get info on a department",
-        "operationId": "getDepartmentForDeptAdmin",
-        "responses": {
-          "200": {
-            "$ref": "#/responses/getDepartmentResponseForDeptAdmin"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "DEPT-ADMINS.Departments"
-        ],
-        "summary": "Update info of a department",
-        "operationId": "updateDepartmentForDeptAdmin",
-        "parameters": [
-          {
-            "name": "Body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/UpdateDepartmentParams"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/user/doctor/departments/{doc_dept_id}/department/status": {
-      "patch": {
-        "tags": [
-          "DEPT-ADMINS.Departments"
-        ],
-        "summary": "Set status for a department - Active/Inactive",
-        "operationId": "setDepartmentStatusForDeptAdmin",
-        "parameters": [
-          {
-            "name": "Body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/SetDepartmentStatusParams"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": ""
@@ -1142,6 +1236,77 @@
     }
   },
   "definitions": {
+    "AppointmentInfoForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "Date"
+        },
+        "doctor_avatar_path": {
+          "type": "string",
+          "x-go-name": "DoctorAvatarPath"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_first_name": {
+          "type": "string",
+          "x-go-name": "DoctorFirstName"
+        },
+        "doctor_id": {
+          "type": "string",
+          "x-go-name": "DoctorID"
+        },
+        "doctor_last_name": {
+          "type": "string",
+          "x-go-name": "DoctorLastName"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_on_schedule": {
+          "type": "boolean",
+          "x-go-name": "IsOnSchedule"
+        },
+        "patient_avatar_path": {
+          "type": "string",
+          "x-go-name": "PatientAvatarPath"
+        },
+        "patient_first_name": {
+          "type": "string",
+          "x-go-name": "PatientFirstName"
+        },
+        "patient_id": {
+          "type": "string",
+          "x-go-name": "PatientID"
+        },
+        "patient_last_name": {
+          "type": "string",
+          "x-go-name": "PatientLastName"
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "Time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "Appointment",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts/domain"
+    },
     "AppointmentInfoForDoctor": {
       "type": "object",
       "properties": {
@@ -1807,6 +1972,88 @@
       "x-go-name": "Appointment",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docappts/domain"
     },
+    "DoctorDepartmentInfoForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "department_id": {
+          "type": "string",
+          "x-go-name": "DepartmentID"
+        },
+        "department_is_active": {
+          "type": "boolean",
+          "x-go-name": "DepartmentIsActive"
+        },
+        "department_name": {
+          "type": "string",
+          "x-go-name": "DepartmentName"
+        },
+        "description": {
+          "type": "string",
+          "x-go-name": "Description"
+        },
+        "doctor_avatar_path": {
+          "type": "string",
+          "x-go-name": "DoctorAvatarPath"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_first_name": {
+          "type": "string",
+          "x-go-name": "DoctorFirstName"
+        },
+        "doctor_id": {
+          "type": "string",
+          "x-go-name": "DoctorID"
+        },
+        "doctor_last_name": {
+          "type": "string",
+          "x-go-name": "DoctorLastName"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "is_dept_admin": {
+          "type": "boolean",
+          "x-go-name": "IsDeptAdmin"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        },
+        "organization_is_active": {
+          "type": "boolean",
+          "x-go-name": "OrganizationIsActive"
+        },
+        "organization_name": {
+          "type": "string",
+          "x-go-name": "OrganizationName"
+        },
+        "position": {
+          "type": "string",
+          "x-go-name": "Position"
+        },
+        "rating": {
+          "type": "number",
+          "format": "double",
+          "x-go-name": "Rating"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "DoctorDepartment",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs/domain"
+    },
     "DoctorDepartmentInfoForDoctor": {
       "type": "object",
       "properties": {
@@ -2052,6 +2299,50 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docschedule/domain"
     },
+    "DoctorScheduleInfoForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "doctor_department_id": {
+          "type": "string",
+          "x-go-name": "DoctorDepartmentID"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "EndTime"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "StartTime"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "weekday": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "Weekday"
+        }
+      },
+      "x-go-name": "Schedule",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocschedule/domain"
+    },
     "EventMessage": {
       "type": "object",
       "properties": {
@@ -2064,6 +2355,16 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
+    },
+    "GetAppointmentResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "appointment": {
+          "$ref": "#/definitions/AppointmentInfoForDeptAdmin"
+        }
+      },
+      "x-go-name": "GetAppointmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts"
     },
     "GetAppointmentResponseForDoctor": {
       "type": "object",
@@ -2161,6 +2462,16 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docappts"
     },
+    "GetDoctorDepartmentResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "doctor_department": {
+          "$ref": "#/definitions/DoctorDepartmentInfoForDeptAdmin"
+        }
+      },
+      "x-go-name": "GetDoctorDepartmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
+    },
     "GetDoctorDepartmentResponseForDoctor": {
       "type": "object",
       "properties": {
@@ -2190,6 +2501,20 @@
       },
       "x-go-name": "GetDoctorDepartmentResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/doctors"
+    },
+    "GetManyAppointmentsResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "appointments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AppointmentInfoForDeptAdmin"
+          },
+          "x-go-name": "Appointments"
+        }
+      },
+      "x-go-name": "GetManyAppointmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts"
     },
     "GetManyAppointmentsResponseForDoctor": {
       "type": "object",
@@ -2274,6 +2599,20 @@
       "x-go-name": "GetManyDepartmentsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
     },
+    "GetManyDoctorDepartmentsResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "doctor_departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorDepartmentInfoForDeptAdmin"
+          },
+          "x-go-name": "DoctorDepartments"
+        }
+      },
+      "x-go-name": "GetManyDoctorDepartmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
+    },
     "GetManyDoctorDepartmentsResponseForDoctor": {
       "type": "object",
       "properties": {
@@ -2356,6 +2695,20 @@
       },
       "x-go-name": "GetManyOrganizationsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
+    },
+    "GetManyScheduleResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorScheduleInfoForDeptAdmin"
+          },
+          "x-go-name": "DoctorsSchedule"
+        }
+      },
+      "x-go-name": "GetManyScheduleResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocschedule"
     },
     "GetManyScheduleResponseForDoctor": {
       "type": "object",
@@ -2768,7 +3121,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "SetDoctorDepartmentActiveStatusParams": {
       "type": "object",
@@ -2779,6 +3132,17 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+    },
+    "SetDoctorDepartmentActiveStatusParamsForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        }
+      },
+      "x-go-name": "SetDoctorDepartmentActiveStatusParams",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
     },
     "SetDoctorDepartmentAdminStatusParams": {
       "type": "object",
@@ -2944,7 +3308,7 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
     },
     "UpdateDoctorDepartmentParams": {
       "type": "object",
@@ -3170,6 +3534,12 @@
         "$ref": "#/definitions/EventMessage"
       }
     },
+    "getAppointmentResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetAppointmentResponseForDeptAdmin"
+      }
+    },
     "getAppointmentResponseForDoctor": {
       "description": "",
       "schema": {
@@ -3224,6 +3594,12 @@
         "$ref": "#/definitions/GetDoctorAppointmentsFromTodayResponse"
       }
     },
+    "getDoctorDepartmentResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDoctorDepartmentResponseForDeptAdmin"
+      }
+    },
     "getDoctorDepartmentResponseForDoctor": {
       "description": "",
       "schema": {
@@ -3240,6 +3616,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetDoctorDepartmentResponseForUser"
+      }
+    },
+    "getManyAppointmentsResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyAppointmentsResponseForDeptAdmin"
       }
     },
     "getManyAppointmentsResponseForDoctor": {
@@ -3278,6 +3660,12 @@
         "$ref": "#/definitions/GetManyDepartmentsResponseForUser"
       }
     },
+    "getManyDoctorDepartmentsResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDoctorDepartmentsResponseForDeptAdmin"
+      }
+    },
     "getManyDoctorDepartmentsResponseForDoctor": {
       "description": "",
       "schema": {
@@ -3312,6 +3700,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyOrganizationsResponseForUser"
+      }
+    },
+    "getManyScheduleResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyScheduleResponseForDeptAdmin"
       }
     },
     "getManyScheduleResponseForDoctor": {

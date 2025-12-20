@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id}/department DEPT-ADMINS.Departments getDepartmentForDeptAdmin
+// swagger:route GET /user/dept-admin/departments/{doc_dept_id} DEPT-ADMINS.Departments getDepartmentForDeptAdmin
 //
 // # Get info on a department
 //
@@ -29,7 +29,7 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 	)
 }
 
-// swagger:route PUT /user/doctor/departments/{doc_dept_id}/department DEPT-ADMINS.Departments updateDepartmentForDeptAdmin
+// swagger:route PUT /user/dept-admin/departments/{doc_dept_id} DEPT-ADMINS.Departments updateDepartmentForDeptAdmin
 //
 // # Update info of a department
 //
@@ -45,7 +45,7 @@ func updateDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/department/status DEPT-ADMINS.Departments setDepartmentStatusForDeptAdmin
+// swagger:route PATCH /user/dept-admin/departments/{doc_dept_id}/status DEPT-ADMINS.Departments setDepartmentStatusForDeptAdmin
 //
 // # Set status for a department - Active/Inactive
 //
@@ -62,9 +62,9 @@ func setDepartmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 }
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodGet).Path("").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
-	router.Methods(http.MethodPut).Path("").Handler(updateDepartmentHandler(endpoints.updateDepartment, options...))
-	router.Methods(http.MethodPatch).Path("/status").Handler(setDepartmentStatusHandler(endpoints.setDepartmentStatus, options...))
+	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
+	router.Methods(http.MethodPut).Path("/{doc_dept_id}").Handler(updateDepartmentHandler(endpoints.updateDepartment, options...))
+	router.Methods(http.MethodPatch).Path("/{doc_dept_id}/status").Handler(setDepartmentStatusHandler(endpoints.setDepartmentStatus, options...))
 }
 
 func decodeGetDepartment(_ context.Context, r *http.Request) (interface{}, error) {
