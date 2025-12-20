@@ -92,13 +92,13 @@ func updateDoctor(input domain.UpdateDoctorInput) squirrel.UpdateBuilder {
 		Where(squirrel.Eq{"user_id": input.UserID})
 }
 
-func (r *DoctorsRepositoryPg) Delete(ctx context.Context, input domain.DeleteDoctorInput) error {
-	err := pgxhelper.Delete(ctx, r.pg, deleteDoctor(input))
-	if err != nil {
-		return err
+func (r *DoctorsRepositoryPg) Delete(ctx context.Context, tx pgx.Tx, input domain.DeleteDoctorInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
 	}
 
-	return nil
+	return pgxhelper.Delete(ctx, trans, deleteDoctor(input))
 }
 
 func deleteDoctor(input domain.DeleteDoctorInput) squirrel.DeleteBuilder {

@@ -10,17 +10,17 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
-type UsersRolesRepositoryPg struct {
+type UserRolesRepositoryPg struct {
 	pg *pgxpool.Pool
 }
 
-var _ domain.UsersRolesRepository = (*UsersRolesRepositoryPg)(nil)
+var _ domain.UserRolesRepository = (*UserRolesRepositoryPg)(nil)
 
-func NewUsersRolesRepositoryPg(pg *pgxpool.Pool) *UsersRolesRepositoryPg {
-	return &UsersRolesRepositoryPg{pg: pg}
+func NewUserRolesRepositoryPg(pg *pgxpool.Pool) *UserRolesRepositoryPg {
+	return &UserRolesRepositoryPg{pg: pg}
 }
 
-func (r *UsersRolesRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateUserRoleInput) error {
+func (r *UserRolesRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateUserRoleInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg

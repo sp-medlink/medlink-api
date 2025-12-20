@@ -14,26 +14,27 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
-	apptmgmt2 "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
-	chats2 "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
-	mydepts2 "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
-	mydocprofile2 "github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
-	schedulemgmt2 "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
+	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
 	"github.com/sp-medlink/medlink-api/internal/doctor/users"
-	myorgdepts2 "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
-	myorgdocs2 "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
-	myorgmgmt2 "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/departments"
-	docappts2 "github.com/sp-medlink/medlink-api/internal/user/doctors/docappts"
-	docschedule2 "github.com/sp-medlink/medlink-api/internal/user/doctors/docschedule"
-	doctors2 "github.com/sp-medlink/medlink-api/internal/user/doctors/doctors"
+	"github.com/sp-medlink/medlink-api/internal/user/doctors/docappts"
+	"github.com/sp-medlink/medlink-api/internal/user/doctors/docschedule"
+	"github.com/sp-medlink/medlink-api/internal/user/doctors/doctors"
 	"github.com/sp-medlink/medlink-api/internal/user/login"
-	chatmsg2 "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
-	"github.com/sp-medlink/medlink-api/internal/user/me/chats"
-	myappts2 "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
-	myprofile2 "github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
+	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
+	userChats "github.com/sp-medlink/medlink-api/internal/user/me/chats"
+	"github.com/sp-medlink/medlink-api/internal/user/me/myappts"
+	"github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
 	"github.com/sp-medlink/medlink-api/internal/user/organizations"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
@@ -62,7 +63,7 @@ func main() {
 	}
 	defer deps.Close()
 
-	hub := chatmsg2.NewHub()
+	hub := chatmsg.NewHub()
 
 	var (
 		reqAuthSvc = auth.NewService(
@@ -75,31 +76,29 @@ func main() {
 			login.WithJWTClient(deps.jwt),
 		)
 
-		myProfileSvc = myprofile2.NewService(
-			myprofile2.WithPostgres(deps.postgres),
+		myProfileSvc = myprofile.NewService(
+			myprofile.WithPostgres(deps.postgres),
 		)
 
 		// ---------------ORG-ADMIN-SIDE---------------
 
-		myOrgMgmtSvc = myorgmgmt2.NewService(
-			myorgmgmt2.WithPostgres(deps.postgres),
+		myOrgMgmtSvc = myorgmgmt.NewService(
+			myorgmgmt.WithPostgres(deps.postgres),
 		)
 
-		myOrgDeptsSvc = myorgdepts2.NewService(
-			myorgdepts2.WithPostgres(deps.postgres),
+		myOrgDeptsSvc = myorgdepts.NewService(
+			myorgdepts.WithPostgres(deps.postgres),
 		)
 
-		myOrgDocsSvc = myorgdocs2.NewService(
-			myorgdocs2.WithPostgres(deps.postgres),
+		myOrgDocsSvc = myorgdocs.NewService(
+			myorgdocs.WithPostgres(deps.postgres),
 		)
 
 		// ---------------DEPT-ADMIN-SIDE---------------
 
-		/*
-			myDeptDocsSvc = mydeptdocs.NewService(
-				mydeptdocs.WithPostgres(deps.postgres),
-			)
-		*/
+		myDeptMgmtSvc = mydeptmgmt.NewService(
+			mydeptmgmt.WithPostgres(deps.postgres),
+		)
 
 		// ---------------DOCTOR-SIDE---------------
 
@@ -107,24 +106,24 @@ func main() {
 			authdoc.WithPostgres(deps.postgres),
 		)
 
-		myDocProfileSvc = mydocprofile2.NewService(
-			mydocprofile2.WithPostgres(deps.postgres),
+		myDocProfileSvc = mydocprofile.NewService(
+			mydocprofile.WithPostgres(deps.postgres),
 		)
 
-		myDeptsSvc = mydepts2.NewService(
-			mydepts2.WithPostgres(deps.postgres),
+		myDeptsSvc = mydepts.NewService(
+			mydepts.WithPostgres(deps.postgres),
 		)
 
-		scheduleMgmtSvc = schedulemgmt2.NewService(
-			schedulemgmt2.WithPostgres(deps.postgres),
+		scheduleMgmtSvc = schedule.NewService(
+			schedule.WithPostgres(deps.postgres),
 		)
 
-		appointmentsSvc = apptmgmt2.NewService(
-			apptmgmt2.WithPostgres(deps.postgres),
+		apptMgmtSvc = apptmgmt.NewService(
+			apptmgmt.WithPostgres(deps.postgres),
 		)
 
-		docChatsSvc = chats2.NewService(
-			chats2.WithPostgres(deps.postgres),
+		docChatsSvc = docChats.NewService(
+			docChats.WithPostgres(deps.postgres),
 		)
 
 		usersSvc = users.NewService(
@@ -141,29 +140,29 @@ func main() {
 			departments.WithPostgres(deps.postgres),
 		)
 
-		doctorsSvc = doctors2.NewService(
-			doctors2.WithPostgres(deps.postgres),
+		doctorsSvc = doctors.NewService(
+			doctors.WithPostgres(deps.postgres),
 		)
 
-		myApptsSvc = myappts2.NewService(
-			myappts2.WithPostgres(deps.postgres),
+		myApptsSvc = myappts.NewService(
+			myappts.WithPostgres(deps.postgres),
 		)
 
-		docScheduleSvc = docschedule2.NewService(
-			docschedule2.WithPostgres(deps.postgres),
+		docScheduleSvc = docschedule.NewService(
+			docschedule.WithPostgres(deps.postgres),
 		)
 
-		docAppointmentsSvc = docappts2.NewService(
-			docappts2.WithPostgres(deps.postgres),
+		docApptsSvc = docappts.NewService(
+			docappts.WithPostgres(deps.postgres),
 		)
 
-		userChatsSvc = chats.NewService(
-			chats.WithPostgres(deps.postgres),
+		userChatsSvc = userChats.NewService(
+			userChats.WithPostgres(deps.postgres),
 		)
 
-		chatMessagingSvc = chatmsg2.NewService(
-			chatmsg2.WithPostgres(deps.postgres),
-			chatmsg2.WithWebsockets(hub),
+		chatMessagingSvc = chatmsg.NewService(
+			chatmsg.WithPostgres(deps.postgres),
+			chatmsg.WithWebsockets(hub),
 		)
 	)
 
@@ -190,79 +189,71 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	myprofile2.RegisterHTTPHandlers(
+	myprofile.RegisterHTTPHandlers(
 		router.PathPrefix("/user").Subrouter(),
-		myprofile2.MakeEndpoints(myProfileSvc, dynamic.RequireUserMiddleware()),
+		myprofile.MakeEndpoints(myProfileSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
 	// ---------------ORG-ADMIN-SIDE---------------
 
-	myorgmgmt2.RegisterHTTPHandlers(
+	myorgmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/org-admin/organizations").Subrouter(),
-		myorgmgmt2.MakeEndpoints(myOrgMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"org-admin": struct{}{},
-		})),
+		myorgmgmt.MakeEndpoints(myOrgMgmtSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	myorgdepts2.RegisterHTTPHandlers(
+	myorgdepts.RegisterHTTPHandlers(
 		router.PathPrefix("/user/org-admin/organizations/{org_id}/departments").Subrouter(),
-		myorgdepts2.MakeEndpoints(myOrgDeptsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"org-admin": struct{}{},
-		})),
+		myorgdepts.MakeEndpoints(myOrgDeptsSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	myorgdocs2.RegisterHTTPHandlers(
+	myorgdocs.RegisterHTTPHandlers(
 		router.PathPrefix("/user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors").Subrouter(),
-		myorgdocs2.MakeEndpoints(myOrgDocsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"org-admin": struct{}{},
-		})),
+		myorgdocs.MakeEndpoints(myOrgDocsSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
 	// ---------------DEPT-ADMIN-SIDE---------------
 
-	/*
-		mydeptdocs.RegisterHTTPHandlers(
-			router.PathPrefix("/user/dept-admin/departments/{dep_id}/doctors").Subrouter(),
-			mydeptdocs.MakeEndpoints(myDeptDocsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-				"dept-admin": struct{}{},
-			})),
-			kithelper.ServerOptions(serverOpts),
-		)
-	*/
+	mydeptmgmt.RegisterHTTPHandlers(
+		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/department").Subrouter(),
+		mydeptmgmt.MakeEndpoints(myDeptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+		kithelper.ServerOptions(serverOpts),
+	)
 
 	// ---------------DOCTOR-SIDE---------------
 
-	mydocprofile2.RegisterHTTPHandlers(
+	mydocprofile.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor").Subrouter(),
-		mydocprofile2.MakeEndpoints(myDocProfileSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		mydocprofile.MakeEndpoints(myDocProfileSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	mydepts2.RegisterHTTPHandlers(
+	mydepts.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments").Subrouter(),
-		mydepts2.MakeEndpoints(myDeptsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		mydepts.MakeEndpoints(myDeptsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	schedulemgmt2.RegisterHTTPHandlers(
+	schedule.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/schedule").Subrouter(),
-		schedulemgmt2.MakeEndpoints(scheduleMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		schedule.MakeEndpoints(scheduleMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	apptmgmt2.RegisterHTTPHandlers(
+	apptmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/appointments").Subrouter(),
-		apptmgmt2.MakeEndpoints(appointmentsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		apptmgmt.MakeEndpoints(apptMgmtSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
@@ -276,9 +267,9 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	chats2.RegisterHTTPHandlers(
+	docChats.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/chats").Subrouter(),
-		chats2.MakeEndpoints(docChatsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+		docChats.MakeEndpoints(docChatsSvc, dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
@@ -298,43 +289,43 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	doctors2.RegisterHTTPHandlers(
+	doctors.RegisterHTTPHandlers(
 		router.PathPrefix("/organizations/{org_id}/departments/{dept_id}/doctors").Subrouter(),
-		doctors2.MakeEndpoints(doctorsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
+		doctors.MakeEndpoints(doctorsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	docschedule2.RegisterHTTPHandlers(
+	docschedule.RegisterHTTPHandlers(
 		router.PathPrefix("/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule").Subrouter(),
-		docschedule2.MakeEndpoints(docScheduleSvc, dynamic.RequireUserMiddleware()),
+		docschedule.MakeEndpoints(docScheduleSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	docappts2.RegisterHTTPHandlers(
+	docappts.RegisterHTTPHandlers(
 		router.PathPrefix("/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments").Subrouter(),
-		docappts2.MakeEndpoints(docAppointmentsSvc, dynamic.RequireUserMiddleware()),
+		docappts.MakeEndpoints(docApptsSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	myappts2.RegisterHTTPHandlers(
+	myappts.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/appointments").Subrouter(),
-		myappts2.MakeEndpoints(myApptsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
+		myappts.MakeEndpoints(myApptsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	chats.RegisterHTTPHandlers(
+	userChats.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/chats").Subrouter(),
-		chats.MakeEndpoints(userChatsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
+		userChats.MakeEndpoints(userChatsSvc, dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	chatmsg2.RegisterHTTPHandlers(
+	chatmsg.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/chats/{chat_id}/messages").Subrouter(),
-		chatmsg2.MakeEndpoints(chatMessagingSvc, dynamic.RequireUserMiddleware()),
+		chatmsg.MakeEndpoints(chatMessagingSvc, dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	chatmsg2.RegisterWebsockets(
+	chatmsg.RegisterWebsockets(
 		router.PathPrefix("/user/ws/chats").Subrouter(),
 		hub,
 		chatMessagingSvc,

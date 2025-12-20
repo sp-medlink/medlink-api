@@ -12,9 +12,10 @@ type DoctorDepartmentsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorDepartmentInput) (string, error)
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorsDepartmentsInput) ([]*DoctorDepartment, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentStatusInput) error
 	Update(ctx context.Context, input UpdateDoctorDepartmentInput) error
 	Delete(ctx context.Context, input DeleteDoctorDepartmentInput) error
+	UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentActiveStatusInput) error
+	UpdateAdminStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentAdminStatusInput) error
 }
 
 // swagger:model DoctorDepartmentInfoForDoctor
@@ -28,6 +29,7 @@ type DoctorDepartment struct {
 	Position             string    `json:"position"`
 	Description          string    `json:"description"`
 	Rating               float64   `json:"rating"`
+	IsDeptAdmin          bool      `json:"is_dept_admin"`
 	IsActive             bool      `json:"is_active"`
 	DepartmentIsActive   bool      `json:"department_is_active"`
 	OrganizationIsActive bool      `json:"organization_is_active"`
@@ -50,11 +52,6 @@ type GetManyDoctorsDepartmentsInput struct {
 	DoctorID string
 }
 
-type SetDoctorDepartmentStatusInput struct {
-	DoctorDepartmentID string
-	IsActive           bool
-}
-
 type UpdateDoctorDepartmentInput struct {
 	DoctorDepartmentID string
 	Position           string
@@ -63,6 +60,16 @@ type UpdateDoctorDepartmentInput struct {
 
 type DeleteDoctorDepartmentInput struct {
 	DoctorDepartmentID string
+}
+
+type SetDoctorDepartmentActiveStatusInput struct {
+	DoctorDepartmentID string
+	IsActive           bool
+}
+
+type SetDoctorDepartmentAdminStatusInput struct {
+	DoctorDepartmentID string
+	IsDeptAdmin        bool
 }
 
 var (

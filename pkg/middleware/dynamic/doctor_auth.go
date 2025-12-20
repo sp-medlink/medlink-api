@@ -12,13 +12,13 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
-func AuthDoctorMiddleware(s authdoc.Service, reqAllowed bool) endpoint.Middleware {
+func AuthDoctorMiddleware(s authdoc.Service, allowRequest bool) endpoint.Middleware {
 	return func(next endpoint.Endpoint) endpoint.Endpoint {
 		return func(ctx context.Context, request interface{}) (response interface{}, err error) {
 			resp, err := s.AuthenticateDoctorRequest(ctx)
 			if err != nil {
 				if errors.Is(err, domain.ErrDocNotFound) {
-					if reqAllowed {
+					if allowRequest {
 						return next(ctx, request)
 					}
 

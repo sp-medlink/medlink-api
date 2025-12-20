@@ -8,14 +8,16 @@ import (
 )
 
 type endpoints struct {
-	getDoctorDepartment      endpoint.Endpoint
-	getManyDoctorDepartments endpoint.Endpoint
+	getDoctorDepartment            endpoint.Endpoint
+	getManyDoctorDepartments       endpoint.Endpoint
+	setDoctorDepartmentAdminStatus endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getDoctorDepartment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgdocs.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
-		getManyDoctorDepartments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgdocs.getManyDoctorDepartments"))(newEndpointGetManyDoctorDepartments(s)),
+		getDoctorDepartment:            kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgdocs.getDoctorDepartment"))(newEndpointGetDoctorDepartment(s)),
+		getManyDoctorDepartments:       kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgdocs.getManyDoctorDepartments"))(newEndpointGetManyDoctorDepartments(s)),
+		setDoctorDepartmentAdminStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgdocs.setDoctorDepartmentAdminStatus"))(newEndpointSetDoctorDepartmentAdminStatus(s)),
 	}
 }
 
@@ -28,5 +30,11 @@ func newEndpointGetDoctorDepartment(s Service) endpoint.Endpoint {
 func newEndpointGetManyDoctorDepartments(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return s.GetManyDoctorDepartments(ctx, request.(GetManyDoctorDepartmentsInput))
+	}
+}
+
+func newEndpointSetDoctorDepartmentAdminStatus(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.SetDoctorDepartmentAdminStatus(ctx, request.(SetDoctorDepartmentAdminStatusInput))
 	}
 }

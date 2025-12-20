@@ -10,6 +10,7 @@ import (
 type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
+	UpdateAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error
 }
 
 // swagger:model DoctorDepartmentInfoForOrgAdmin
@@ -25,6 +26,7 @@ type DoctorDepartment struct {
 	Position           string    `json:"position"`
 	Description        string    `json:"description"`
 	Rating             float64   `json:"rating"`
+	IsDeptAdmin        bool      `json:"is_dept_admin"`
 	IsActive           bool      `json:"is_active"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
@@ -36,6 +38,11 @@ type GetDoctorDepartmentInput struct {
 
 type GetManyDoctorDepartmentsInput struct {
 	DepartmentID string
+}
+
+type SetDoctorDepartmentAdminStatusInput struct {
+	DoctorDepartmentID string
+	IsDeptAdmin        bool
 }
 
 var (

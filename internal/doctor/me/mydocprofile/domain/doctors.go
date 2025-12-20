@@ -12,7 +12,7 @@ type DoctorsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorInput) error
 	GetOne(ctx context.Context, input GetDoctorInput) (*Doctor, error)
 	Update(ctx context.Context, input UpdateDoctorInput) error
-	Delete(ctx context.Context, input DeleteDoctorInput) error
+	Delete(ctx context.Context, tx pgx.Tx, input DeleteDoctorInput) error
 }
 
 // swagger:model MyProfileInfoForDoctor

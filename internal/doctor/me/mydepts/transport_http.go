@@ -93,17 +93,17 @@ func deleteDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/status DOCTORS.Departments setDoctorDepartmentStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/status DOCTORS.Departments setDoctorDepartmentActiveStatus
 //
 // # Set status of my profile in a department - Active/Inactive
 //
 // Responses:
 //
 //	200:
-func setDoctorDepartmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+func setDoctorDepartmentActiveStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
-		decodeSetDoctorDepartmentStatus,
+		decodeSetDoctorDepartmentActiveStatus,
 		kithelper.EmptyResponse,
 		options...,
 	)
@@ -115,7 +115,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorsDepartmentsHandler(endpoints.getManyDoctorsDepartments, options...))
 	router.Methods(http.MethodPut).Path("/{doc_dept_id}").Handler(updateDoctorDepartmentHandler(endpoints.updateDoctorDepartment, options...))
 	router.Methods(http.MethodDelete).Path("/{doc_dept_id}").Handler(deleteDoctorDepartmentHandler(endpoints.deleteDoctorDepartment, options...))
-	router.Methods(http.MethodPatch).Path("/{doc_dept_id}/status").Handler(setDoctorDepartmentStatusHandler(endpoints.setDoctorDepartmentStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{doc_dept_id}/status").Handler(setDoctorDepartmentActiveStatusHandler(endpoints.setDoctorDepartmentActiveStatus, options...))
 }
 
 func decodeCreateDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
@@ -180,7 +180,7 @@ func decodeDeleteDoctorDepartment(_ context.Context, r *http.Request) (interface
 	return DeleteDoctorDepartmentInput{DoctorDepartmentID: docDeptId}, nil
 }
 
-func decodeSetDoctorDepartmentStatus(_ context.Context, r *http.Request) (interface{}, error) {
+func decodeSetDoctorDepartmentActiveStatus(_ context.Context, r *http.Request) (interface{}, error) {
 	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
@@ -191,7 +191,7 @@ func decodeSetDoctorDepartmentStatus(_ context.Context, r *http.Request) (interf
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	var input SetDoctorDepartmentStatusInput
+	var input SetDoctorDepartmentActiveStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")

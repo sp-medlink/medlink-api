@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/domain"
@@ -21,9 +20,9 @@ type Service interface {
 }
 
 type service struct {
-	pg         *pgxpool.Pool
-	doctors    domain.DoctorsRepository
-	usersRoles domain.UsersRolesRepository
+	pg        *pgxpool.Pool
+	doctors   domain.DoctorsRepository
+	userRoles domain.UserRolesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -43,7 +42,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.pg = pg
 		d.doctors = adapters.NewDoctorsRepositoryPg(pg)
-		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
+		d.userRoles = adapters.NewUserRolesRepositoryPg(pg)
 	}
 }
 
@@ -61,36 +60,28 @@ type CreateProfileInput struct {
 }
 
 func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) error {
+	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
+		return err
+	}
+	if doc != nil {
+		return domain.ErrDocExists
+	}
+
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
 			UserID:     auth.GetCurrentUser(ctx).ID,
 			Education:  input.Education,
 			Experience: input.Experience,
 		}); err != nil {
-			var pgErr *pgconn.PgError
-			if errors.As(err, &pgErr) {
-				if pgErr.Code == "23505" {
-					return domain.ErrDocExists
-				}
-			}
-
 			return err
 		}
 
-		userRole, err := s.usersRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
+		if err := s.userRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 			UserID: auth.GetCurrentUser(ctx).ID,
-			RoleID: 4,
-		})
-		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
+			RoleID: 3,
+		}); err != nil {
 			return err
-		}
-		if userRole == nil {
-			if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
-				UserID: auth.GetCurrentUser(ctx).ID,
-				RoleID: 4,
-			}); err != nil {
-				return err
-			}
 		}
 
 		return nil
@@ -153,5 +144,22 @@ func (s *service) DeleteProfile(ctx context.Context) error {
 		return err
 	}
 
-	return s.doctors.Delete(ctx, domain.DeleteDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.doctors.Delete(ctx, tx, domain.DeleteDoctorInput{UserID: auth.GetCurrentUser(ctx).ID}); err != nil {
+			return err
+		}
+
+		if err := s.userRoles.Delete(ctx, tx, domain.DeleteUserRoleInput{
+			UserID: auth.GetCurrentUser(ctx).ID,
+			RoleID: 3,
+		}); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -61,7 +61,6 @@ func (r *OrganizationsRepositoryPg) GetOne(ctx context.Context, input domain.Get
 func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"o.id",
-		"array_agg(oa.admin_id)",
 		"o.avatar_path",
 		"o.name",
 		"o.uin",
@@ -73,22 +72,7 @@ func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilde
 		"o.is_active",
 		"o.created_at",
 		"o.updated_at",
-	).From("organizations o").
-		Join("orgs_admins oa ON o.id = oa.org_id").
-		GroupBy(
-			"o.id",
-			"o.avatar_path",
-			"o.name",
-			"o.uin",
-			"o.address",
-			"o.phone_number",
-			"o.launch_date",
-			"o.working_hours",
-			"o.rating",
-			"o.is_active",
-			"o.created_at",
-			"o.updated_at",
-		)
+	).From("organizations o")
 
 	stmt = stmt.Where(squirrel.Eq{"o.id": input.OrganizationID})
 
@@ -107,7 +91,6 @@ func (r *OrganizationsRepositoryPg) GetMany(ctx context.Context, input domain.Ge
 func selectManyOrganizations(input domain.GetManyOrganizationsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"o.id",
-		"array_agg(oa.admin_id)",
 		"o.avatar_path",
 		"o.name",
 		"o.uin",
@@ -120,21 +103,7 @@ func selectManyOrganizations(input domain.GetManyOrganizationsInput) squirrel.Se
 		"o.created_at",
 		"o.updated_at",
 	).From("organizations o").
-		Join("orgs_admins oa ON o.id = oa.org_id").
-		GroupBy(
-			"o.id",
-			"o.avatar_path",
-			"o.name",
-			"o.uin",
-			"o.address",
-			"o.phone_number",
-			"o.launch_date",
-			"o.working_hours",
-			"o.rating",
-			"o.is_active",
-			"o.created_at",
-			"o.updated_at",
-		)
+		Join("orgs_admins oa ON o.id = oa.org_id")
 
 	stmt = stmt.Where(squirrel.Eq{"oa.admin_id": input.AdminID})
 

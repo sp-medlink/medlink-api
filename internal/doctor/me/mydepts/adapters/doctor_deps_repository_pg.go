@@ -66,6 +66,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_dept_admin",
 		"dd.is_active",
 		"dep.is_active",
 		"o.is_active",
@@ -100,6 +101,7 @@ func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) s
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_dept_admin",
 		"dd.is_active",
 		"dep.is_active",
 		"o.is_active",
@@ -113,25 +115,6 @@ func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) s
 	stmt = stmt.Where(squirrel.Eq{"doc.id": input.DoctorID})
 
 	return stmt
-}
-
-func (r *DoctorDepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentStatusInput) error {
-	var trans pgxhelper.Querier = tx
-	if trans == nil {
-		trans = r.pg
-	}
-
-	return pgxhelper.Update(ctx, trans, setDoctorDepartmentStatus(input))
-}
-
-func setDoctorDepartmentStatus(input domain.SetDoctorDepartmentStatusInput) squirrel.UpdateBuilder {
-	return pgxhelper.Builder.
-		Update("doctors_departments").
-		SetMap(squirrel.Eq{
-			"is_active":  input.IsActive,
-			"updated_at": time.Now(),
-		}).
-		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }
 
 func (r *DoctorDepartmentsRepositoryPg) Update(ctx context.Context, input domain.UpdateDoctorDepartmentInput) error {
@@ -156,5 +139,43 @@ func (r *DoctorDepartmentsRepositoryPg) Delete(ctx context.Context, input domain
 func deleteDoctorDepartment(input domain.DeleteDoctorDepartmentInput) squirrel.DeleteBuilder {
 	return pgxhelper.Builder.
 		Delete("doctors_departments").
+		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
+}
+
+func (r *DoctorDepartmentsRepositoryPg) UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentActiveStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Update(ctx, trans, setDoctorDepartmentActiveStatus(input))
+}
+
+func setDoctorDepartmentActiveStatus(input domain.SetDoctorDepartmentActiveStatusInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("doctors_departments").
+		SetMap(squirrel.Eq{
+			"is_active":  input.IsActive,
+			"updated_at": time.Now(),
+		}).
+		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
+}
+
+func (r *DoctorDepartmentsRepositoryPg) UpdateAdminStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentAdminStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Update(ctx, trans, setDoctorDepartmentAdminStatus(input))
+}
+
+func setDoctorDepartmentAdminStatus(input domain.SetDoctorDepartmentAdminStatusInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("doctors_departments").
+		SetMap(squirrel.Eq{
+			"is_dept_admin": input.IsDeptAdmin,
+			"updated_at":    time.Now(),
+		}).
 		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }

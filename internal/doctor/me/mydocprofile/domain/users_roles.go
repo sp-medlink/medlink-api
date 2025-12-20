@@ -8,9 +8,10 @@ import (
 	"github.com/ory/herodot"
 )
 
-type UsersRolesRepository interface {
+type UserRolesRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateUserRoleInput) error
 	GetOne(ctx context.Context, tx pgx.Tx, input GetUserRoleInput) (*UserRole, error)
+	Delete(ctx context.Context, tx pgx.Tx, input DeleteUserRoleInput) error
 }
 
 type UserRole struct {
@@ -26,6 +27,11 @@ type CreateUserRoleInput struct {
 }
 
 type GetUserRoleInput struct {
+	UserID string
+	RoleID int
+}
+
+type DeleteUserRoleInput struct {
 	UserID string
 	RoleID int
 }

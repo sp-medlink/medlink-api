@@ -21,7 +21,7 @@ type Service interface {
 	GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorDepartmentsResponse, error)
 	UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error
 	DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error
-	SetDoctorDepartmentStatus(ctx context.Context, input SetDoctorDepartmentStatusInput) error
+	SetDoctorDepartmentActiveStatus(ctx context.Context, input SetDoctorDepartmentActiveStatusInput) error
 }
 
 type service struct {
@@ -162,24 +162,24 @@ func (s *service) GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorD
 	return &GetManyDoctorDepartmentsResponse{DoctorsDepartments: docsDeps}, nil
 }
 
-// swagger:parameters setDoctorDepartmentStatus
-type setDoctorDepartmentStatusParamsWrapper struct {
+// swagger:parameters setDoctorDepartmentActiveStatus
+type setDoctorDepartmentActiveStatusParamsWrapper struct {
 	// in: body
 	// required: true
-	Body SetDoctorDepartmentStatusParams
+	Body SetDoctorDepartmentActiveStatusParams
 }
 
 // swagger:model
-type SetDoctorDepartmentStatusParams struct {
+type SetDoctorDepartmentActiveStatusParams struct {
 	IsActive bool `json:"is_active"`
 }
 
-type SetDoctorDepartmentStatusInput struct {
+type SetDoctorDepartmentActiveStatusInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	IsActive           bool   `json:"is_active"`
 }
 
-func (s *service) SetDoctorDepartmentStatus(ctx context.Context, input SetDoctorDepartmentStatusInput) error {
+func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input SetDoctorDepartmentActiveStatusInput) error {
 	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return err
@@ -194,7 +194,7 @@ func (s *service) SetDoctorDepartmentStatus(ctx context.Context, input SetDoctor
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
+		if err := s.doctorDepartments.UpdateActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,
 			IsActive:           input.IsActive,
 		}); err != nil {

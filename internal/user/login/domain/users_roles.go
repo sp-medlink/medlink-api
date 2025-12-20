@@ -6,7 +6,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-type UsersRolesRepository interface {
+type UserRolesRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateUserRoleInput) error
 }
 

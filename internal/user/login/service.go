@@ -20,10 +20,10 @@ type Service interface {
 }
 
 type service struct {
-	pg         *pgxpool.Pool
-	users      domain.UsersRepository
-	usersRoles domain.UsersRolesRepository
-	jwtTokens  domain.AccessTokensRepository
+	pg        *pgxpool.Pool
+	users     domain.UsersRepository
+	userRoles domain.UserRolesRepository
+	jwtTokens domain.AccessTokensRepository
 }
 
 var _ Service = (*service)(nil)
@@ -43,7 +43,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.pg = pg
 		d.users = adapters.NewUsersRepositoryPg(pg)
-		d.usersRoles = adapters.NewUsersRolesRepositoryPg(pg)
+		d.userRoles = adapters.NewUserRolesRepositoryPg(pg)
 	}
 }
 
@@ -119,7 +119,7 @@ func (s *service) SignUp(ctx context.Context, input SignUpInput) (*SignUpRespons
 
 		userId = uId
 
-		if err := s.usersRoles.Create(ctx, tx, domain.CreateUserRoleInput{
+		if err := s.userRoles.Create(ctx, tx, domain.CreateUserRoleInput{
 			UserID: uId,
 			RoleID: 1,
 		}); err != nil {

@@ -28,6 +28,7 @@ type service struct {
 	pg                *pgxpool.Pool
 	departments       domain.DepartmentsRepository
 	organizations     domain.OrganizationsRepository
+	orgAdmins         domain.OrgsAdminsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
 	doctorSchedule    domain.ScheduleRepository
 	appointments      domain.AppointmentsRepository
@@ -51,6 +52,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.pg = pg
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
+		d.orgAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.doctorSchedule = adapters.NewScheduleRepositoryPg(pg)
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
@@ -62,15 +64,17 @@ type getOrganizationInput struct {
 }
 
 func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
-	for _, id := range org.AdminsID {
-		if id == auth.GetCurrentUser(ctx).ID {
-			return org, nil
-		}
+	_, err = s.orgAdmins.GetOne(ctx, domain.GetOrgAdminInput{
+		OrganizationID: input.OrganizationID,
+		AdminID:        auth.GetCurrentUser(ctx).ID,
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	return nil, domain.ErrOrgNotFound

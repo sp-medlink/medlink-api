@@ -10,17 +10,17 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
-type UsersRolesRepositoryPg struct {
+type UserRolesRepositoryPg struct {
 	pg *pgxpool.Pool
 }
 
-var _ domain.UsersRolesRepository = (*UsersRolesRepositoryPg)(nil)
+var _ domain.UserRolesRepository = (*UserRolesRepositoryPg)(nil)
 
-func NewUsersRolesRepositoryPg(pg *pgxpool.Pool) *UsersRolesRepositoryPg {
-	return &UsersRolesRepositoryPg{pg: pg}
+func NewUserRolesRepositoryPg(pg *pgxpool.Pool) *UserRolesRepositoryPg {
+	return &UserRolesRepositoryPg{pg: pg}
 }
 
-func (r *UsersRolesRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateUserRoleInput) error {
+func (r *UserRolesRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateUserRoleInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
@@ -42,7 +42,7 @@ func createUserRole(input domain.CreateUserRoleInput) squirrel.InsertBuilder {
 		})
 }
 
-func (r *UsersRolesRepositoryPg) GetOne(ctx context.Context, tx pgx.Tx, input domain.GetUserRoleInput) (*domain.UserRole, error) {
+func (r *UserRolesRepositoryPg) GetOne(ctx context.Context, tx pgx.Tx, input domain.GetUserRoleInput) (*domain.UserRole, error) {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
@@ -70,4 +70,22 @@ func selectUserRole(input domain.GetUserRoleInput) squirrel.SelectBuilder {
 	})
 
 	return stmt
+}
+
+func (r *UserRolesRepositoryPg) Delete(ctx context.Context, tx pgx.Tx, input domain.DeleteUserRoleInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Delete(ctx, trans, deleteUserRole(input))
+}
+
+func deleteUserRole(input domain.DeleteUserRoleInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("users_roles").
+		Where(squirrel.And{
+			squirrel.Eq{"ur.user_id": input.UserID},
+			squirrel.Eq{"ur.role_id": input.RoleID},
+		})
 }

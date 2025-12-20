@@ -12,11 +12,13 @@ import (
 type Service interface {
 	GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error)
 	GetManyDoctorDepartments(ctx context.Context, input GetManyDoctorDepartmentsInput) (*GetManyDoctorDepartmentsResponse, error)
+	SetDoctorDepartmentAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error
 }
 
 type service struct {
 	doctorDepartments domain.DoctorDepartmentsRepository
 	organizations     domain.OrganizationsRepository
+	orgAdmins         domain.OrgsAdminsRepository
 	departments       domain.DepartmentsRepository
 }
 
@@ -37,6 +39,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
+		d.orgAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 	}
 }
@@ -46,15 +49,17 @@ type getOrganizationInput struct {
 }
 
 func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
-	for _, id := range org.AdminsID {
-		if id == auth.GetCurrentUser(ctx).ID {
-			return org, nil
-		}
+	_, err = s.orgAdmins.GetOne(ctx, domain.GetOrgAdminInput{
+		OrganizationID: input.OrganizationID,
+		AdminID:        auth.GetCurrentUser(ctx).ID,
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	return nil, domain.ErrOrgNotFound
@@ -175,4 +180,53 @@ func (s *service) GetManyDoctorDepartments(ctx context.Context, input GetManyDoc
 	}
 
 	return &GetManyDoctorDepartmentsResponse{DoctorDepartments: docDeps}, nil
+}
+
+// swagger:parameters setDepartmentStatus
+type setDoctorDepartmentAdminStatusParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SetDoctorDepartmentAdminStatusParams
+}
+
+// swagger:model
+type SetDoctorDepartmentAdminStatusParams struct {
+	IsDeptAdmin bool `json:"is_dept_admin"`
+}
+
+type SetDoctorDepartmentAdminStatusInput struct {
+	OrganizationID     string `json:"organization_id"`
+	DepartmentID       string `json:"department_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	IsDeptAdmin        bool   `json:"is_dept_admin"`
+}
+
+func (s *service) SetDoctorDepartmentAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID, OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{
+		OrganizationID:     input.OrganizationID,
+		DepartmentID:       input.DepartmentID,
+		DoctorDepartmentID: input.DoctorDepartmentID,
+	})
+	if err != nil {
+		return err
+	}
+
+	if docDep.IsDeptAdmin == input.IsDeptAdmin {
+		return nil
+	}
+
+	return s.doctorDepartments.UpdateAdminStatus(ctx, domain.SetDoctorDepartmentAdminStatusInput{
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		IsDeptAdmin:        input.IsDeptAdmin,
+	})
 }

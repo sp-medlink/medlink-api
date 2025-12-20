@@ -10,8 +10,7 @@ CREATE TABLE IF NOT EXISTS roles (
 
 INSERT INTO roles (id, name, description) VALUES (1, 'user', 'default user/patient role'),
                                                  (2, 'admin', 'platform admin role'),
-                                                 (3, 'org-admin', 'organization admin role'),
-                                                 (4, 'doctor', 'doctor role') ON CONFLICT DO NOTHING;
+                                                 (3, 'doctor', 'doctor role') ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -88,6 +87,7 @@ CREATE TABLE IF NOT EXISTS doctors_departments (
     position TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     rating NUMERIC(3,2) NOT NULL DEFAULT 0,
+    is_dept_admin BOOLEAN NOT NULL DEFAULT FALSE,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),

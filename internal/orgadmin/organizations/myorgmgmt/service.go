@@ -26,7 +26,6 @@ type service struct {
 	pg                *pgxpool.Pool
 	organizations     domain.OrganizationsRepository
 	orgsAdmins        domain.OrgsAdminsRepository
-	userRoles         domain.UserRolesRepository
 	departments       domain.DepartmentsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
 }
@@ -49,7 +48,6 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.pg = pg
 		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
 		d.orgsAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
-		d.userRoles = adapters.NewUserRolesRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 	}
@@ -60,15 +58,14 @@ type getOrganizationInput struct {
 }
 
 func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
-	for _, id := range org.AdminsID {
-		if id == auth.GetCurrentUser(ctx).ID {
-			return org, nil
-		}
+	_, err = s.orgsAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
+	if err != nil {
+		return nil, err
 	}
 
 	return nil, domain.ErrOrgNotFound
@@ -134,22 +131,6 @@ func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizati
 			AdminID:        auth.GetCurrentUser(ctx).ID,
 		}); err != nil {
 			return err
-		}
-
-		userRole, err := s.userRoles.GetOne(ctx, tx, domain.GetUserRoleInput{
-			UserID: auth.GetCurrentUser(ctx).ID,
-			RoleID: 3,
-		})
-		if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
-			return err
-		}
-		if userRole == nil {
-			if err := s.userRoles.Create(ctx, tx, domain.CreateUserRoleInput{
-				UserID: auth.GetCurrentUser(ctx).ID,
-				RoleID: 3,
-			}); err != nil {
-				return err
-			}
 		}
 
 		return nil

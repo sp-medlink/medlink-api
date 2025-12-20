@@ -13,7 +13,6 @@ type OrganizationsRepository interface {
 
 type Organization struct {
 	ID           string    `json:"id"`
-	AdminsID     []string  `json:"admins_id"`
 	AvatarPath   string    `json:"avatar_path"`
 	Name         string    `json:"name"`
 	UIN          string    `json:"uin"`
