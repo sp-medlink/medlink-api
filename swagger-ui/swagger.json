@@ -223,6 +223,46 @@
         }
       }
     },
+    "/user/admin/users": {
+      "get": {
+        "tags": [
+          "ADMIN.Users"
+        ],
+        "summary": "Get all users (patients) on the platform",
+        "operationId": "getManyUsersForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyUsersResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/users/{user_id}": {
+      "get": {
+        "tags": [
+          "ADMIN.Users"
+        ],
+        "summary": "Get info on a user (patient)",
+        "operationId": "getUserForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getUserResponseForAdmin"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ADMIN.Users"
+        ],
+        "summary": "Delete a user (patient)",
+        "operationId": "deleteUserForAdmin",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/dept-admin/departments/{doc_dept_id}": {
       "get": {
         "tags": [
@@ -739,6 +779,34 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/user/doctor/users": {
+      "get": {
+        "tags": [
+          "DOCTOR.Users"
+        ],
+        "summary": "Get all users (patients) on the platform",
+        "operationId": "getManyUsersForDoctor",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyUsersResponseForDoctor"
+          }
+        }
+      }
+    },
+    "/user/doctor/users/{user_id}": {
+      "get": {
+        "tags": [
+          "DOCTOR.Users"
+        ],
+        "summary": "Get info on a user (patient)",
+        "operationId": "getUserForDoctor",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getUserResponseForDoctor"
           }
         }
       }
@@ -1365,20 +1433,6 @@
         }
       }
     },
-    "/user/users/{user_id}": {
-      "get": {
-        "tags": [
-          "PATIENTS"
-        ],
-        "summary": "Get info on a user (patient)",
-        "operationId": "getUserForAdmins",
-        "responses": {
-          "200": {
-            "$ref": "#/responses/getUserResponseForAdmins"
-          }
-        }
-      }
-    },
     "/user/ws/chats/{chat_id}": {
       "get": {
         "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message.created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"attachments\": [\n{\n\"id\": \"msg_123\",\n\"message_id\": \"msg_123\",\n\"file_path\": \"https://s3.com/file.png\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n],\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"attachments\": [\n{\n\"id\": \"msg_123\",\n\"message_id\": \"msg_123\",\n\"file_path\": \"https://s3.com/file.png\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n],\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
@@ -1954,7 +2008,7 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
     },
     "DepartmentInfoForAdmin": {
       "type": "object",
@@ -2441,10 +2495,6 @@
           "type": "boolean",
           "x-go-name": "IsActive"
         },
-        "is_dept_admin": {
-          "type": "boolean",
-          "x-go-name": "IsDeptAdmin"
-        },
         "last_name": {
           "type": "string",
           "x-go-name": "LastName"
@@ -2473,7 +2523,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -3094,7 +3144,35 @@
         }
       },
       "x-go-name": "GetManyScheduleResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+    },
+    "GetManyUsersResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserInfoForDoctor"
+          },
+          "x-go-name": "Users"
+        }
+      },
+      "x-go-name": "GetManyUsersResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/users"
+    },
+    "GetManyUsersResponseForDoctor": {
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserInfoForDoctor"
+          },
+          "x-go-name": "Users"
+        }
+      },
+      "x-go-name": "GetManyUsersResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/users"
     },
     "GetOrganizationResponseForAdmin": {
       "type": "object",
@@ -3146,15 +3224,25 @@
       "x-go-name": "GetProfileResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
     },
-    "GetUserResponseForAdmins": {
+    "GetUserResponseForAdmin": {
       "type": "object",
       "properties": {
         "user": {
-          "$ref": "#/definitions/UserInfoForAdmins"
+          "$ref": "#/definitions/UserInfoForDoctor"
         }
       },
       "x-go-name": "GetUserResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/users"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/users"
+    },
+    "GetUserResponseForDoctor": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/UserInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetUserResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/users"
     },
     "MessageAttachment": {
       "type": "object",
@@ -3348,7 +3436,7 @@
         }
       },
       "x-go-name": "Schedule",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt/domain"
     },
     "OrgAdmin": {
       "type": "object",
@@ -3576,7 +3664,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
     },
     "SetDoctorDepartmentActiveStatusParams": {
       "type": "object",
@@ -3627,7 +3715,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
     },
     "SignInInput": {
       "type": "object",
@@ -3763,7 +3851,7 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "UpdateDoctorDepartmentParams": {
       "type": "object",
@@ -3891,9 +3979,9 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
     },
-    "UserInfoForAdmins": {
+    "UserInfoForDoctor": {
       "type": "object",
       "properties": {
         "address": {
@@ -3942,6 +4030,13 @@
           "type": "string",
           "x-go-name": "PhoneNumber"
         },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-go-name": "Roles"
+        },
         "updated_at": {
           "type": "string",
           "format": "date-time",
@@ -3949,7 +4044,7 @@
         }
       },
       "x-go-name": "User",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/users/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/users/domain"
     }
   },
   "responses": {
@@ -4211,6 +4306,18 @@
         "$ref": "#/definitions/GetManyScheduleResponseForDoctor"
       }
     },
+    "getManyUsersResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyUsersResponseForAdmin"
+      }
+    },
+    "getManyUsersResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyUsersResponseForDoctor"
+      }
+    },
     "getOrganizationResponse": {
       "description": "",
       "schema": {
@@ -4241,10 +4348,16 @@
         "$ref": "#/definitions/GetProfileResponseForUser"
       }
     },
-    "getUserResponseForAdmins": {
+    "getUserResponseForAdmin": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetUserResponseForAdmins"
+        "$ref": "#/definitions/GetUserResponseForAdmin"
+      }
+    },
+    "getUserResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetUserResponseForDoctor"
       }
     },
     "sendChatMessageResponse": {

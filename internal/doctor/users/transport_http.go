@@ -9,15 +9,16 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/users/{user_id} PATIENTS getUserForAdmins
+// swagger:route GET /user/doctor/users/{user_id} DOCTOR.Users getUserForDoctor
 //
 // # Get info on a user (patient)
 //
 // Responses:
 //
-//	200: getUserResponseForAdmins
+//	200: getUserResponseForDoctor
 func getUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -27,8 +28,25 @@ func getUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 	)
 }
 
+// swagger:route GET /user/doctor/users DOCTOR.Users getManyUsersForDoctor
+//
+// # Get all users (patients) on the platform
+//
+// Responses:
+//
+//	200: getManyUsersResponseForDoctor
+func getManyUsersResponseHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		kithelper.EmptyRequest,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{user_id}").Handler(getUserHandler(endpoints.getUser, options...))
+	router.Methods(http.MethodGet).Path("").Handler(getManyUsersResponseHandler(endpoints.getManyUsers, options...))
 }
 
 func decodeGetUser(_ context.Context, r *http.Request) (interface{}, error) {

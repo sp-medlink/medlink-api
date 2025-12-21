@@ -18,6 +18,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
+	"github.com/sp-medlink/medlink-api/internal/admin/users"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts"
@@ -27,7 +28,8 @@ import (
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
-	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+	usersForDoctor "github.com/sp-medlink/medlink-api/internal/doctor/users"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins"
@@ -43,7 +45,6 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/me/myappts"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
 	"github.com/sp-medlink/medlink-api/internal/user/organizations"
-	"github.com/sp-medlink/medlink-api/internal/users"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/standard"
@@ -117,25 +118,6 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	myprofile.RegisterHTTPHandlers(
-		router.PathPrefix("/user").Subrouter(),
-		myprofile.MakeEndpoints(myprofile.NewService(
-			myprofile.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware()),
-		kithelper.ServerOptions(serverOpts),
-	)
-
-	users.RegisterHTTPHandlers(
-		router.PathPrefix("/user/users").Subrouter(),
-		users.MakeEndpoints(users.NewService(
-			users.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"admin":  struct{}{},
-			"doctor": struct{}{},
-		})),
-		kithelper.ServerOptions(serverOpts),
-	)
-
 	// ---------------ADMIN-SIDE---------------
 
 	orgmgmt.RegisterHTTPHandlers(
@@ -172,6 +154,16 @@ func main() {
 		router.PathPrefix("/user/admin/organizations/{org_id}/departments/{dept_id}/doctors").Subrouter(),
 		orgdocs.MakeEndpoints(orgdocs.NewService(
 			orgdocs.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	users.RegisterHTTPHandlers(
+		router.PathPrefix("/user/admin/users").Subrouter(),
+		users.MakeEndpoints(users.NewService(
+			users.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"admin": struct{}{},
 		})),
@@ -276,10 +268,10 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	schedule.RegisterHTTPHandlers(
+	schedmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/schedule").Subrouter(),
-		schedule.MakeEndpoints(schedule.NewService(
-			schedule.WithPostgres(deps.postgres),
+		schedmgmt.MakeEndpoints(schedmgmt.NewService(
+			schedmgmt.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
@@ -306,7 +298,25 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	usersForDoctor.RegisterHTTPHandlers(
+		router.PathPrefix("/user/doctor/users").Subrouter(),
+		usersForDoctor.MakeEndpoints(usersForDoctor.NewService(
+			usersForDoctor.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
 	// ---------------USER-SIDE---------------
+
+	myprofile.RegisterHTTPHandlers(
+		router.PathPrefix("/user").Subrouter(),
+		myprofile.MakeEndpoints(myprofile.NewService(
+			myprofile.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
 
 	organizations.RegisterHTTPHandlers(
 		router.PathPrefix("/organizations").Subrouter(),

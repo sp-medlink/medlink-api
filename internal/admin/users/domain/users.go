@@ -9,9 +9,11 @@ import (
 
 type UsersRepository interface {
 	GetOne(ctx context.Context, input GetUserInput) (*User, error)
+	GetMany(ctx context.Context, input GetManyUsersInput) ([]*User, error)
+	Delete(ctx context.Context, input DeleteUserInput) error
 }
 
-// swagger:model UserInfoForAdmins
+// swagger:model UserInfoForDoctor
 type User struct {
 	ID          string    `json:"id"`
 	AvatarPath  string    `json:"avatar_path"`
@@ -23,11 +25,20 @@ type User struct {
 	BirthDate   time.Time `json:"birth_date"`
 	Gender      string    `json:"gender"`
 	Address     string    `json:"address"`
+	Roles       []string  `json:"roles"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 type GetUserInput struct {
+	UserID string
+}
+
+type GetManyUsersInput struct {
+	UserID string
+}
+
+type DeleteUserInput struct {
 	UserID string
 }
 
