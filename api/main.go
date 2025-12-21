@@ -14,6 +14,7 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
+	"github.com/sp-medlink/medlink-api/internal/admin/admins"
 	"github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
@@ -119,6 +120,16 @@ func main() {
 	)
 
 	// ---------------ADMIN-SIDE---------------
+
+	admins.RegisterHTTPHandlers(
+		router.PathPrefix("/user/admin/admins").Subrouter(),
+		admins.MakeEndpoints(admins.NewService(
+			admins.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
 
 	orgmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/admin/organizations").Subrouter(),

@@ -13,7 +13,7 @@ type UsersRepository interface {
 	Delete(ctx context.Context, input DeleteUserInput) error
 }
 
-// swagger:model UserInfoForDoctor
+// swagger:model UserInfoForAdmin
 type User struct {
 	ID          string    `json:"id"`
 	AvatarPath  string    `json:"avatar_path"`

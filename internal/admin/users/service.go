@@ -104,7 +104,7 @@ func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) error {
 		return herodot.ErrForbidden.WithReason("ADMIN: Attempt to delete own patient profile")
 	}
 
-	user, err := s.users.GetOne(ctx, domain.GetUserInput{
+	_, err := s.users.GetOne(ctx, domain.GetUserInput{
 		UserID: input.UserID,
 	})
 	if err != nil {
@@ -113,5 +113,5 @@ func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) error {
 
 	// TODO: delete all of user's organizations where they were the ONLY admin
 
-	return s.users.Delete(ctx, domain.DeleteUserInput{UserID: user.ID})
+	return s.users.Delete(ctx, domain.DeleteUserInput{UserID: input.UserID})
 }
