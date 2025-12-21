@@ -58,17 +58,20 @@ type getOrganizationInput struct {
 }
 
 func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
 	_, err = s.orgsAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
+		if errors.Is(err, domain.ErrOrgAdminNotFound) {
+			return nil, domain.ErrOrgNotFound
+		}
 		return nil, err
 	}
 
-	return nil, domain.ErrOrgNotFound
+	return org, nil
 }
 
 // swagger:parameters createOrganization
@@ -171,7 +174,7 @@ type getManyOrganizationsResponseWrapper struct {
 	Body GetManyOrganizationsResponse
 }
 
-// swagger:model GetManyOrganizationsResponseResponseForOrgAdmin
+// swagger:model GetManyOrganizationsResponseForOrgAdmin
 type GetManyOrganizationsResponse struct {
 	Organizations []*domain.Organization `json:"organizations"`
 }

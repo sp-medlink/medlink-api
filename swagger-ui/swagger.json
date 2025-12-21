@@ -113,6 +113,130 @@
         }
       }
     },
+    "/user/admin/organizations": {
+      "get": {
+        "tags": [
+          "ADMINS.Organizations"
+        ],
+        "summary": "Get all existing organizations",
+        "operationId": "getManyOrganizationsForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyOrganizationsResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/{org_id}": {
+      "get": {
+        "tags": [
+          "ADMINS.Organizations"
+        ],
+        "summary": "Get info on an organization",
+        "operationId": "getOrganizationForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getOrganizationResponseForAdmin"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ADMINS.Organizations"
+        ],
+        "summary": "Delete an organization",
+        "operationId": "deleteOrganizationForAdmin",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/{org_id}/admins": {
+      "get": {
+        "tags": [
+          "ADMINS.Organizations.Admins"
+        ],
+        "summary": "Get all admins of an organization",
+        "operationId": "getManyOrgAdminsForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyOrgAdminsResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/{org_id}/departments": {
+      "get": {
+        "tags": [
+          "ADMINS.Departments"
+        ],
+        "summary": "Get all departments of an organization",
+        "operationId": "getManyDepartmentsForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDepartmentsResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/{org_id}/departments/{dept_id}": {
+      "get": {
+        "tags": [
+          "ADMINS.Departments"
+        ],
+        "summary": "Get info on a department",
+        "operationId": "getDepartmentForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDepartmentResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/{org_id}/departments/{dept_id}/doctors": {
+      "get": {
+        "tags": [
+          "ADMINS.Doctors"
+        ],
+        "summary": "Get all doctors of a department",
+        "operationId": "getManyDoctorsForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDoctorDepartmentsResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}": {
+      "get": {
+        "tags": [
+          "ADMINS.Doctors"
+        ],
+        "summary": "Get info on a doctor",
+        "operationId": "getDoctorForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDoctorDepartmentResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/users/{user_id}": {
+      "get": {
+        "tags": [
+          "ADMINS.Users"
+        ],
+        "summary": "Get info on a user (patient)",
+        "operationId": "getUser",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getUserResponseForAdmin"
+          }
+        }
+      }
+    },
     "/user/dept-admin/departments/{doc_dept_id}": {
       "get": {
         "tags": [
@@ -2160,10 +2284,6 @@
           "type": "boolean",
           "x-go-name": "IsActive"
         },
-        "is_dept_admin": {
-          "type": "boolean",
-          "x-go-name": "IsDeptAdmin"
-        },
         "last_name": {
           "type": "string",
           "x-go-name": "LastName"
@@ -2192,7 +2312,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -2419,6 +2539,16 @@
       "x-go-name": "GetChatResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
+    "GetDepartmentResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "department": {
+          "$ref": "#/definitions/DepartmentInfoForOrgAdmin"
+        }
+      },
+      "x-go-name": "GetDepartmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts"
+    },
     "GetDepartmentResponseForDeptAdmin": {
       "type": "object",
       "properties": {
@@ -2461,6 +2591,16 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docappts"
+    },
+    "GetDoctorDepartmentResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "doctor_department": {
+          "$ref": "#/definitions/DoctorDepartmentInfoForOrgAdmin"
+        }
+      },
+      "x-go-name": "GetDoctorDepartmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
     },
     "GetDoctorDepartmentResponseForDeptAdmin": {
       "type": "object",
@@ -2571,6 +2711,20 @@
       "x-go-name": "GetManyChatsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
+    "GetManyDepartmentsResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DepartmentInfoForOrgAdmin"
+          },
+          "x-go-name": "Departments"
+        }
+      },
+      "x-go-name": "GetManyDepartmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts"
+    },
     "GetManyDepartmentsResponseForOrgAdmin": {
       "type": "object",
       "properties": {
@@ -2598,6 +2752,20 @@
       },
       "x-go-name": "GetManyDepartmentsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments"
+    },
+    "GetManyDoctorDepartmentsResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "doctor_departments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorDepartmentInfoForOrgAdmin"
+          },
+          "x-go-name": "DoctorDepartments"
+        }
+      },
+      "x-go-name": "GetManyDoctorDepartmentsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
     },
     "GetManyDoctorDepartmentsResponseForDeptAdmin": {
       "type": "object",
@@ -2668,6 +2836,48 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/docschedule"
     },
+    "GetManyOrgAdminsResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "admins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OrgAdmin"
+          },
+          "x-go-name": "Admins"
+        }
+      },
+      "x-go-name": "GetManyOrgAdminsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
+    },
+    "GetManyOrganizationsResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "organizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OrganizationInfoForOrgAdmin"
+          },
+          "x-go-name": "Organizations"
+        }
+      },
+      "x-go-name": "GetManyOrganizationsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
+    },
+    "GetManyOrganizationsResponseForOrgAdmin": {
+      "type": "object",
+      "properties": {
+        "organizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OrganizationInfoForOrgAdmin"
+          },
+          "x-go-name": "Organizations"
+        }
+      },
+      "x-go-name": "GetManyOrganizationsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
+    },
     "GetManyOrganizationsResponseForUser": {
       "type": "object",
       "properties": {
@@ -2681,20 +2891,6 @@
       },
       "x-go-name": "GetManyOrganizationsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/organizations"
-    },
-    "GetManyOrganizationsResponseResponseForOrgAdmin": {
-      "type": "object",
-      "properties": {
-        "organizations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/OrganizationInfoForOrgAdmin"
-          },
-          "x-go-name": "Organizations"
-        }
-      },
-      "x-go-name": "GetManyOrganizationsResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "GetManyScheduleResponseForDeptAdmin": {
       "type": "object",
@@ -2723,6 +2919,16 @@
       },
       "x-go-name": "GetManyScheduleResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule"
+    },
+    "GetOrganizationResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "organization": {
+          "$ref": "#/definitions/OrganizationInfoForOrgAdmin"
+        }
+      },
+      "x-go-name": "GetOrganizationResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
     },
     "GetOrganizationResponseForOrgAdmin": {
       "type": "object",
@@ -2763,6 +2969,16 @@
       },
       "x-go-name": "GetProfileResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
+    },
+    "GetUserResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/UserInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetUserResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/users"
     },
     "GetUserResponseForDoctor": {
       "type": "object",
@@ -2968,6 +3184,42 @@
       "x-go-name": "Schedule",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedule/domain"
     },
+    "OrgAdmin": {
+      "type": "object",
+      "properties": {
+        "admin_avatar_path": {
+          "type": "string",
+          "x-go-name": "AdminAvatarPath"
+        },
+        "admin_first_name": {
+          "type": "string",
+          "x-go-name": "AdminFirstName"
+        },
+        "admin_last_name": {
+          "type": "string",
+          "x-go-name": "AdminLastName"
+        },
+        "admin_user_id": {
+          "type": "string",
+          "x-go-name": "AdminUserID"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins/domain"
+    },
     "OrganizationInfoForOrgAdmin": {
       "type": "object",
       "properties": {
@@ -3121,7 +3373,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
     },
     "SetDoctorDepartmentActiveStatusParams": {
       "type": "object",
@@ -3570,6 +3822,12 @@
         "$ref": "#/definitions/GetChatResponseForUser"
       }
     },
+    "getDepartmentResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDepartmentResponseForAdmin"
+      }
+    },
     "getDepartmentResponseForDeptAdmin": {
       "description": "",
       "schema": {
@@ -3592,6 +3850,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetDoctorAppointmentsFromTodayResponse"
+      }
+    },
+    "getDoctorDepartmentResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDoctorDepartmentResponseForAdmin"
       }
     },
     "getDoctorDepartmentResponseForDeptAdmin": {
@@ -3648,6 +3912,12 @@
         "$ref": "#/definitions/GetManyChatsResponseForUser"
       }
     },
+    "getManyDepartmentsResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDepartmentsResponseForAdmin"
+      }
+    },
     "getManyDepartmentsResponseForOrgAdmin": {
       "description": "",
       "schema": {
@@ -3658,6 +3928,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyDepartmentsResponseForUser"
+      }
+    },
+    "getManyDoctorDepartmentsResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDoctorDepartmentsResponseForAdmin"
       }
     },
     "getManyDoctorDepartmentsResponseForDeptAdmin": {
@@ -3690,10 +3966,22 @@
         "$ref": "#/definitions/GetManyDoctorsScheduleResponse"
       }
     },
+    "getManyOrgAdminsResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyOrgAdminsResponseForAdmin"
+      }
+    },
     "getManyOrganizationsResponse": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/GetManyOrganizationsResponseResponseForOrgAdmin"
+        "$ref": "#/definitions/GetManyOrganizationsResponseForOrgAdmin"
+      }
+    },
+    "getManyOrganizationsResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyOrganizationsResponseForAdmin"
       }
     },
     "getManyOrganizationsResponseForUser": {
@@ -3720,6 +4008,12 @@
         "$ref": "#/definitions/GetOrganizationResponseForOrgAdmin"
       }
     },
+    "getOrganizationResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetOrganizationResponseForAdmin"
+      }
+    },
     "getOrganizationResponseForUser": {
       "description": "",
       "schema": {
@@ -3736,6 +4030,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetProfileResponseForUser"
+      }
+    },
+    "getUserResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetUserResponseForAdmin"
       }
     },
     "getUserResponseForDoctor": {

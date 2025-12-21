@@ -15,7 +15,7 @@ type OrgsAdminsRepository interface {
 
 type OrgAdmin struct {
 	OrganizationID string    `json:"organization_id"`
-	AdminID        string    `json:"admin_id"`
+	AdminUserID    string    `json:"admin_user_id"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

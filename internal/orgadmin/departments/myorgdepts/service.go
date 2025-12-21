@@ -64,7 +64,7 @@ type getOrganizationInput struct {
 }
 
 func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
-	_, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
@@ -74,10 +74,13 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 		AdminID:        auth.GetCurrentUser(ctx).ID,
 	})
 	if err != nil {
+		if errors.Is(err, domain.ErrOrgAdminNotFound) {
+			return nil, domain.ErrOrgNotFound
+		}
 		return nil, err
 	}
 
-	return nil, domain.ErrOrgNotFound
+	return org, nil
 }
 
 type getDepartmentInput struct {
