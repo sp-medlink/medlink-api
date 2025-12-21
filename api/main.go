@@ -32,6 +32,7 @@ import (
 	usersForDoctor "github.com/sp-medlink/medlink-api/internal/doctor/users"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/departments"
@@ -173,6 +174,14 @@ func main() {
 		router.PathPrefix("/user/org-admin/organizations").Subrouter(),
 		myorgmgmt.MakeEndpoints(myorgmgmt.NewService(
 			myorgmgmt.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	myorgadmins.RegisterHTTPHandlers(
+		router.PathPrefix("/user/org-admin/organizations/{org_id}/admins").Subrouter(),
+		myorgadmins.MakeEndpoints(myorgadmins.NewService(
+			myorgadmins.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
