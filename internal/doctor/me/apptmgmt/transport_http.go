@@ -14,7 +14,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id}/appointments/{appt_id} DOCTORS.Appointments getAppointment
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/appointments/{appt_id} DOCTOR.MyDepartments.Appointments getAppointment
 //
 // # Get info on an appointment
 //
@@ -30,7 +30,7 @@ func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id}/appointments DOCTORS.Appointments getManyAppointments
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/appointments DOCTOR.MyDepartments.Appointments getManyAppointments
 //
 // # Get all my appointments
 //
@@ -46,7 +46,7 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/status DOCTORS.Appointments setAppointmentStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/status DOCTOR.MyDepartments.Appointments setAppointmentStatus
 //
 // # Set appointment status to - On Schedule/Cancelled
 //

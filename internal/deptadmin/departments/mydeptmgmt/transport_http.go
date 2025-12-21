@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/dept-admin/departments/{doc_dept_id} DEPT-ADMINS.Departments getDepartmentForDeptAdmin
+// swagger:route GET /user/dept-admin/departments/{doc_dept_id} DEPT-ADMIN.Departments getDepartmentForDeptAdmin
 //
 // # Get info on a department
 //
@@ -29,7 +29,7 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 	)
 }
 
-// swagger:route PUT /user/dept-admin/departments/{doc_dept_id} DEPT-ADMINS.Departments updateDepartmentForDeptAdmin
+// swagger:route PUT /user/dept-admin/departments/{doc_dept_id} DEPT-ADMIN.Departments updateDepartmentForDeptAdmin
 //
 // # Update info of a department
 //
@@ -45,7 +45,7 @@ func updateDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route PATCH /user/dept-admin/departments/{doc_dept_id}/status DEPT-ADMINS.Departments setDepartmentStatusForDeptAdmin
+// swagger:route PATCH /user/dept-admin/departments/{doc_dept_id}/status DEPT-ADMIN.Departments setDepartmentStatusForDeptAdmin
 //
 // # Set status for a department - Active/Inactive
 //

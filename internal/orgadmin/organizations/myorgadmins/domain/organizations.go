@@ -11,7 +11,6 @@ type OrganizationsRepository interface {
 	GetOne(ctx context.Context, input GetOrganizationInput) (*Organization, error)
 }
 
-// swagger:model OrganizationInfoForOrgAdmin
 type Organization struct {
 	ID           string    `json:"id"`
 	AvatarPath   string    `json:"avatar_path"`

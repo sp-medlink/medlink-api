@@ -4,17 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
 type OrganizationsRepository interface {
-	Create(ctx context.Context, tx pgx.Tx, input CreateOrganizationInput) (string, error)
 	GetOne(ctx context.Context, input GetOrganizationInput) (*Organization, error)
 	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*Organization, error)
-	Update(ctx context.Context, input UpdateOrganizationInput) error
 	Delete(ctx context.Context, input DeleteOrganizationInput) error
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetOrganizationStatusInput) error
 }
 
 // swagger:model OrganizationInfoForOrgAdmin

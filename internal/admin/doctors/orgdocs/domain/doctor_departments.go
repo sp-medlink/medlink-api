@@ -10,10 +10,9 @@ import (
 type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
-	UpdateAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error
 }
 
-// swagger:model DoctorDepartmentInfoForOrgAdmin
+// swagger:model DoctorDepartmentInfoForAdmin
 type DoctorDepartment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	AvatarPath         string    `json:"avatar_path"`

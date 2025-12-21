@@ -23,7 +23,7 @@ var upgrader = websocket.Upgrader{
 	},
 }
 
-// swagger:route GET /user/ws/chats/{chat_id} USERS.Chats.Messaging connectChatWS
+// swagger:route GET /user/ws/chats/{chat_id} USER.MyChats.Messaging connectChatWS
 //
 // # WebSocket connection for live chat updates
 //

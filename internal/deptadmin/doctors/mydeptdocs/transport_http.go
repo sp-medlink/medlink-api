@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id} DEPT-ADMINS.Doctors getDoctorForDeptAdmin
+// swagger:route GET /user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id} DEPT-ADMIN.Departments.Doctors getDoctorForDeptAdmin
 //
 // # Get info on a doctor of a department
 //
@@ -29,7 +29,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route GET /user/dept-admin/departments/{my_doc_dept_id}/doctors DEPT-ADMINS.Doctors getManyDoctorsForDeptAdmin
+// swagger:route GET /user/dept-admin/departments/{my_doc_dept_id}/doctors DEPT-ADMIN.Departments.Doctors getManyDoctorsForDeptAdmin
 //
 // # Get all doctors of a department
 //
@@ -45,7 +45,7 @@ func getManyDoctorDepartmentsHandler(endpoint endpoint.Endpoint, options ...kith
 	)
 }
 
-// swagger:route PATCH /user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/status DEPT-ADMINS.Doctors setDoctorDepartmentActiveStatusForDeptAdmin
+// swagger:route PATCH /user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/status DEPT-ADMIN.Departments.Doctors setDoctorDepartmentActiveStatusForDeptAdmin
 //
 // # Set status of a doctor in a department - Active/Inactive
 //

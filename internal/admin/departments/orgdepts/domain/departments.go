@@ -4,20 +4,15 @@ import (
 	"context"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
 type DepartmentsRepository interface {
-	Create(ctx context.Context, tx pgx.Tx, input CreateDepartmentInput) (string, error)
 	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
 	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentStatusInput) error
-	Update(ctx context.Context, input UpdateDepartmentInput) error
-	Delete(ctx context.Context, input DeleteDepartmentInput) error
 }
 
-// swagger:model DepartmentInfoForOrgAdmin
+// swagger:model DepartmentInfoForAdmin
 type Department struct {
 	ID               string    `json:"id"`
 	OrganizationID   string    `json:"organization_id"`

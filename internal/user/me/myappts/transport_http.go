@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/appointments USERS.Appointments createAppointment
+// swagger:route POST /user/me/appointments USER.MyAppointments createAppointment
 //
 // # Create an appointment
 //
@@ -29,7 +29,7 @@ func createAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
-// swagger:route GET /user/me/appointments/{appt_id} USERS.Appointments getAppointment
+// swagger:route GET /user/me/appointments/{appt_id} USER.MyAppointments getAppointment
 //
 // # Get info on an appointment
 //
@@ -45,7 +45,7 @@ func getAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route GET /user/me/appointments USERS.Appointments getAppointmentsHistory
+// swagger:route GET /user/me/appointments USER.MyAppointments getAppointmentsHistory
 //
 // # Get my appointments history
 //
@@ -61,7 +61,7 @@ func getAppointmentsHistoryHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route PUT /user/me/appointments/{appt_id} USERS.Appointments updateAppointment
+// swagger:route PUT /user/me/appointments/{appt_id} USER.MyAppointments updateAppointment
 //
 // # Update an appointment
 //
@@ -77,7 +77,7 @@ func updateAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
-// swagger:route DELETE /user/me/appointments/{appt_id} USERS.Appointments deleteAppointment
+// swagger:route DELETE /user/me/appointments/{appt_id} USER.MyAppointments deleteAppointment
 //
 // # Delete an appointment
 //

@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/chats/{chat_id}/messages USERS.Chats.Messaging sendChatMessage
+// swagger:route POST /user/me/chats/{chat_id}/messages USER.MyChats.Messaging sendChatMessage
 //
 // # Send a message in a chat
 //
@@ -29,7 +29,7 @@ func sendChatMessageHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// swagger:route GET /user/me/chats/{chat_id}/messages USERS.Chats.Messaging getManyChatMessages
+// swagger:route GET /user/me/chats/{chat_id}/messages USER.MyChats.Messaging getManyChatMessages
 //
 // # Get all messages in a chat
 //
@@ -45,7 +45,7 @@ func getManyChatMessagesHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route PUT /user/me/chats/{chat_id}/messages/{msg_id} USERS.Chats.Messaging updateChatMessage
+// swagger:route PUT /user/me/chats/{chat_id}/messages/{msg_id} USER.MyChats.Messaging updateChatMessage
 //
 // # Update a message in a chat
 //
@@ -61,7 +61,7 @@ func updateChatMessageHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
-// swagger:route DELETE /user/me/chats/{chat_id}/messages/{msg_id} USERS.Chats.Messaging deleteChatMessage
+// swagger:route DELETE /user/me/chats/{chat_id}/messages/{msg_id} USER.MyChats.Messaging deleteChatMessage
 //
 // # Delete a message in a chat
 //

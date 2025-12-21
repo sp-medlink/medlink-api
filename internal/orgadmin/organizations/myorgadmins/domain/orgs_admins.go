@@ -14,6 +14,7 @@ type OrgAdminsRepository interface {
 	Delete(ctx context.Context, input DeleteOrgAdminInput) error
 }
 
+// swagger:model OrgAdminInfoForOrgAdmin
 type OrgAdmin struct {
 	OrganizationID  string    `json:"organization_id"`
 	AdminUserID     string    `json:"admin_user_id"`

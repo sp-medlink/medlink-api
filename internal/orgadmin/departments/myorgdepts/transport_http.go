@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/org-admin/organizations/{org_id}/departments ORG-ADMINS.Departments createDepartment
+// swagger:route POST /user/org-admin/organizations/{org_id}/departments ORG-ADMIN.Organizations.Departments createDepartment
 //
 // # Create a department for one of my organizations
 //
@@ -29,7 +29,7 @@ func createDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMINS.Departments getDepartment
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMIN.Organizations.Departments getDepartment
 //
 // # Get info on a department of one of my organizations
 //
@@ -45,7 +45,7 @@ func getDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerO
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments ORG-ADMINS.Departments getManyDepartments
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments ORG-ADMIN.Organizations.Departments getManyDepartments
 //
 // # Get all departments of one of my organizations
 //
@@ -61,7 +61,7 @@ func getManyDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// swagger:route PATCH /user/org-admin/organizations/{org_id}/departments/{dept_id}/status ORG-ADMINS.Departments setDepartmentStatus
+// swagger:route PATCH /user/org-admin/organizations/{org_id}/departments/{dept_id}/status ORG-ADMIN.Organizations.Departments setDepartmentStatus
 //
 // # Set status for a department - Active/Inactive
 //
@@ -77,7 +77,7 @@ func setDepartmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route PUT /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMINS.Departments updateDepartment
+// swagger:route PUT /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMIN.Organizations.Departments updateDepartment
 //
 // # Update info of a department
 //
@@ -93,7 +93,7 @@ func updateDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route DELETE /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMINS.Departments deleteDepartment
+// swagger:route DELETE /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMIN.Organizations.Departments deleteDepartment
 //
 // # Delete a department
 //

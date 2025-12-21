@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/doctor/departments/{doc_dept_id}/schedule DOCTORS.Schedule createSchedule
+// swagger:route POST /user/doctor/departments/{doc_dept_id}/schedule DOCTOR.MyDepartments.Schedule createSchedule
 //
 // # Create a schedule instance for myself in a department
 //
@@ -29,7 +29,7 @@ func createScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id}/schedule DOCTORS.Schedule getManySchedule
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/schedule DOCTOR.MyDepartments.Schedule getManySchedule
 //
 // # Get my schedule in a department
 //
@@ -45,7 +45,7 @@ func getManyScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// swagger:route PUT /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id} DOCTORS.Schedule updateSchedule
+// swagger:route PUT /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id} DOCTOR.MyDepartments.Schedule updateSchedule
 //
 // # Update a schedule instance in a department
 //
@@ -61,7 +61,7 @@ func updateScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route DELETE /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id} DOCTORS.Schedule deleteSchedule
+// swagger:route DELETE /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id} DOCTOR.MyDepartments.Schedule deleteSchedule
 //
 // # Delete a schedule instance in a department
 //
@@ -77,7 +77,7 @@ func deleteScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id}/status DOCTORS.Schedule setScheduleStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id}/status DOCTOR.MyDepartments.Schedule setScheduleStatus
 //
 // # Set status of a schedule instance - Active/Inactive
 //

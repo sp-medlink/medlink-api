@@ -2,7 +2,6 @@ package adapters
 
 import (
 	"context"
-	"time"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -92,18 +91,4 @@ func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squ
 	stmt = stmt.Where(squirrel.Eq{"dep.id": input.DepartmentID})
 
 	return stmt
-}
-
-func (r *DoctorDepartmentsRepositoryPg) UpdateAdminStatus(ctx context.Context, input domain.SetDoctorDepartmentAdminStatusInput) error {
-	return pgxhelper.Update(ctx, r.pg, setDoctorDepartmentAdminStatus(input))
-}
-
-func setDoctorDepartmentAdminStatus(input domain.SetDoctorDepartmentAdminStatusInput) squirrel.UpdateBuilder {
-	return pgxhelper.Builder.
-		Update("doctors_departments").
-		SetMap(squirrel.Eq{
-			"is_dept_admin": input.IsDeptAdmin,
-			"updated_at":    time.Now(),
-		}).
-		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }

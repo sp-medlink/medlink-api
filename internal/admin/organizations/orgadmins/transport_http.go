@@ -11,7 +11,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /user/admin/organizations/{org_id}/admins ADMINS.Organizations.Admins getManyOrgAdminsForAdmin
+// swagger:route GET /user/admin/organizations/{org_id}/admins ADMIN.Organizations.Admins getManyOrgAdminsForAdmin
 //
 // # Get all admins of an organization
 //

@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/org-admin/organizations ORG-ADMINS.Organizations createOrganization
+// swagger:route POST /user/org-admin/organizations ORG-ADMIN.Organizations createOrganization
 //
 // # Create an organization
 //
@@ -29,7 +29,7 @@ func createOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id} ORG-ADMINS.Organizations getOrganization
+// swagger:route GET /user/org-admin/organizations/{org_id} ORG-ADMIN.Organizations getOrganization
 //
 // # Get info on one of my organizations
 //
@@ -45,7 +45,7 @@ func getOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Serve
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations ORG-ADMINS.Organizations getManyOrganizations
+// swagger:route GET /user/org-admin/organizations ORG-ADMIN.Organizations getManyOrganizations
 //
 // # Get all my organizations
 //
@@ -61,7 +61,7 @@ func getManyOrganizationsHandler(endpoint endpoint.Endpoint, options ...kithttp.
 	)
 }
 
-// swagger:route PUT /user/org-admin/organizations/{org_id} ORG-ADMINS.Organizations updateOrganization
+// swagger:route PUT /user/org-admin/organizations/{org_id} ORG-ADMIN.Organizations updateOrganization
 //
 // # Update one of my organizations
 //
@@ -77,7 +77,7 @@ func updateOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// swagger:route DELETE /user/org-admin/organizations/{org_id} ORG-ADMINS.Organizations deleteOrganization
+// swagger:route DELETE /user/org-admin/organizations/{org_id} ORG-ADMIN.Organizations deleteOrganization
 //
 // # Delete one of my organizations
 //
@@ -93,7 +93,7 @@ func deleteOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// swagger:route PATCH /user/org-admin/organizations/{org_id}/status ORG-ADMINS.Organizations setOrganizationStatus
+// swagger:route PATCH /user/org-admin/organizations/{org_id}/status ORG-ADMIN.Organizations setOrganizationStatus
 //
 // # Set status for one of my organizations - Active/Inactive
 //

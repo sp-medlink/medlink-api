@@ -15,7 +15,6 @@ type DoctorDepartmentsRepository interface {
 	Update(ctx context.Context, input UpdateDoctorDepartmentInput) error
 	Delete(ctx context.Context, input DeleteDoctorDepartmentInput) error
 	UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentActiveStatusInput) error
-	UpdateAdminStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentAdminStatusInput) error
 }
 
 // swagger:model DoctorDepartmentInfoForDoctor

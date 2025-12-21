@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/me/chats USERS.Chats createChat
+// swagger:route POST /user/me/chats USER.MyChats createChat
 //
 // # Create a chat with a doctor
 //
@@ -29,7 +29,7 @@ func createChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 	)
 }
 
-// swagger:route GET /user/me/chats USERS.Chats getManyChats
+// swagger:route GET /user/me/chats USER.MyChats getManyChats
 //
 // # Get all my existing chats
 //
@@ -45,7 +45,7 @@ func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 	)
 }
 
-// swagger:route GET /user/me/chats/{chat_id} USERS.Chats getChat
+// swagger:route GET /user/me/chats/{chat_id} USER.MyChats getChat
 //
 // # Get info on one of my existing chats
 //
@@ -61,7 +61,7 @@ func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 	)
 }
 
-// swagger:route DELETE /user/me/chats/{chat_id} USERS.Chats deleteChat
+// swagger:route DELETE /user/me/chats/{chat_id} USER.MyChats deleteChat
 //
 // # Delete one of my existing chats
 //

@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/doctor/departments DOCTORS.Departments createDoctorDepartment
+// swagger:route POST /user/doctor/departments DOCTOR.MyDepartments createDoctorDepartment
 //
 // # Assign myself to a department
 //
@@ -29,7 +29,7 @@ func createDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id} DOCTORS.Departments getDoctorDepartment
+// swagger:route GET /user/doctor/departments/{doc_dept_id} DOCTOR.MyDepartments getDoctorDepartment
 //
 // # Get info on a department I'm assigned to
 //
@@ -45,7 +45,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route GET /user/doctor/departments DOCTORS.Departments getManyDoctorDepartments
+// swagger:route GET /user/doctor/departments DOCTOR.MyDepartments getManyDoctorDepartments
 //
 // # Get all departments I'm assigned to
 //
@@ -61,7 +61,7 @@ func getManyDoctorsDepartmentsHandler(endpoint endpoint.Endpoint, options ...kit
 	)
 }
 
-// swagger:route PUT /user/doctor/departments/{doc_dept_id} DOCTORS.Departments updateDoctorDepartment
+// swagger:route PUT /user/doctor/departments/{doc_dept_id} DOCTOR.MyDepartments updateDoctorDepartment
 //
 // # Update info of my profile in a department
 //
@@ -77,7 +77,7 @@ func updateDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route DELETE /user/doctor/departments/{doc_dept_id} DOCTORS.Departments deleteDoctorDepartment
+// swagger:route DELETE /user/doctor/departments/{doc_dept_id} DOCTOR.MyDepartments deleteDoctorDepartment
 //
 // # Remove my profile in a department
 //
@@ -93,7 +93,7 @@ func deleteDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithtt
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/status DOCTORS.Departments setDoctorDepartmentActiveStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/status DOCTOR.MyDepartments setDoctorDepartmentActiveStatus
 //
 // # Set status of my profile in a department - Active/Inactive
 //

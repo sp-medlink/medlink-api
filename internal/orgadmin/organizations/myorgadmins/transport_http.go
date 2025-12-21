@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/org-admin/organizations/{org_id}/admins ORG-ADMINS.Organizations.Admins createOrgAdmin
+// swagger:route POST /user/org-admin/organizations/{org_id}/admins ORG-ADMIN.Organizations.Admins createOrgAdmin
 //
 // # Assign an admin to my organization
 //
@@ -29,7 +29,7 @@ func createOrgAdminHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/admins ORG-ADMINS.Organizations.Admins getManyOrgAdminsForOrgAdmin
+// swagger:route GET /user/org-admin/organizations/{org_id}/admins ORG-ADMIN.Organizations.Admins getManyOrgAdminsForOrgAdmin
 //
 // # Get all admins of my organization
 //
@@ -45,7 +45,7 @@ func getManyOrgAdminsHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
-// swagger:route DELETE /user/org-admin/organizations/{org_id}/admins/{user_id} ORG-ADMINS.Organizations.Admins deleteOrgAdmin
+// swagger:route DELETE /user/org-admin/organizations/{org_id}/admins/{user_id} ORG-ADMIN.Organizations.Admins deleteOrgAdmin
 //
 // # Remove an admin from my organization
 //

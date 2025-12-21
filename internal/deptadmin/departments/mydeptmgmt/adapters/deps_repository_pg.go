@@ -21,30 +21,6 @@ func NewDepartmentsRepositoryPg(pg *pgxpool.Pool) *DepartmentsRepositoryPg {
 	return &DepartmentsRepositoryPg{pg: pg}
 }
 
-func (r *DepartmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domain.CreateDepartmentInput) (string, error) {
-	var trans pgxhelper.Querier = tx
-	if trans == nil {
-		trans = r.pg
-	}
-
-	depId, err := pgxhelper.CreateReturning[string](ctx, trans, createDepartment(input))
-	if err != nil {
-		return "", err
-	}
-
-	return depId, nil
-}
-
-func createDepartment(input domain.CreateDepartmentInput) squirrel.InsertBuilder {
-	return pgxhelper.Builder.
-		Insert("departments").
-		SetMap(squirrel.Eq{
-			"org_id": input.OrganizationID,
-			"name":   input.Name,
-			"code":   input.Code,
-		}).Suffix("RETURNING id")
-}
-
 func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*domain.Department, error) {
 	dep, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
 	if err != nil {
@@ -132,15 +108,5 @@ func updateDepartment(input domain.UpdateDepartmentInput) squirrel.UpdateBuilder
 			"code":       input.Code,
 			"updated_at": time.Now(),
 		}).
-		Where(squirrel.Eq{"id": input.DepartmentID})
-}
-
-func (r *DepartmentsRepositoryPg) Delete(ctx context.Context, input domain.DeleteDepartmentInput) error {
-	return pgxhelper.Delete(ctx, r.pg, deleteDepartment(input))
-}
-
-func deleteDepartment(input domain.DeleteDepartmentInput) squirrel.DeleteBuilder {
-	return pgxhelper.Builder.
-		Delete("departments").
 		Where(squirrel.Eq{"id": input.DepartmentID})
 }

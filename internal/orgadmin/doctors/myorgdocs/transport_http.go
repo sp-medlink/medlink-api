@@ -13,7 +13,7 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id} ORG-ADMINS.Doctors getDoctor
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id} ORG-ADMIN.Organizations.Departments.Doctors getDoctor
 //
 // # Get info on a doctor of a department of one of my organizations
 //
@@ -29,7 +29,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors ORG-ADMINS.Doctors getManyDoctors
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors ORG-ADMIN.Organizations.Departments.Doctors getManyDoctors
 //
 // # Get all doctors of a department of one of my organizations
 //
@@ -45,7 +45,7 @@ func getManyDoctorDepartmentsHandler(endpoint endpoint.Endpoint, options ...kith
 	)
 }
 
-// swagger:route PATCH /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/admin ORG-ADMINS.Doctors setDoctorDepartmentAdminStatus
+// swagger:route PATCH /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/admin ORG-ADMIN.Organizations.Departments.Doctors setDoctorDepartmentAdminStatus
 //
 // # Set department admin status for a doctor - True/False
 //

@@ -22,7 +22,7 @@ func createChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id}/chats DOCTORS.Chats getManyChats
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/chats DOCTOR.MyDepartments.Chats getManyChats
 //
 // # Get all my existing chats
 //
@@ -38,7 +38,7 @@ func getManyChatsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOp
 	)
 }
 
-// swagger:route GET /user/doctor/departments/{doc_dept_id}/chats/{chat_id} DOCTORS.Chats getChat
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/chats/{chat_id} DOCTOR.MyDepartments.Chats getChat
 //
 // # Get info on one of my existing chats
 //
@@ -54,7 +54,7 @@ func getChatHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 	)
 }
 
-// swagger:route DELETE /user/doctor/departments/{doc_dept_id}/chats/{chat_id} DOCTORS.Chats deleteChat
+// swagger:route DELETE /user/doctor/departments/{doc_dept_id}/chats/{chat_id} DOCTOR.MyDepartments.Chats deleteChat
 //
 // # Delete one of my existing chats
 //

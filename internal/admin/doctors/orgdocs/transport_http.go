@@ -11,7 +11,7 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id} ADMINS.Doctors getDoctorForAdmin
+// swagger:route GET /user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id} ADMIN.Organizations.Departments.Doctors getDoctorForAdmin
 //
 // # Get info on a doctor
 //
@@ -27,7 +27,7 @@ func getDoctorDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route GET /user/admin/organizations/{org_id}/departments/{dept_id}/doctors ADMINS.Doctors getManyDoctorsForAdmin
+// swagger:route GET /user/admin/organizations/{org_id}/departments/{dept_id}/doctors ADMIN.Organizations.Departments.Doctors getManyDoctorsForAdmin
 //
 // # Get all doctors of a department
 //
