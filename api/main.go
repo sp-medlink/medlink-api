@@ -19,7 +19,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
-	"github.com/sp-medlink/medlink-api/internal/admin/users"
+	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts"
@@ -30,7 +30,6 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
-	usersForDoctor "github.com/sp-medlink/medlink-api/internal/doctor/users"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins"
@@ -171,10 +170,10 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	users.RegisterHTTPHandlers(
+	usersForAdmin.RegisterHTTPHandlers(
 		router.PathPrefix("/user/admin/users").Subrouter(),
-		users.MakeEndpoints(users.NewService(
-			users.WithPostgres(deps.postgres),
+		usersForAdmin.MakeEndpoints(usersForAdmin.NewService(
+			usersForAdmin.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"admin": struct{}{},
 		})),
@@ -306,16 +305,6 @@ func main() {
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
-		kithelper.ServerOptions(serverOpts),
-	)
-
-	usersForDoctor.RegisterHTTPHandlers(
-		router.PathPrefix("/user/doctor/users").Subrouter(),
-		usersForDoctor.MakeEndpoints(usersForDoctor.NewService(
-			usersForDoctor.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"doctor": struct{}{},
-		})),
 		kithelper.ServerOptions(serverOpts),
 	)
 
