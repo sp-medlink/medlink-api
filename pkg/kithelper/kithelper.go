@@ -24,7 +24,7 @@ func NewEncoder(logger *slog.Logger) *encoder {
 
 func WriteErrorInternalServer(logger *slog.Logger, w http.ResponseWriter, err error) {
 	logger.Error("INTERNAL SERVER ERROR",
-		"error", err.Error(),
+		"error", err,
 		"stack", string(debug.Stack()),
 	)
 

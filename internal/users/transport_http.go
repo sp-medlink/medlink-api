@@ -11,13 +11,13 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /user/admin/users/{user_id} ADMINS.Users getUser
+// swagger:route GET /user/users/{user_id} PATIENTS getUserForAdmins
 //
 // # Get info on a user (patient)
 //
 // Responses:
 //
-//	200: getUserResponseForAdmin
+//	200: getUserResponseForAdmins
 func getUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,

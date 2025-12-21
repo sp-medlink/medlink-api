@@ -13,7 +13,7 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getUser: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("admin.users.getUser"))(newEndpointGetUser(s)),
+		getUser: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("users.getUser"))(newEndpointGetUser(s)),
 	}
 }
 

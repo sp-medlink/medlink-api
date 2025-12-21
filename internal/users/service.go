@@ -4,10 +4,8 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/doctor/users/adapters"
-	"github.com/sp-medlink/medlink-api/internal/doctor/users/domain"
-	"github.com/sp-medlink/medlink-api/internal/user/auth"
+	"github.com/sp-medlink/medlink-api/internal/users/adapters"
+	"github.com/sp-medlink/medlink-api/internal/users/domain"
 )
 
 type Service interface {
@@ -41,22 +39,18 @@ type GetUserInput struct {
 	UserID string `json:"user_id"`
 }
 
-// swagger:response getUserResponseForDoctor
+// swagger:response getUserResponseForAdmins
 type getUserResponseWrapper struct {
 	// in: body
 	Body GetUserResponse
 }
 
-// swagger:model GetUserResponseForDoctor
+// swagger:model GetUserResponseForAdmins
 type GetUserResponse struct {
 	User *domain.User `json:"user"`
 }
 
 func (s *service) GetUser(ctx context.Context, input GetUserInput) (*GetUserResponse, error) {
-	if input.UserID == auth.GetCurrentUser(ctx).ID {
-		return nil, herodot.ErrForbidden.WithReason("DOCTOR: Attempt to view own patient profile")
-	}
-
 	user, err := s.users.GetOne(ctx, domain.GetUserInput{
 		UserID: input.UserID,
 	})

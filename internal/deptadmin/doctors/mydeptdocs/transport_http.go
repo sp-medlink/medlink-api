@@ -65,6 +65,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorDepartmentsHandler(endpoints.getManyDoctorDepartments, options...))
 	router.Methods(http.MethodPatch).Path("/{doc_dept_id}/status").Handler(setDoctorDepartmentActiveStatusHandler(endpoints.setDoctorDepartmentActiveStatus, options...))
+	// TODO: set doctor as department admin
 }
 
 func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
