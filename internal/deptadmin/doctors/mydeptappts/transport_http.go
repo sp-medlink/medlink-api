@@ -1,4 +1,4 @@
-package mydocappts
+package mydeptappts
 
 import (
 	"context"

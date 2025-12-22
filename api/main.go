@@ -21,9 +21,9 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
 	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocschedule"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
@@ -236,20 +236,20 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	mydocappts.RegisterHTTPHandlers(
+	mydeptappts.RegisterHTTPHandlers(
 		router.PathPrefix("/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/appointments").Subrouter(),
-		mydocappts.MakeEndpoints(mydocappts.NewService(
-			mydocappts.WithPostgres(deps.postgres),
+		mydeptappts.MakeEndpoints(mydeptappts.NewService(
+			mydeptappts.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	mydocschedule.RegisterHTTPHandlers(
+	mydeptsched.RegisterHTTPHandlers(
 		router.PathPrefix("/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/schedule").Subrouter(),
-		mydocschedule.MakeEndpoints(mydocschedule.NewService(
-			mydocschedule.WithPostgres(deps.postgres),
+		mydeptsched.MakeEndpoints(mydeptsched.NewService(
+			mydeptsched.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),

@@ -6,7 +6,7 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -37,7 +37,6 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"u.first_name AS patient_first_name",
 		"u.last_name AS patient_last_name",
 		"a.doctor_dept_id",
-		"doc.id",
 		"du.avatar_path AS doctor_avatar_path",
 		"du.first_name AS doctor_first_name",
 		"du.last_name AS doctor_last_name",

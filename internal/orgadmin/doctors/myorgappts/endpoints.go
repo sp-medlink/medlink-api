@@ -1,4 +1,4 @@
-package mydocappts
+package mydeptappts
 
 import (
 	"context"
@@ -14,8 +14,8 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("deptadmin.doctors.mydocappts.getAppointment"))(newEndpointGetAppointment(s)),
-		getManyAppointments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("deptadmin.doctors.mydocappts.getManyAppointments"))(newEndpointGetManyAppointments(s)),
+		getAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgappts.getAppointment"))(newEndpointGetAppointment(s)),
+		getManyAppointments: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.doctors.myorgappts.getManyAppointments"))(newEndpointGetManyAppointments(s)),
 	}
 }
 

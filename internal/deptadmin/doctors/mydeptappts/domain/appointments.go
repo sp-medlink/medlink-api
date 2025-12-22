@@ -1,0 +1,52 @@
+package domain
+
+import (
+	"context"
+	"time"
+
+	"github.com/ory/herodot"
+)
+
+type AppointmentsRepository interface {
+	GetOne(ctx context.Context, input GetAppointmentInput) (*Appointment, error)
+	GetMany(ctx context.Context, input GetManyAppointmentsInput) ([]*Appointment, error)
+	UpdateStatus(ctx context.Context, input SetAppointmentStatusInput) error
+}
+
+// swagger:model AppointmentInfoForDeptAdmin
+type Appointment struct {
+	ID                 string    `json:"id"`
+	PatientID          string    `json:"patient_id"`
+	PatientAvatarPath  string    `json:"patient_avatar_path"`
+	PatientFirstName   string    `json:"patient_first_name"`
+	PatientLastName    string    `json:"patient_last_name"`
+	DoctorDepartmentID string    `json:"doctor_department_id"`
+	DoctorAvatarPath   string    `json:"doctor_avatar_path"`
+	DoctorFirstName    string    `json:"doctor_first_name"`
+	DoctorLastName     string    `json:"doctor_last_name"`
+	Date               time.Time `json:"date"`
+	Time               time.Time `json:"time"`
+	IsOnSchedule       bool      `json:"is_on_schedule"`
+	CreatedAt          time.Time `json:"created_at"`
+	UpdatedAt          time.Time `json:"updated_at"`
+}
+
+type GetAppointmentInput struct {
+	AppointmentID string
+}
+
+type GetManyAppointmentsInput struct {
+	DoctorDepartmentID string
+	OrderBy            string
+	DateFrom           string
+	DateTo             string
+}
+
+type SetAppointmentStatusInput struct {
+	AppointmentID string
+	IsOnSchedule  bool
+}
+
+var (
+	ErrApptNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+)

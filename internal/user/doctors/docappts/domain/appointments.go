@@ -14,12 +14,6 @@ type AppointmentsRepository interface {
 // swagger:model DoctorAppointmentInfoForUser
 type Appointment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
-	DoctorFirstName    string    `json:"doctor_first_name"`
-	DoctorLastName     string    `json:"doctor_last_name"`
-	DepartmentID       string    `json:"department_id"`
-	DepartmentName     string    `json:"department_name"`
-	OrganizationID     string    `json:"organization_id"`
-	OrganizationName   string    `json:"organization_name"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
 	IsOnSchedule       bool      `json:"is_on_schedule"`

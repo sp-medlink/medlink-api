@@ -10,10 +10,9 @@ import (
 type AppointmentsRepository interface {
 	GetOne(ctx context.Context, input GetAppointmentInput) (*Appointment, error)
 	GetMany(ctx context.Context, input GetManyAppointmentsInput) ([]*Appointment, error)
-	UpdateStatus(ctx context.Context, input SetAppointmentStatusInput) error
 }
 
-// swagger:model AppointmentInfoForDeptAdmin
+// swagger:model AppointmentInfoForOrgAdmin
 type Appointment struct {
 	ID                 string    `json:"id"`
 	PatientID          string    `json:"patient_id"`
@@ -21,10 +20,13 @@ type Appointment struct {
 	PatientFirstName   string    `json:"patient_first_name"`
 	PatientLastName    string    `json:"patient_last_name"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`
-	DoctorID           string    `json:"doctor_id"`
 	DoctorAvatarPath   string    `json:"doctor_avatar_path"`
 	DoctorFirstName    string    `json:"doctor_first_name"`
 	DoctorLastName     string    `json:"doctor_last_name"`
+	DepartmentID       string    `json:"department_id"`
+	DepartmentName     string    `json:"department_name"`
+	OrganizationID     string    `json:"organization_id"`
+	OrganizationName   string    `json:"organization_name"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
 	IsOnSchedule       bool      `json:"is_on_schedule"`
@@ -41,11 +43,6 @@ type GetManyAppointmentsInput struct {
 	OrderBy            string
 	DateFrom           string
 	DateTo             string
-}
-
-type SetAppointmentStatusInput struct {
-	AppointmentID string
-	IsOnSchedule  bool
 }
 
 var (

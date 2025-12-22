@@ -1,12 +1,12 @@
-package mydocschedule
+package mydeptsched
 
 import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocschedule/adapters"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocschedule/domain"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched/adapters"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched/domain"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 )
 

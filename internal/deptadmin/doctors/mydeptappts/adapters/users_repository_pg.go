@@ -5,7 +5,7 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 

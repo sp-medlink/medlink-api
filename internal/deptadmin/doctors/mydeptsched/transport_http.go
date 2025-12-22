@@ -1,4 +1,4 @@
-package mydocschedule
+package mydeptsched
 
 import (
 	"context"

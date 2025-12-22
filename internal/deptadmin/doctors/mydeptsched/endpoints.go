@@ -1,4 +1,4 @@
-package mydocschedule
+package mydeptsched
 
 import (
 	"context"
@@ -13,7 +13,7 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		getManySchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("deptadmin.doctors.mydocschedule.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
+		getManySchedule: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("deptadmin.doctors.mydeptsched.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
 	}
 }
 

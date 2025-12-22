@@ -1,12 +1,12 @@
-package mydocappts
+package mydeptappts
 
 import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts/adapters"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydocappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/adapters"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/domain"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 )
 
