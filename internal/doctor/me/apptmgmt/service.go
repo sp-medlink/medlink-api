@@ -19,6 +19,7 @@ type Service interface {
 type service struct {
 	appointments      domain.AppointmentsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
+	users             domain.UsersRepository
 }
 
 var _ Service = (*service)(nil)
@@ -38,6 +39,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+		d.users = adapters.NewUsersRepositoryPg(pg)
 	}
 }
 
@@ -90,6 +92,7 @@ type getAppointmentResponseWrapper struct {
 // swagger:model GetAppointmentResponseForDoctor
 type GetAppointmentResponse struct {
 	Appointment *domain.Appointment `json:"appointment"`
+	Patient     *domain.User        `json:"patient"`
 }
 
 func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {
@@ -103,7 +106,9 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 		return nil, err
 	}
 
-	return &GetAppointmentResponse{Appointment: appt}, nil
+	user, err := s.users.GetOne(ctx, domain.GetUserInput{UserID: appt.PatientID})
+
+	return &GetAppointmentResponse{Appointment: appt, Patient: user}, nil
 }
 
 type GetManyAppointmentsInput struct {
