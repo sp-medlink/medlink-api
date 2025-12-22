@@ -301,6 +301,20 @@
         }
       }
     },
+    "/user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule": {
+      "get": {
+        "tags": [
+          "ADMIN.Organizations.Departments.Doctors.Schedule"
+        ],
+        "summary": "Get schedule of a doctor in a department",
+        "operationId": "getManyScheduleForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyScheduleResponseForAdmin"
+          }
+        }
+      }
+    },
     "/user/admin/users": {
       "get": {
         "tags": [
@@ -2541,7 +2555,7 @@
         }
       },
       "x-go-name": "Schedule",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgsched/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/doctors/orgsched/domain"
     },
     "DoctorScheduleInfoForUser": {
       "type": "object",
@@ -3036,6 +3050,20 @@
       "x-go-name": "GetManyOrganizationsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/organizations"
     },
+    "GetManyScheduleResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DoctorScheduleInfoForOrgAdmin"
+          },
+          "x-go-name": "DoctorsSchedule"
+        }
+      },
+      "x-go-name": "GetManyScheduleResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/doctors/orgsched"
+    },
     "GetManyScheduleResponseForDoctor": {
       "type": "object",
       "properties": {
@@ -3462,7 +3490,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
     },
     "OrganizationInfoForUser": {
       "type": "object",
@@ -4329,6 +4357,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyOrganizationsResponseForUser"
+      }
+    },
+    "getManyScheduleResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyScheduleResponseForAdmin"
       }
     },
     "getManyScheduleResponseForDoctor": {
