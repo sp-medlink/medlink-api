@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
 // swagger:route GET /user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments/{appt_id} ADMIN.Organizations.Departments.Doctors.Appointments getAppointmentForAdmin
@@ -44,9 +45,26 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
+// swagger:route DELETE /user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments/{appt_id} ADMIN.Organizations.Departments.Doctors.Appointments deleteAppointmentForAdmin
+//
+// # Delete an appointment
+//
+// Responses:
+//
+//	200:
+func deleteAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeDeleteAppointment,
+		kithelper.EmptyResponse,
+		options...,
+	)
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyAppointmentsHandler(endpoints.getManyAppointments, options...))
+	router.Methods(http.MethodDelete).Path("/{appt_id}").Handler(deleteAppointmentHandler(endpoints.deleteAppointment, options...))
 }
 
 func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {
@@ -147,5 +165,54 @@ func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{},
 		DoctorDepartmentID: docDeptId,
 		DateFrom:           dateFrom,
 		DateTo:             dateTo,
+	}, nil
+}
+
+func decodeDeleteAppointment(_ context.Context, r *http.Request) (interface{}, error) {
+	orgId, ok := mux.Vars(r)["org_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
+	}
+
+	_, err := uuid.Parse(orgId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	deptId, ok := mux.Vars(r)["dept_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
+	}
+
+	_, err = uuid.Parse(deptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
+	}
+
+	_, err = uuid.Parse(docDeptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	apptId, ok := mux.Vars(r)["appt_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
+	}
+
+	_, err = uuid.Parse(apptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	return DeleteAppointmentInput{
+		OrganizationID:     orgId,
+		DepartmentID:       deptId,
+		DoctorDepartmentID: docDeptId,
+		AppointmentID:      apptId,
 	}, nil
 }

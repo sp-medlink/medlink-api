@@ -104,3 +104,18 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 
 	return stmt
 }
+
+func (r *AppointmentsRepositoryPg) Delete(ctx context.Context, input domain.DeleteAppointmentInput) error {
+	err := pgxhelper.Delete(ctx, r.pg, deleteAppointment(input))
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func deleteAppointment(input domain.DeleteAppointmentInput) squirrel.DeleteBuilder {
+	return pgxhelper.Builder.
+		Delete("appointments").
+		Where(squirrel.Eq{"id": input.AppointmentID})
+}

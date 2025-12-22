@@ -10,6 +10,7 @@ import (
 type AppointmentsRepository interface {
 	GetOne(ctx context.Context, input GetAppointmentInput) (*Appointment, error)
 	GetMany(ctx context.Context, input GetManyAppointmentsInput) ([]*Appointment, error)
+	Delete(ctx context.Context, input DeleteAppointmentInput) error
 }
 
 // swagger:model AppointmentInfoForAdmin
@@ -43,6 +44,10 @@ type GetManyAppointmentsInput struct {
 	OrderBy            string
 	DateFrom           string
 	DateTo             string
+}
+
+type DeleteAppointmentInput struct {
+	AppointmentID string
 }
 
 var (

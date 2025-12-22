@@ -4,13 +4,16 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 type Service interface {
 	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
 	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
+	DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error
 }
 
 type service struct {
@@ -217,4 +220,43 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 	}
 
 	return &GetManyAppointmentsResponse{Appointments: appts}, nil
+}
+
+type DeleteAppointmentInput struct {
+	OrganizationID     string `json:"organization_id"`
+	DepartmentID       string `json:"department_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	AppointmentID      string `json:"appointment_id"`
+}
+
+func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error {
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID, OrganizationID: input.OrganizationID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDoctorDepartment(ctx, getDoctorDepartmentInput{
+		OrganizationID:     input.OrganizationID,
+		DepartmentID:       input.DepartmentID,
+		DoctorDepartmentID: input.DoctorDepartmentID,
+	})
+	if err != nil {
+		return err
+	}
+
+	appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
+	if err != nil {
+		return err
+	}
+
+	if appt.PatientUserID == auth.GetCurrentUser(ctx).ID {
+		return herodot.ErrForbidden.WithReason("ADMIN: Attempt to delete own appointment")
+	}
+
+	return s.appointments.Delete(ctx, domain.DeleteAppointmentInput{AppointmentID: input.AppointmentID})
 }

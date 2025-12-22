@@ -299,6 +299,18 @@
             "$ref": "#/responses/getAppointmentResponseForAdmin"
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "ADMIN.Organizations.Departments.Doctors.Appointments"
+        ],
+        "summary": "Delete an appointment",
+        "operationId": "deleteAppointmentForAdmin",
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
       }
     },
     "/user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule": {
@@ -2401,6 +2413,14 @@
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
         },
+        "education": {
+          "type": "string",
+          "x-go-name": "Education"
+        },
+        "experience": {
+          "type": "string",
+          "x-go-name": "Experience"
+        },
         "first_name": {
           "type": "string",
           "x-go-name": "FirstName"
@@ -2408,6 +2428,10 @@
         "is_active": {
           "type": "boolean",
           "x-go-name": "IsActive"
+        },
+        "is_dept_admin": {
+          "type": "boolean",
+          "x-go-name": "IsDeptAdmin"
         },
         "last_name": {
           "type": "string",
@@ -2437,7 +2461,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -3490,7 +3514,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins/domain"
     },
     "OrganizationInfoForUser": {
       "type": "object",
