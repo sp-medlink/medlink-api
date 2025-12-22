@@ -1,0 +1,191 @@
+package mydeptmgmt
+
+import (
+	"context"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/adapters"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
+)
+
+type Service interface {
+	GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error)
+	UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error
+	SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error
+}
+
+type service struct {
+	pg                *pgxpool.Pool
+	departments       domain.DepartmentsRepository
+	doctorDepartments domain.DoctorDepartmentsRepository
+	doctorSchedule    domain.ScheduleRepository
+	appointments      domain.AppointmentsRepository
+}
+
+var _ Service = (*service)(nil)
+
+func NewService(opts ...option) *service {
+	svc := &service{}
+	for _, opt := range opts {
+		opt(svc)
+	}
+
+	return svc
+}
+
+type option func(*service)
+
+func WithPostgres(pg *pgxpool.Pool) option {
+	return func(d *service) {
+		d.pg = pg
+		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+		d.doctorSchedule = adapters.NewScheduleRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+	}
+}
+
+type getDepartmentInput struct {
+	DepartmentID string `json:"department_id"`
+}
+
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	return dep, nil
+}
+
+type GetDepartmentInput struct {
+	DepartmentID string `json:"department_id"`
+}
+
+// swagger:response getDepartmentResponseForDeptAdmin
+type getDepartmentResponseWrapper struct {
+	// in: body
+	Body GetDepartmentResponse
+}
+
+// swagger:model GetDepartmentResponseForDeptAdmin
+type GetDepartmentResponse struct {
+	Department *domain.Department `json:"department"`
+}
+
+func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
+	dep, err := s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID: input.DepartmentID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetDepartmentResponse{Department: dep}, nil
+}
+
+// swagger:parameters setDepartmentStatusForDeptAdmin
+type setDepartmentStatusParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SetDepartmentStatusParams
+}
+
+// swagger:model
+type SetDepartmentStatusParams struct {
+	IsActive bool `json:"is_active"`
+}
+
+type SetDepartmentStatusInput struct {
+	DepartmentID string `json:"department_id"`
+	IsActive     bool   `json:"is_active"`
+}
+
+func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error {
+	dep, err := s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID: input.DepartmentID,
+	})
+	if err != nil {
+		return err
+	}
+
+	if input.IsActive == dep.IsActive {
+		return nil
+	}
+
+	// TODO: check if org of this dep is active/inactive
+
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.departments.UpdateStatus(ctx, tx, domain.SetDepartmentStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorSchedule.UpdateStatus(ctx, tx, domain.SetScheduleStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsOnSchedule: input.IsActive,
+			DateAndTime:  time.Now(),
+		}); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// swagger:parameters updateDepartmentForDeptAdmin
+type updateDepartmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateDepartmentParams
+}
+
+// swagger:model
+type UpdateDepartmentParams struct {
+	Name string `json:"name"`
+	Code string `json:"code"`
+}
+
+type UpdateDepartmentInput struct {
+	DepartmentID string `json:"department_id"`
+	Name         string `json:"name"`
+	Code         string `json:"code"`
+}
+
+func (s *service) UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error {
+	_, err := s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID: input.DepartmentID,
+	})
+	if err != nil {
+		return err
+	}
+
+	return s.departments.Update(ctx, domain.UpdateDepartmentInput{
+		DepartmentID: input.DepartmentID,
+		Name:         input.Name,
+		Code:         input.Code,
+	})
+}

@@ -1,4 +1,4 @@
-package schedmgmt
+package mysched
 
 import (
 	"context"

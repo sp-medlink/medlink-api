@@ -22,12 +22,13 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
 	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
-	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
@@ -250,6 +251,16 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	// ---------------DEPT-ADMIN-SIDE---------------
+
+	mydeptmgmt.RegisterHTTPHandlers(
+		router.PathPrefix("/user/dept-admin/departments").Subrouter(),
+		mydeptmgmt.MakeEndpoints(mydeptmgmt.NewService(
+			mydeptmgmt.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
 	// ---------------DOCTOR-SIDE---------------
 
 	mydocprofile.RegisterHTTPHandlers(
@@ -272,10 +283,10 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	schedmgmt.RegisterHTTPHandlers(
+	mysched.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/schedule").Subrouter(),
-		schedmgmt.MakeEndpoints(schedmgmt.NewService(
-			schedmgmt.WithPostgres(deps.postgres),
+		mysched.MakeEndpoints(mysched.NewService(
+			mysched.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),

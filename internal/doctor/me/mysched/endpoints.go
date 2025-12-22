@@ -1,4 +1,4 @@
-package schedmgmt
+package mysched
 
 import (
 	"context"
@@ -17,11 +17,11 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
-		createSchedule:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.schedule.createSchedule"))(newEndpointCreateSchedule(s)),
-		getManySchedule:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.schedule.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
-		updateSchedule:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.schedule.updateSchedule"))(newEndpointUpdateSchedule(s)),
-		deleteSchedule:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.schedule.deleteSchedule"))(newEndpointDeleteSchedule(s)),
-		setScheduleStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.schedule.setScheduleStatus"))(newEndpointSetScheduleStatus(s)),
+		createSchedule:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mysched.createSchedule"))(newEndpointCreateSchedule(s)),
+		getManySchedule:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mysched.getManyScheduleHandler"))(newEndpointGetManySchedule(s)),
+		updateSchedule:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mysched.updateSchedule"))(newEndpointUpdateSchedule(s)),
+		deleteSchedule:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mysched.deleteSchedule"))(newEndpointDeleteSchedule(s)),
+		setScheduleStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mysched.setScheduleStatus"))(newEndpointSetScheduleStatus(s)),
 	}
 }
 

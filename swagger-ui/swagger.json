@@ -367,6 +367,66 @@
         }
       }
     },
+    "/user/dept-admin/departments/{dept_id}": {
+      "get": {
+        "tags": [
+          "DEPT-ADMIN.Departments"
+        ],
+        "summary": "Get info on a department",
+        "operationId": "getDepartmentForDeptAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDepartmentResponseForDeptAdmin"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "DEPT-ADMIN.Departments"
+        ],
+        "summary": "Update info of a department",
+        "operationId": "updateDepartmentForDeptAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateDepartmentParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{dept_id}/status": {
+      "patch": {
+        "tags": [
+          "DEPT-ADMIN.Departments"
+        ],
+        "summary": "Set status for a department - Active/Inactive",
+        "operationId": "setDepartmentStatusForDeptAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetDepartmentStatusParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/doctor": {
       "get": {
         "tags": [
@@ -2077,7 +2137,7 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
     },
     "DepartmentInfoForAdmin": {
       "type": "object",
@@ -2159,7 +2219,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
     },
     "DepartmentInfoForUser": {
       "type": "object",
@@ -2413,14 +2473,6 @@
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
         },
-        "education": {
-          "type": "string",
-          "x-go-name": "Education"
-        },
-        "experience": {
-          "type": "string",
-          "x-go-name": "Experience"
-        },
         "first_name": {
           "type": "string",
           "x-go-name": "FirstName"
@@ -2428,10 +2480,6 @@
         "is_active": {
           "type": "boolean",
           "x-go-name": "IsActive"
-        },
-        "is_dept_admin": {
-          "type": "boolean",
-          "x-go-name": "IsDeptAdmin"
         },
         "last_name": {
           "type": "string",
@@ -2461,7 +2509,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -2579,7 +2627,7 @@
         }
       },
       "x-go-name": "Schedule",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/doctors/orgsched/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgsched/domain"
     },
     "DoctorScheduleInfoForUser": {
       "type": "object",
@@ -2722,6 +2770,16 @@
       },
       "x-go-name": "GetDepartmentResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts"
+    },
+    "GetDepartmentResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "department": {
+          "$ref": "#/definitions/DepartmentInfoForOrgAdmin"
+        }
+      },
+      "x-go-name": "GetDepartmentResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
     },
     "GetDepartmentResponseForOrgAdmin": {
       "type": "object",
@@ -3100,7 +3158,7 @@
         }
       },
       "x-go-name": "GetManyScheduleResponse",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
     },
     "GetManyScheduleResponseForOrgAdmin": {
       "type": "object",
@@ -3382,7 +3440,7 @@
         }
       },
       "x-go-name": "Schedule",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/domain"
     },
     "OrgAdmin": {
       "type": "object",
@@ -3514,7 +3572,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
     },
     "OrganizationInfoForUser": {
       "type": "object",
@@ -3650,7 +3708,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
     },
     "SignInInput": {
       "type": "object",
@@ -3786,7 +3844,7 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
     },
     "UpdateDoctorDepartmentParams": {
       "type": "object",
@@ -3914,7 +3972,7 @@
           "x-go-name": "Weekday"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
     },
     "UserInfoForAdmin": {
       "type": "object",
@@ -4219,6 +4277,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetDepartmentResponseForAdmin"
+      }
+    },
+    "getDepartmentResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDepartmentResponseForDeptAdmin"
       }
     },
     "getDepartmentResponseForOrgAdmin": {

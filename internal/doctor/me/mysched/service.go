@@ -1,4 +1,4 @@
-package schedmgmt
+package mysched
 
 import (
 	"context"
@@ -8,8 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
-	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt/adapters"
-	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/adapters"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/domain"
 )
 
 type Service interface {
