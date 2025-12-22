@@ -16,6 +16,7 @@ import (
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/admin/admins"
 	"github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts"
+	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
@@ -162,6 +163,16 @@ func main() {
 		router.PathPrefix("/user/admin/organizations/{org_id}/departments/{dept_id}/doctors").Subrouter(),
 		orgdocs.MakeEndpoints(orgdocs.NewService(
 			orgdocs.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	orgappts.RegisterHTTPHandlers(
+		router.PathPrefix("/user/admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments").Subrouter(),
+		orgappts.MakeEndpoints(orgappts.NewService(
+			orgappts.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"admin": struct{}{},
 		})),

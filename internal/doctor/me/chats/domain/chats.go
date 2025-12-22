@@ -17,7 +17,7 @@ type ChatsRepository interface {
 // swagger:model ChatInfoForDoctor
 type Chat struct {
 	ID                   string    `json:"id"`
-	PatientID            string    `json:"patient_id"`
+	PatientUserID        string    `json:"patient_user_id"`
 	PatientAvatarPath    string    `json:"patient_avatar_path"`
 	PatientFirstName     string    `json:"patient_first_name"`
 	PatientLastName      string    `json:"patient_last_name"`

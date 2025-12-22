@@ -182,7 +182,7 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 		return nil, err
 	}
 
-	user, err := s.users.GetOne(ctx, domain.GetUserInput{UserID: appt.PatientID})
+	user, err := s.users.GetOne(ctx, domain.GetUserInput{UserID: appt.PatientUserID})
 
 	return &GetAppointmentResponse{Appointment: appt, Patient: user}, nil
 }
