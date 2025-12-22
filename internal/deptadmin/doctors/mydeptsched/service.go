@@ -6,6 +6,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched/adapters"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 )
 
 type Service interface {
@@ -47,6 +48,18 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
+	}
+
+	myDocDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
+		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
+		DepartmentID: dep.ID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if !myDocDep.IsDeptAdmin {
+		return nil, domain.ErrDepNotFound
 	}
 
 	return dep, nil

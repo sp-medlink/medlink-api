@@ -26,6 +26,7 @@ type DoctorDepartment struct {
 	Position           string    `json:"position"`
 	Description        string    `json:"description"`
 	Rating             float64   `json:"rating"`
+	IsDeptAdmin        bool      `json:"is_dept_admin"`
 	IsActive           bool      `json:"is_active"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
@@ -33,6 +34,8 @@ type DoctorDepartment struct {
 
 type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string
+	DoctorID           string
+	DepartmentID       string
 }
 
 type GetManyDoctorDepartmentsInput struct {

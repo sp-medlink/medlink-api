@@ -6,7 +6,6 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/domain"
@@ -251,10 +250,6 @@ func (s *service) SetScheduleStatus(ctx context.Context, input SetScheduleStatus
 
 	if schedule.IsActive == input.IsActive {
 		return nil
-	}
-
-	if input.IsActive != schedule.DoctorDepartmentIsActive || input.IsActive != schedule.DepartmentIsActive || input.IsActive != schedule.OrganizationIsActive {
-		return herodot.ErrConflict.WithReason("DOCTOR: Schedule status will conflict with doctorDepartment/department/organization status")
 	}
 
 	return s.schedule.UpdateStatus(ctx, nil, domain.SetScheduleStatusInput{

@@ -262,7 +262,7 @@ func main() {
 			mydeptmgmt.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -272,7 +272,7 @@ func main() {
 			mydeptdocs.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -282,7 +282,7 @@ func main() {
 			mydeptappts.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 
@@ -292,7 +292,7 @@ func main() {
 			mydeptsched.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
-		})),
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
 		kithelper.ServerOptions(serverOpts),
 	)
 

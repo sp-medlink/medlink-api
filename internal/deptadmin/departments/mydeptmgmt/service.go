@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -56,6 +57,18 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
+	}
+
+	myDocDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
+		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
+		DepartmentID: dep.ID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if !myDocDep.IsDeptAdmin {
+		return nil, domain.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -150,24 +163,8 @@ func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentSt
 		return nil
 	}
 
-	// TODO: check if org of this dep is active/inactive
-
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.departments.UpdateStatus(ctx, tx, domain.SetDepartmentStatusInput{
-			DepartmentID: input.DepartmentID,
-			IsActive:     input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
-			DepartmentID: input.DepartmentID,
-			IsActive:     input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		if err := s.doctorSchedule.UpdateStatus(ctx, tx, domain.SetScheduleStatusInput{
 			DepartmentID: input.DepartmentID,
 			IsActive:     input.IsActive,
 		}); err != nil {

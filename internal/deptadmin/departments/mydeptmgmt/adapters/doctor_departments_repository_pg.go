@@ -43,6 +43,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_dept_admin",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
@@ -52,7 +53,14 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
-	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+	if input.DoctorDepartmentID != "" {
+		stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+	} else {
+		stmt = stmt.Where(squirrel.And{
+			squirrel.Eq{"doc.id": input.DoctorID},
+			squirrel.Eq{"dep.id": input.DepartmentID},
+		})
+	}
 
 	return stmt
 }
@@ -79,6 +87,7 @@ func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squ
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_dept_admin",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
@@ -54,7 +55,14 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
-	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+	if input.DoctorDepartmentID != "" {
+		stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+	} else {
+		stmt = stmt.Where(squirrel.And{
+			squirrel.Eq{"doc.id": input.DoctorID},
+			squirrel.Eq{"dep.id": input.DepartmentID},
+		})
+	}
 
 	return stmt
 }
@@ -108,8 +116,13 @@ func deleteDoctorDepartment(input domain.DeleteDoctorDepartmentInput) squirrel.D
 		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }
 
-func (r *DoctorDepartmentsRepositoryPg) UpdateActiveStatus(ctx context.Context, input domain.SetDoctorDepartmentActiveStatusInput) error {
-	return pgxhelper.Update(ctx, r.pg, setDoctorDepartmentAdminStatus(input))
+func (r *DoctorDepartmentsRepositoryPg) UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentActiveStatusInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Update(ctx, trans, setDoctorDepartmentAdminStatus(input))
 }
 
 func setDoctorDepartmentAdminStatus(input domain.SetDoctorDepartmentActiveStatusInput) squirrel.UpdateBuilder {

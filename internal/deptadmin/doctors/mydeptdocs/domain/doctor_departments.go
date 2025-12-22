@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
@@ -11,7 +12,7 @@ type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
 	Delete(ctx context.Context, input DeleteDoctorDepartmentInput) error
-	UpdateActiveStatus(ctx context.Context, input SetDoctorDepartmentActiveStatusInput) error
+	UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentActiveStatusInput) error
 }
 
 // swagger:model DoctorDepartmentInfoForDeptAdmin
@@ -37,6 +38,8 @@ type DoctorDepartment struct {
 
 type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string
+	DoctorID           string
+	DepartmentID       string
 }
 
 type GetManyDoctorDepartmentsInput struct {

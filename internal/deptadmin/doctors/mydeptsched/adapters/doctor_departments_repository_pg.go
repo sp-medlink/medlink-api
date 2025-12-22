@@ -52,7 +52,14 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
 
-	stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+	if input.DoctorDepartmentID != "" {
+		stmt = stmt.Where(squirrel.Eq{"dd.id": input.DoctorDepartmentID})
+	} else {
+		stmt = stmt.Where(squirrel.And{
+			squirrel.Eq{"doc.id": input.DoctorID},
+			squirrel.Eq{"dep.id": input.DepartmentID},
+		})
+	}
 
 	return stmt
 }

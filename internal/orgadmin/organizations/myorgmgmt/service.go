@@ -283,21 +283,7 @@ func (s *service) SetOrganizationStatus(ctx context.Context, input SetOrganizati
 			return err
 		}
 
-		if err := s.departments.UpdateStatus(ctx, tx, domain.SetDepartmentStatusInput{
-			OrganizationID: input.OrganizationID,
-			IsActive:       input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
-			OrganizationID: input.OrganizationID,
-			IsActive:       input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		// TODO: set status accordingly for doctor_schedule(s), appointments (date & time - from current timestamp)
+		// TODO: set status accordingly for appointments (date & time - from current timestamp)
 
 		return nil
 	}); err != nil {

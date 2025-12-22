@@ -8,7 +8,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
@@ -189,19 +188,8 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 		return nil
 	}
 
-	if input.IsActive != docDep.DepartmentIsActive || input.IsActive != docDep.OrganizationIsActive {
-		return herodot.ErrConflict.WithReason("DOCTOR: DoctorDepartment status will conflict with department/organization status")
-	}
-
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.doctorDepartments.UpdateActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
-			DoctorDepartmentID: input.DoctorDepartmentID,
-			IsActive:           input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		if err := s.schedule.UpdateStatus(ctx, tx, domain.SetScheduleStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,
 			IsActive:           input.IsActive,
 		}); err != nil {

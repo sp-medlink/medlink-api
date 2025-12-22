@@ -266,20 +266,6 @@ func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentSt
 			return err
 		}
 
-		if err := s.doctorDepartments.UpdateStatus(ctx, tx, domain.SetDoctorDepartmentStatusInput{
-			DepartmentID: input.DepartmentID,
-			IsActive:     input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		if err := s.doctorSchedule.UpdateStatus(ctx, tx, domain.SetScheduleStatusInput{
-			DepartmentID: input.DepartmentID,
-			IsActive:     input.IsActive,
-		}); err != nil {
-			return err
-		}
-
 		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
 			DepartmentID: input.DepartmentID,
 			IsOnSchedule: input.IsActive,

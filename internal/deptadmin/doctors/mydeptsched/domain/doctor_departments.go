@@ -32,6 +32,8 @@ type DoctorDepartment struct {
 
 type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string
+	DoctorID           string
+	DepartmentID       string
 }
 
 var (

@@ -2,10 +2,14 @@ package mydeptdocs
 
 import (
 	"context"
+	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs/adapters"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
 type Service interface {
@@ -16,8 +20,10 @@ type Service interface {
 }
 
 type service struct {
+	pg                *pgxpool.Pool
 	doctorDepartments domain.DoctorDepartmentsRepository
 	departments       domain.DepartmentsRepository
+	appointments      domain.AppointmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -35,8 +41,10 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
+		d.pg = pg
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 	}
 }
 
@@ -48,6 +56,18 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
+	}
+
+	myDocDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
+		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
+		DepartmentID: dep.ID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if !myDocDep.IsDeptAdmin {
+		return nil, domain.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -67,8 +87,6 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 	if doc.DepartmentID != input.DepartmentID {
 		return nil, domain.ErrDocDepNotFound
 	}
-
-	// TODO: check whether user is admin of this department
 
 	return doc, nil
 }
@@ -173,12 +191,28 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 		return nil
 	}
 
-	// TODO: check if dept & org is active/inactive
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.doctorDepartments.UpdateActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsActive:           input.IsActive,
+		}); err != nil {
+			return err
+		}
 
-	return s.doctorDepartments.UpdateActiveStatus(ctx, domain.SetDoctorDepartmentActiveStatusInput{
-		DoctorDepartmentID: input.DoctorDepartmentID,
-		IsActive:           input.IsActive,
-	})
+		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsOnSchedule:       input.IsActive,
+			DateAndTime:        time.Now(),
+		}); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	return nil
 }
 
 type DeleteDoctorDepartmentInput struct {

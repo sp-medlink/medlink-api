@@ -4107,7 +4107,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "SetDoctorDepartmentAdminStatusParams": {
       "type": "object",
