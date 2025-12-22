@@ -94,6 +94,9 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
 		return nil, domain.ErrInvalidChatAttempt
 	}
+	if !docDep.IsActive {
+		return nil, domain.ErrDoctorDepartmentNotFound
+	}
 
 	chatId, err := s.chats.Create(ctx, domain.CreateChatInput{
 		UserID:             auth.GetCurrentUser(ctx).ID,

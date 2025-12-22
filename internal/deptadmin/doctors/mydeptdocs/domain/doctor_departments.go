@@ -10,6 +10,7 @@ import (
 type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
+	Delete(ctx context.Context, input DeleteDoctorDepartmentInput) error
 	UpdateActiveStatus(ctx context.Context, input SetDoctorDepartmentActiveStatusInput) error
 }
 
@@ -40,6 +41,10 @@ type GetDoctorDepartmentInput struct {
 
 type GetManyDoctorDepartmentsInput struct {
 	DepartmentID string
+}
+
+type DeleteDoctorDepartmentInput struct {
+	DoctorDepartmentID string
 }
 
 type SetDoctorDepartmentActiveStatusInput struct {

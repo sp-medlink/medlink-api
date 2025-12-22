@@ -23,7 +23,9 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
 	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
@@ -268,6 +270,26 @@ func main() {
 		router.PathPrefix("/user/dept-admin/departments/{dept_id}/doctors").Subrouter(),
 		mydeptdocs.MakeEndpoints(mydeptdocs.NewService(
 			mydeptdocs.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	mydeptappts.RegisterHTTPHandlers(
+		router.PathPrefix("/user/dept-admin/departments/{dept_id}/doctors/{doc_dept_id}/appointments").Subrouter(),
+		mydeptappts.MakeEndpoints(mydeptappts.NewService(
+			mydeptappts.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	mydeptsched.RegisterHTTPHandlers(
+		router.PathPrefix("/user/dept-admin/departments/{dept_id}/doctors/{doc_dept_id}/schedule").Subrouter(),
+		mydeptsched.MakeEndpoints(mydeptsched.NewService(
+			mydeptsched.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		})),

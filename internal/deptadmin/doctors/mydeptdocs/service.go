@@ -11,6 +11,7 @@ import (
 type Service interface {
 	GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error)
 	GetManyDoctorDepartments(ctx context.Context, input GetManyDoctorDepartmentsInput) (*GetManyDoctorDepartmentsResponse, error)
+	DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error
 	SetDoctorDepartmentActiveStatus(ctx context.Context, input SetDoctorDepartmentActiveStatusInput) error
 }
 
@@ -178,4 +179,23 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		IsActive:           input.IsActive,
 	})
+}
+
+type DeleteDoctorDepartmentInput struct {
+	DepartmentID       string `json:"department_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error {
+	_, err := s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID})
+	if err != nil {
+		return err
+	}
+
+	_, err = s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctorDepartments.Delete(ctx, domain.DeleteDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 }

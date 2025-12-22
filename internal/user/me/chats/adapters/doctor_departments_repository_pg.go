@@ -42,6 +42,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").
@@ -78,6 +79,7 @@ func selectManyDoctors(input domain.GetManyDoctorDepartmentsInput) squirrel.Sele
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").

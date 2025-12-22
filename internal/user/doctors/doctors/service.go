@@ -72,6 +72,9 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	if dep.OrganizationID != input.OrganizationID {
 		return nil, domain.ErrDepNotFound
 	}
+	if !dep.IsActive {
+		return nil, domain.ErrDepNotFound
+	}
 
 	return dep, nil
 }
@@ -92,6 +95,9 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 		return nil, domain.ErrDocDepNotFound
 	}
 	if doc.OrganizationID != input.OrganizationID {
+		return nil, domain.ErrDocDepNotFound
+	}
+	if !doc.IsActive {
 		return nil, domain.ErrDocDepNotFound
 	}
 

@@ -97,6 +97,9 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
 		return nil, domain.ErrInvalidApptAttempt
 	}
+	if !docDep.IsActive {
+		return nil, domain.ErrDocDepNotFound
+	}
 
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
 		UserID:             auth.GetCurrentUser(ctx).ID,

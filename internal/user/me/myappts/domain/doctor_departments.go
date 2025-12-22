@@ -25,6 +25,7 @@ type DoctorDepartment struct {
 	Position           string    `json:"position"`
 	Description        string    `json:"description"`
 	Rating             float64   `json:"rating"`
+	IsActive           bool      `json:"is_active"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
