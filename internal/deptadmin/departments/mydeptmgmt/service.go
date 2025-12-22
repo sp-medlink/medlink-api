@@ -87,6 +87,40 @@ func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (
 	return &GetDepartmentResponse{Department: dep}, nil
 }
 
+// swagger:parameters updateDepartmentForDeptAdmin
+type updateDepartmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateDepartmentParams
+}
+
+// swagger:model
+type UpdateDepartmentParams struct {
+	Name string `json:"name"`
+	Code string `json:"code"`
+}
+
+type UpdateDepartmentInput struct {
+	DepartmentID string `json:"department_id"`
+	Name         string `json:"name"`
+	Code         string `json:"code"`
+}
+
+func (s *service) UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error {
+	_, err := s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID: input.DepartmentID,
+	})
+	if err != nil {
+		return err
+	}
+
+	return s.departments.Update(ctx, domain.UpdateDepartmentInput{
+		DepartmentID: input.DepartmentID,
+		Name:         input.Name,
+		Code:         input.Code,
+	})
+}
+
 // swagger:parameters setDepartmentStatusForDeptAdmin
 type setDepartmentStatusParamsWrapper struct {
 	// in: body
@@ -154,38 +188,4 @@ func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentSt
 	}
 
 	return nil
-}
-
-// swagger:parameters updateDepartmentForDeptAdmin
-type updateDepartmentParamsWrapper struct {
-	// in: body
-	// required: true
-	Body UpdateDepartmentParams
-}
-
-// swagger:model
-type UpdateDepartmentParams struct {
-	Name string `json:"name"`
-	Code string `json:"code"`
-}
-
-type UpdateDepartmentInput struct {
-	DepartmentID string `json:"department_id"`
-	Name         string `json:"name"`
-	Code         string `json:"code"`
-}
-
-func (s *service) UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error {
-	_, err := s.getDepartment(ctx, getDepartmentInput{
-		DepartmentID: input.DepartmentID,
-	})
-	if err != nil {
-		return err
-	}
-
-	return s.departments.Update(ctx, domain.UpdateDepartmentInput{
-		DepartmentID: input.DepartmentID,
-		Name:         input.Name,
-		Code:         input.Code,
-	})
 }
