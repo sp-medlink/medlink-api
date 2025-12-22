@@ -14,7 +14,6 @@ type DoctorDepartmentsRepository interface {
 	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentStatusInput) error
 }
 
-// swagger:model DoctorDepartmentInfoForOrgAdmin
 type DoctorDepartment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	AvatarPath         string    `json:"avatar_path"`

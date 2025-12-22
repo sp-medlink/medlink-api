@@ -14,7 +14,7 @@ type DepartmentsRepository interface {
 	Update(ctx context.Context, input UpdateDepartmentInput) error
 }
 
-// swagger:model DepartmentInfoForOrgAdmin
+// swagger:model DepartmentInfoForDeptAdmin
 type Department struct {
 	ID               string    `json:"id"`
 	OrganizationID   string    `json:"organization_id"`
