@@ -27,12 +27,12 @@ func (r *DoctorDepartmentsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, i
 		trans = r.pg
 	}
 
-	depId, err := pgxhelper.CreateReturning[string](ctx, trans, createDoctorDepartment(input))
+	docDeptId, err := pgxhelper.CreateReturning[string](ctx, trans, createDoctorDepartment(input))
 	if err != nil {
 		return "", err
 	}
 
-	return depId, nil
+	return docDeptId, nil
 }
 
 func createDoctorDepartment(input domain.CreateDoctorDepartmentInput) squirrel.InsertBuilder {

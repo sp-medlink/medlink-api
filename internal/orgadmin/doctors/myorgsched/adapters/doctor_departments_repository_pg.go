@@ -5,7 +5,7 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgsched/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -44,8 +44,6 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.rating",
 		"dd.is_dept_admin",
 		"dd.is_active",
-		"dep.is_active",
-		"org.is_active",
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").

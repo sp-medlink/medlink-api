@@ -78,30 +78,30 @@ func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{},
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["dept_id"]
+	deptId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
-	_, err = uuid.Parse(depId)
+	_, err = uuid.Parse(deptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	docDepId, ok := mux.Vars(r)["doc_dept_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err = uuid.Parse(docDepId)
+	_, err = uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
 	return GetDoctorDepartmentInput{
 		OrganizationID:     orgId,
-		DepartmentID:       depId,
-		DoctorDepartmentID: docDepId,
+		DepartmentID:       deptId,
+		DoctorDepartmentID: docDeptId,
 	}, nil
 }
 
@@ -116,19 +116,19 @@ func decodeGetManyDoctorDepartments(_ context.Context, r *http.Request) (interfa
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["dept_id"]
+	deptId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
-	_, err = uuid.Parse(depId)
+	_, err = uuid.Parse(deptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
 	return GetManyDoctorDepartmentsInput{
 		OrganizationID: orgId,
-		DepartmentID:   depId,
+		DepartmentID:   deptId,
 	}, nil
 }
 
@@ -153,12 +153,12 @@ func decodeSetDoctorDepartmentAdminStatus(_ context.Context, r *http.Request) (i
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	docDepId, ok := mux.Vars(r)["doc_dept_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err = uuid.Parse(docDepId)
+	_, err = uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
@@ -172,7 +172,7 @@ func decodeSetDoctorDepartmentAdminStatus(_ context.Context, r *http.Request) (i
 
 	input.OrganizationID = orgId
 	input.DepartmentID = deptId
-	input.DoctorDepartmentID = docDepId
+	input.DoctorDepartmentID = docDeptId
 
 	return input, nil
 }

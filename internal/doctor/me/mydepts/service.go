@@ -96,7 +96,7 @@ type CreateDoctorDepartmentResponse struct {
 }
 
 func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctorDepartmentInput) (*CreateDoctorDepartmentResponse, error) {
-	docDepId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
+	docDeptId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
 		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
 		DepartmentID: input.DepartmentID,
 		Position:     input.Position,
@@ -113,7 +113,7 @@ func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctor
 		return nil, err
 	}
 
-	return &CreateDoctorDepartmentResponse{DoctorDepartmentID: docDepId}, nil
+	return &CreateDoctorDepartmentResponse{DoctorDepartmentID: docDeptId}, nil
 }
 
 type GetDoctorDepartmentInput struct {

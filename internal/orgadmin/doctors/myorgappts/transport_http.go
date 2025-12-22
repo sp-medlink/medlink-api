@@ -1,4 +1,4 @@
-package mydeptappts
+package myorgappts
 
 import (
 	"context"
@@ -60,22 +60,22 @@ func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, erro
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["dept_id"]
+	deptId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
-	_, err = uuid.Parse(depId)
+	_, err = uuid.Parse(deptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	docDepId, ok := mux.Vars(r)["doc_dept_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err = uuid.Parse(docDepId)
+	_, err = uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
@@ -92,8 +92,8 @@ func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, erro
 
 	return GetAppointmentInput{
 		OrganizationID:     orgId,
-		DepartmentID:       depId,
-		DoctorDepartmentID: docDepId,
+		DepartmentID:       deptId,
+		DoctorDepartmentID: docDeptId,
 		AppointmentID:      apptId,
 	}, nil
 }
@@ -109,22 +109,22 @@ func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{},
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	depId, ok := mux.Vars(r)["dept_id"]
+	deptId, ok := mux.Vars(r)["dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
 	}
 
-	_, err = uuid.Parse(depId)
+	_, err = uuid.Parse(deptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	docDepId, ok := mux.Vars(r)["doc_dept_id"]
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
 	}
 
-	_, err = uuid.Parse(docDepId)
+	_, err = uuid.Parse(docDeptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
@@ -143,8 +143,8 @@ func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{},
 
 	return GetManyAppointmentsInput{
 		OrganizationID:     orgId,
-		DepartmentID:       depId,
-		DoctorDepartmentID: docDepId,
+		DepartmentID:       deptId,
+		DoctorDepartmentID: docDeptId,
 		DateFrom:           dateFrom,
 		DateTo:             dateTo,
 	}, nil

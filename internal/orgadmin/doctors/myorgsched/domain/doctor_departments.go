@@ -4,22 +4,19 @@ import (
 	"context"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
 type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
-	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentStatusInput) error
 }
 
 type DoctorDepartment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	DoctorID           string    `json:"doctor_id"`
-	AvatarPath         string    `json:"avatar_path"`
-	FirstName          string    `json:"first_name"`
-	LastName           string    `json:"last_name"`
+	DoctorAvatarPath   string    `json:"doctor_avatar_path"`
+	DoctorFirstName    string    `json:"doctor_first_name"`
+	DoctorLastName     string    `json:"doctor_last_name"`
 	DepartmentID       string    `json:"department_id"`
 	DepartmentName     string    `json:"department_name"`
 	OrganizationID     string    `json:"organization_id"`
@@ -35,15 +32,6 @@ type DoctorDepartment struct {
 
 type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string
-}
-
-type GetManyDoctorDepartmentsInput struct {
-	DepartmentID string
-}
-
-type SetDoctorDepartmentStatusInput struct {
-	DepartmentID string
-	IsActive     bool
 }
 
 var (

@@ -1,4 +1,4 @@
-package mydeptsched
+package myorgsched
 
 import (
 	"context"
@@ -11,13 +11,13 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:route GET /user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/schedule DEPT-ADMIN.Departments.Doctors.Schedule getManyScheduleForDeptAdmin
+// swagger:route GET /user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule ORG-ADMIN.Organizations.Departments.Doctors.Schedule getManyScheduleForOrgAdmin
 //
 // # Get schedule of a doctor in a department
 //
 // Responses:
 //
-//	200: getManyScheduleResponseForDeptAdmin
+//	200: getManyScheduleResponseForOrgAdmin
 func getManyScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -32,12 +32,22 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 }
 
 func decodeGetManySchedule(_ context.Context, r *http.Request) (interface{}, error) {
-	myDocDeptId, ok := mux.Vars(r)["my_doc_dept_id"]
+	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (my_doc_dept_id)")
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
 	}
 
-	_, err := uuid.Parse(myDocDeptId)
+	_, err := uuid.Parse(orgId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	deptId, ok := mux.Vars(r)["dept_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
+	}
+
+	_, err = uuid.Parse(deptId)
 	if err != nil {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
@@ -52,5 +62,9 @@ func decodeGetManySchedule(_ context.Context, r *http.Request) (interface{}, err
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetManyScheduleInput{DoctorDepartmentID: docDeptId}, nil
+	return GetManyScheduleInput{
+		OrganizationID:     orgId,
+		DepartmentID:       deptId,
+		DoctorDepartmentID: docDeptId,
+	}, nil
 }

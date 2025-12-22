@@ -137,7 +137,7 @@ func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentIn
 		return nil, err
 	}
 
-	depId, err := s.departments.Create(ctx, nil, domain.CreateDepartmentInput{
+	deptId, err := s.departments.Create(ctx, nil, domain.CreateDepartmentInput{
 		OrganizationID: input.OrganizationID,
 		Name:           input.Name,
 		Code:           input.Code,
@@ -153,7 +153,7 @@ func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentIn
 		return nil, err
 	}
 
-	return &CreateDepartmentResponse{DepartmentID: depId}, nil
+	return &CreateDepartmentResponse{DepartmentID: deptId}, nil
 }
 
 type GetDepartmentInput struct {

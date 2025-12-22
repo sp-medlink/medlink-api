@@ -1,4 +1,4 @@
-package mydeptappts
+package myorgappts
 
 import (
 	"context"

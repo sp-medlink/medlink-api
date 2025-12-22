@@ -11,7 +11,7 @@ type ScheduleRepository interface {
 	GetMany(ctx context.Context, input GetManyScheduleInput) ([]*Schedule, error)
 }
 
-// swagger:model DoctorScheduleInfoForDeptAdmin
+// swagger:model DoctorScheduleInfoForOrgAdmin
 type Schedule struct {
 	ID                 string    `json:"id"`
 	DoctorDepartmentID string    `json:"doctor_department_id"`

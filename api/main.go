@@ -20,10 +20,6 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
 	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptsched"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
@@ -31,7 +27,9 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/schedmgmt"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgsched"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -214,45 +212,19 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	// ---------------DEPT-ADMIN-SIDE---------------
-
-	mydeptmgmt.RegisterHTTPHandlers(
-		router.PathPrefix("/user/dept-admin/departments").Subrouter(),
-		mydeptmgmt.MakeEndpoints(mydeptmgmt.NewService(
-			mydeptmgmt.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"doctor": struct{}{},
-		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+	myorgappts.RegisterHTTPHandlers(
+		router.PathPrefix("/user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/appointments").Subrouter(),
+		myorgappts.MakeEndpoints(myorgappts.NewService(
+			myorgappts.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
-	mydeptdocs.RegisterHTTPHandlers(
-		router.PathPrefix("/user/dept-admin/departments/{my_doc_dept_id}/doctors").Subrouter(),
-		mydeptdocs.MakeEndpoints(mydeptdocs.NewService(
-			mydeptdocs.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"doctor": struct{}{},
-		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
-		kithelper.ServerOptions(serverOpts),
-	)
-
-	mydeptappts.RegisterHTTPHandlers(
-		router.PathPrefix("/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/appointments").Subrouter(),
-		mydeptappts.MakeEndpoints(mydeptappts.NewService(
-			mydeptappts.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"doctor": struct{}{},
-		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
-		kithelper.ServerOptions(serverOpts),
-	)
-
-	mydeptsched.RegisterHTTPHandlers(
-		router.PathPrefix("/user/dept-admin/departments/{my_doc_dept_id}/doctors/{doc_dept_id}/schedule").Subrouter(),
-		mydeptsched.MakeEndpoints(mydeptsched.NewService(
-			mydeptsched.WithPostgres(deps.postgres),
-		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
-			"doctor": struct{}{},
-		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+	myorgsched.RegisterHTTPHandlers(
+		router.PathPrefix("/user/org-admin/organizations/{org_id}/departments/{dept_id}/doctors/{doc_dept_id}/schedule").Subrouter(),
+		myorgsched.MakeEndpoints(myorgsched.NewService(
+			myorgsched.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 
