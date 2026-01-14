@@ -107,15 +107,12 @@ CREATE TABLE IF NOT EXISTS doctors_schedule (
     UNIQUE (doctor_dept_id, weekday, end_time)
 );
 
-CREATE TYPE appointment_type AS ENUM ('offline', 'online');
-
 CREATE TABLE IF NOT EXISTS appointments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     doctor_dept_id UUID NOT NULL REFERENCES doctors_departments(id) ON DELETE CASCADE,
     date DATE NOT NULL,
     time TIME NOT NULL,
-    type appointment_type NOT NULL,
     is_on_schedule BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),

@@ -32,6 +32,7 @@ func (r *DoctorDepartmentsRepositoryPg) GetOne(ctx context.Context, input domain
 func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"dd.id",
+		"u.id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
@@ -71,6 +72,7 @@ func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domai
 func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"dd.id",
+		"u.id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",

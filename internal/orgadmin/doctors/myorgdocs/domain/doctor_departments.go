@@ -16,6 +16,7 @@ type DoctorDepartmentsRepository interface {
 // swagger:model DoctorDepartmentInfoForOrgAdmin
 type DoctorDepartment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
+	DoctorUserID       string    `json:"doctor_user_id"`
 	AvatarPath         string    `json:"avatar_path"`
 	FirstName          string    `json:"first_name"`
 	LastName           string    `json:"last_name"`

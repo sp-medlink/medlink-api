@@ -75,7 +75,6 @@ type CreateAppointmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	Date               string `json:"date"`
 	Time               string `json:"time"`
-	Type               string `json:"type"`
 }
 
 // swagger:response createAppointmentResponse
@@ -184,14 +183,12 @@ type updateAppointmentParamsWrapper struct {
 type UpdateAppointmentParams struct {
 	Date string `json:"date"`
 	Time string `json:"time"`
-	Type string `json:"type"`
 }
 
 type UpdateAppointmentInput struct {
 	AppointmentID string `json:"appointment_id"`
 	Date          string `json:"date"`
 	Time          string `json:"time"`
-	Type          string `json:"type"`
 }
 
 func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error {
