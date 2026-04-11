@@ -98,6 +98,13 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 
 	stmt = stmt.Where(squirrel.Eq{"a.doctor_dept_id": input.DoctorDepartmentID})
 
+	if input.DateFrom != "" {
+		stmt = stmt.Where(squirrel.GtOrEq{"a.date": input.DateFrom})
+	}
+	if input.DateTo != "" {
+		stmt = stmt.Where(squirrel.LtOrEq{"a.date": input.DateTo})
+	}
+
 	if input.OrderBy != "" {
 		stmt = stmt.OrderBy(input.OrderBy)
 	}

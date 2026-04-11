@@ -170,6 +170,19 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 	return &GetAppointmentResponse{Appointment: appt}, nil
 }
 
+// swagger:parameters getManyAppointmentsForAdmin
+type getManyAppointmentsQueryParams struct {
+	// Start date (YYYY-MM-DD)
+	//
+	// in: query
+	DateFrom string `json:"date_from"`
+
+	// End date (YYYY-MM-DD)
+	//
+	// in: query
+	DateTo string `json:"date_to"`
+}
+
 type GetManyAppointmentsInput struct {
 	OrganizationID     string `json:"organization_id"`
 	DepartmentID       string `json:"department_id"`
@@ -209,11 +222,11 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 		return nil, err
 	}
 
-	// TODO: filter by date_from & date_to
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		DateFrom:           input.DateFrom,
 		DateTo:             input.DateTo,
+		OrderBy:            "a.date ASC, a.time ASC",
 	})
 	if err != nil {
 		return nil, err
