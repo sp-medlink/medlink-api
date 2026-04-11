@@ -8,11 +8,11 @@ import (
 )
 
 type AppointmentsRepository interface {
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetAppointmentStatusInput) error
+	SetEnabledStatus(ctx context.Context, tx pgx.Tx, input SetAppointmentEnabledStatusInput) error
 }
 
-type SetAppointmentStatusInput struct {
+type SetAppointmentEnabledStatusInput struct {
 	DoctorDepartmentID string
-	IsOnSchedule       bool
-	DateAndTime        time.Time
+	IsEnabled          bool
+	FromDateAndTime    time.Time
 }

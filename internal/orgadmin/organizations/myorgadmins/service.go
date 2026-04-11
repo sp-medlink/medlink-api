@@ -2,10 +2,14 @@ package myorgadmins
 
 import (
 	"context"
+	"errors"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 type Service interface {
@@ -51,6 +55,14 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 		return nil, err
 	}
 
+	_, err = s.orgAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
+	if err != nil {
+		if errors.Is(err, domain.ErrOrgAdminNotFound) {
+			return nil, domain.ErrOrgNotFound
+		}
+		return nil, err
+	}
+
 	return org, nil
 }
 
@@ -72,9 +84,13 @@ type CreateOrgAdminInput struct {
 }
 
 func (s *service) CreateOrgAdmin(ctx context.Context, input CreateOrgAdminInput) error {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return err
+	}
+
+	if !org.IsActive {
+		return herodot.ErrConflict.WithReason("ORG-ADMIN: Organization status is inactive")
 	}
 
 	_, err = s.users.GetOne(ctx, domain.GetUserInput{UserID: input.UserID})
@@ -82,10 +98,21 @@ func (s *service) CreateOrgAdmin(ctx context.Context, input CreateOrgAdminInput)
 		return err
 	}
 
-	return s.orgAdmins.Create(ctx, domain.CreateOrgAdminInput{
+	if err := s.orgAdmins.Create(ctx, domain.CreateOrgAdminInput{
 		OrganizationID: input.OrganizationID,
 		UserID:         input.UserID,
-	})
+	}); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) {
+			if pgErr.Code == "23505" {
+				return domain.ErrOrgAdminExists
+			}
+		}
+
+		return err
+	}
+
+	return nil
 }
 
 type GetManyOrgAdminsInput struct {

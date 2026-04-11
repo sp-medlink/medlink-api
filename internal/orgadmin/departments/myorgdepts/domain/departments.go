@@ -12,7 +12,7 @@ type DepartmentsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDepartmentInput) (string, error)
 	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
 	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentStatusInput) error
+	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentActiveStatusInput) error
 	Update(ctx context.Context, input UpdateDepartmentInput) error
 	Delete(ctx context.Context, input DeleteDepartmentInput) error
 }
@@ -43,7 +43,7 @@ type GetManyDepartmentsInput struct {
 	OrganizationID string
 }
 
-type SetDepartmentStatusInput struct {
+type SetDepartmentActiveStatusInput struct {
 	DepartmentID string
 	IsActive     bool
 }
@@ -59,6 +59,7 @@ type DeleteDepartmentInput struct {
 }
 
 var (
-	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: Department exists")
-	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
+	ErrDepExists       = herodot.ErrConflict.WithReason("DATABASE: Department exists")
+	ErrDepNotFound     = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
+	ErrParentsInactive = herodot.ErrConflict.WithReason("ORG-ADMIN: Parent organization status is inactive")
 )

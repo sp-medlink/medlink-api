@@ -225,11 +225,19 @@ func (s *service) SetDoctorDepartmentAdminStatus(ctx context.Context, input SetD
 		return err
 	}
 
+	if !docDep.IsEnabled {
+		return domain.ErrParentsInactive
+	}
+
+	if !docDep.IsActive {
+		return domain.ErrDocDepInactive
+	}
+
 	if docDep.IsDeptAdmin == input.IsDeptAdmin {
 		return nil
 	}
 
-	return s.doctorDepartments.UpdateAdminStatus(ctx, domain.SetDoctorDepartmentAdminStatusInput{
+	return s.doctorDepartments.SetAdminStatus(ctx, domain.SetDoctorDepartmentAdminStatusInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		IsDeptAdmin:        input.IsDeptAdmin,
 	})

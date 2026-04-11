@@ -93,24 +93,23 @@ func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squ
 	return stmt
 }
 
-func (r *DoctorDepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentStatusInput) error {
+func (r *DoctorDepartmentsRepositoryPg) SetEnabledStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentEnabledStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
 	}
 
-	return pgxhelper.Update(ctx, trans, setDoctorDepartmentStatus(input))
+	return pgxhelper.Update(ctx, trans, setDoctorDepartmentEnabledStatus(input))
 }
 
-func setDoctorDepartmentStatus(input domain.SetDoctorDepartmentStatusInput) squirrel.UpdateBuilder {
+func setDoctorDepartmentEnabledStatus(input domain.SetDoctorDepartmentEnabledStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("doctors_departments dd").
 		SetMap(squirrel.Eq{
-			"is_active":  input.IsActive,
+			"is_enabled": input.IsEnabled,
 			"updated_at": time.Now(),
 		}).
-		Suffix("FROM departments d WHERE dd.department_id = d.id AND d.org_id = ? AND dd.is_active <> ?",
+		Suffix("FROM departments d WHERE dd.department_id = d.id AND d.org_id = ?",
 			input.OrganizationID,
-			input.IsActive,
 		)
 }

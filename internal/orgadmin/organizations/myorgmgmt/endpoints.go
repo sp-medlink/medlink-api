@@ -59,6 +59,6 @@ func newEndpointDeleteOrganization(s Service) endpoint.Endpoint {
 
 func newEndpointSetOrganizationStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.SetOrganizationStatus(ctx, request.(SetOrganizationStatusInput))
+		return nil, s.SetOrganizationActiveStatus(ctx, request.(SetOrganizationActiveStatusInput))
 	}
 }

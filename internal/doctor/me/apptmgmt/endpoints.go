@@ -35,6 +35,6 @@ func newEndpointGetManyAppointments(s Service) endpoint.Endpoint {
 
 func newEndpointSetAppointmentStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.SetAppointmentStatus(ctx, request.(SetAppointmentStatusInput))
+		return nil, s.SetAppointmentActiveStatus(ctx, request.(SetAppointmentActiveStatusInput))
 	}
 }

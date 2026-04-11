@@ -46,6 +46,7 @@ func getManyDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{dept_id}").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDepartmentsHandler(endpoints.getManyDepartments, options...))
+	// TODO: delete dept
 }
 
 func decodeGetDepartment(_ context.Context, r *http.Request) (interface{}, error) {

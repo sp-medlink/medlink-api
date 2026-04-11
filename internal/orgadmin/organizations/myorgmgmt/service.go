@@ -3,6 +3,7 @@ package myorgmgmt
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -19,7 +20,7 @@ type Service interface {
 	GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error)
 	UpdateOrganization(ctx context.Context, input UpdateOrganizationInput) error
 	DeleteOrganization(ctx context.Context, input DeleteOrganizationInput) error
-	SetOrganizationStatus(ctx context.Context, input SetOrganizationStatusInput) error
+	SetOrganizationActiveStatus(ctx context.Context, input SetOrganizationActiveStatusInput) error
 }
 
 type service struct {
@@ -28,6 +29,8 @@ type service struct {
 	orgsAdmins        domain.OrgsAdminsRepository
 	departments       domain.DepartmentsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
+	doctorSchedule    domain.ScheduleRepository
+	appointments      domain.AppointmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -50,6 +53,8 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.orgsAdmins = adapters.NewOrgsAdminsRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+		d.doctorSchedule = adapters.NewScheduleRepositoryPg(pg)
+		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 	}
 }
 
@@ -260,12 +265,12 @@ type SetOrganizationStatusParams struct {
 	IsActive bool `json:"is_active"`
 }
 
-type SetOrganizationStatusInput struct {
+type SetOrganizationActiveStatusInput struct {
 	OrganizationID string `json:"organization_id"`
 	IsActive       bool   `json:"is_active"`
 }
 
-func (s *service) SetOrganizationStatus(ctx context.Context, input SetOrganizationStatusInput) error {
+func (s *service) SetOrganizationActiveStatus(ctx context.Context, input SetOrganizationActiveStatusInput) error {
 	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return err
@@ -276,14 +281,41 @@ func (s *service) SetOrganizationStatus(ctx context.Context, input SetOrganizati
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		if err := s.organizations.UpdateStatus(ctx, tx, domain.SetOrganizationStatusInput{
+		if err := s.organizations.SetActiveStatus(ctx, tx, domain.SetOrganizationActiveStatusInput{
 			OrganizationID: input.OrganizationID,
 			IsActive:       input.IsActive,
 		}); err != nil {
 			return err
 		}
 
-		// TODO: set status accordingly for appointments (date & time - from current timestamp)
+		if err := s.departments.SetEnabledStatus(ctx, tx, domain.SetDepartmentEnabledStatusInput{
+			OrganizationID: input.OrganizationID,
+			IsEnabled:      input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorDepartments.SetEnabledStatus(ctx, tx, domain.SetDoctorDepartmentEnabledStatusInput{
+			OrganizationID: input.OrganizationID,
+			IsEnabled:      input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorSchedule.SetEnabledStatus(ctx, tx, domain.SetScheduleEnabledStatusInput{
+			OrganizationID: input.OrganizationID,
+			IsEnabled:      input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.SetEnabledStatus(ctx, tx, domain.SetAppointmentEnabledStatusInput{
+			OrganizationID:  input.OrganizationID,
+			IsEnabled:       input.IsActive,
+			FromDateAndTime: time.Now(),
+		}); err != nil {
+			return err
+		}
 
 		return nil
 	}); err != nil {

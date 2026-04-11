@@ -99,7 +99,7 @@ func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.Select
 	return stmt
 }
 
-func (r *DepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetDepartmentStatusInput) error {
+func (r *DepartmentsRepositoryPg) SetActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDepartmentActiveStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
@@ -108,7 +108,7 @@ func (r *DepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, i
 	return pgxhelper.Update(ctx, trans, setDepartmentStatus(input))
 }
 
-func setDepartmentStatus(input domain.SetDepartmentStatusInput) squirrel.UpdateBuilder {
+func setDepartmentStatus(input domain.SetDepartmentActiveStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("departments").
 		SetMap(squirrel.Eq{

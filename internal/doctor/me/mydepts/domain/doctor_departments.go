@@ -14,26 +14,25 @@ type DoctorDepartmentsRepository interface {
 	GetMany(ctx context.Context, input GetManyDoctorsDepartmentsInput) ([]*DoctorDepartment, error)
 	Update(ctx context.Context, input UpdateDoctorDepartmentInput) error
 	Delete(ctx context.Context, input DeleteDoctorDepartmentInput) error
-	UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentActiveStatusInput) error
+	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentActiveStatusInput) error
 }
 
 // swagger:model DoctorDepartmentInfoForDoctor
 type DoctorDepartment struct {
-	ID                   string    `json:"id"`
-	DoctorID             string    `json:"doctor_id"`
-	DepartmentID         string    `json:"department_id"`
-	DepartmentName       string    `json:"department_name"`
-	OrganizationID       string    `json:"organization_id"`
-	OrganizationName     string    `json:"organization_name"`
-	Position             string    `json:"position"`
-	Description          string    `json:"description"`
-	Rating               float64   `json:"rating"`
-	IsDeptAdmin          bool      `json:"is_dept_admin"`
-	IsActive             bool      `json:"is_active"`
-	DepartmentIsActive   bool      `json:"department_is_active"`
-	OrganizationIsActive bool      `json:"organization_is_active"`
-	CreatedAt            time.Time `json:"created_at"`
-	UpdatedAt            time.Time `json:"updated_at"`
+	ID               string    `json:"id"`
+	DoctorID         string    `json:"doctor_id"`
+	DepartmentID     string    `json:"department_id"`
+	DepartmentName   string    `json:"department_name"`
+	OrganizationID   string    `json:"organization_id"`
+	OrganizationName string    `json:"organization_name"`
+	Position         string    `json:"position"`
+	Description      string    `json:"description"`
+	Rating           float64   `json:"rating"`
+	IsDeptAdmin      bool      `json:"is_dept_admin"`
+	IsEnabled        bool      `json:"is_enabled"`
+	IsActive         bool      `json:"is_active"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 type CreateDoctorDepartmentInput struct {
@@ -72,6 +71,7 @@ type SetDoctorDepartmentAdminStatusInput struct {
 }
 
 var (
-	ErrDocDepExists   = herodot.ErrConflict.WithReason("DATABASE: DoctorDepartment exists")
-	ErrDocDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
+	ErrDocDepExists    = herodot.ErrConflict.WithReason("DATABASE: DoctorDepartment exists")
+	ErrParentsInactive = herodot.ErrConflict.WithReason("DATABASE: Parent organization/department is inactive")
+	ErrDocDepNotFound  = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
 )

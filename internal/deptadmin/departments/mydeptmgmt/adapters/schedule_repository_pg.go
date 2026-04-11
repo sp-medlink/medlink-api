@@ -21,24 +21,23 @@ func NewScheduleRepositoryPg(pg *pgxpool.Pool) *ScheduleRepositoryPg {
 	return &ScheduleRepositoryPg{pg: pg}
 }
 
-func (r *ScheduleRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetScheduleStatusInput) error {
+func (r *ScheduleRepositoryPg) SetEnabledStatus(ctx context.Context, tx pgx.Tx, input domain.SetScheduleEnabledStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
 	}
 
-	return pgxhelper.Update(ctx, trans, setScheduleStatus(input))
+	return pgxhelper.Update(ctx, trans, setScheduleEnabledStatus(input))
 }
 
-func setScheduleStatus(input domain.SetScheduleStatusInput) squirrel.UpdateBuilder {
+func setScheduleEnabledStatus(input domain.SetScheduleEnabledStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("doctors_schedule ds").
 		SetMap(squirrel.Eq{
-			"is_active":  input.IsActive,
+			"is_enabled": input.IsEnabled,
 			"updated_at": time.Now(),
 		}).
-		Suffix("FROM doctors_departments dd WHERE dd.id = ds.doctor_dept_id AND dd.department_id = ? AND ds.is_active <> ?",
+		Suffix("FROM doctors_departments dd WHERE dd.id = ds.doctor_dept_id AND dd.department_id = ?",
 			input.DepartmentID,
-			input.IsActive,
 		)
 }

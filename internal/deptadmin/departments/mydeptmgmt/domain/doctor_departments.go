@@ -11,7 +11,7 @@ import (
 type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentStatusInput) error
+	SetEnabledStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentEnabledStatusInput) error
 }
 
 type DoctorDepartment struct {
@@ -42,9 +42,9 @@ type GetManyDoctorDepartmentsInput struct {
 	DepartmentID string
 }
 
-type SetDoctorDepartmentStatusInput struct {
+type SetDoctorDepartmentEnabledStatusInput struct {
 	DepartmentID string
-	IsActive     bool
+	IsEnabled    bool
 }
 
 var (

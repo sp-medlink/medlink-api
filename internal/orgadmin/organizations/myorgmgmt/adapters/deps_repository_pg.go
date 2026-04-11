@@ -48,24 +48,21 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 	return stmt
 }
 
-func (r *DepartmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetDepartmentStatusInput) error {
+func (r *DepartmentsRepositoryPg) SetEnabledStatus(ctx context.Context, tx pgx.Tx, input domain.SetDepartmentEnabledStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
 	}
 
-	return pgxhelper.Update(ctx, trans, setDepartmentStatus(input))
+	return pgxhelper.Update(ctx, trans, setDepartmentEnabledStatus(input))
 }
 
-func setDepartmentStatus(input domain.SetDepartmentStatusInput) squirrel.UpdateBuilder {
+func setDepartmentEnabledStatus(input domain.SetDepartmentEnabledStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("departments").
 		SetMap(squirrel.Eq{
-			"is_active":  input.IsActive,
+			"is_enabled": input.IsEnabled,
 			"updated_at": time.Now(),
 		}).
-		Where(squirrel.And{
-			squirrel.Eq{"org_id": input.OrganizationID},
-			squirrel.NotEq{"is_active": input.IsActive},
-		})
+		Where(squirrel.Eq{"org_id": input.OrganizationID})
 }

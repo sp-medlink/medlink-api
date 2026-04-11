@@ -39,17 +39,12 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.doctor_dept_id",
 		"a.date",
 		"a.time",
+		"a.is_enabled",
 		"a.is_on_schedule",
-		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
-		Join("users u ON u.id = a.user_id").
-		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations o ON o.id = dep.org_id")
+		Join("users u ON u.id = a.user_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
 
@@ -75,17 +70,12 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"a.doctor_dept_id",
 		"a.date",
 		"a.time",
+		"a.is_enabled",
 		"a.is_on_schedule",
-		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
-		Join("users u ON u.id = a.user_id").
-		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations o ON o.id = dep.org_id")
+		Join("users u ON u.id = a.user_id")
 
 	stmt = stmt.Where(squirrel.Eq{"a.doctor_dept_id": input.DoctorDepartmentID})
 
@@ -96,7 +86,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 	return stmt
 }
 
-func (r *AppointmentsRepositoryPg) UpdateStatus(ctx context.Context, input domain.SetAppointmentStatusInput) error {
+func (r *AppointmentsRepositoryPg) SetStatus(ctx context.Context, input domain.SetAppointmentStatusInput) error {
 	err := pgxhelper.Update(ctx, r.pg, setAppointmentStatus(input))
 	if err != nil {
 		return err

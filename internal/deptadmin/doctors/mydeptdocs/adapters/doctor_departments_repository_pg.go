@@ -46,6 +46,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.description",
 		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
@@ -92,6 +93,7 @@ func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squ
 		"dd.description",
 		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
@@ -116,7 +118,7 @@ func deleteDoctorDepartment(input domain.DeleteDoctorDepartmentInput) squirrel.D
 		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }
 
-func (r *DoctorDepartmentsRepositoryPg) UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentActiveStatusInput) error {
+func (r *DoctorDepartmentsRepositoryPg) SetActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentActiveStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg

@@ -67,9 +67,8 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.description",
 		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.is_enabled",
 		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").
@@ -93,7 +92,7 @@ func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domai
 func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"dd.id",
-		"doc.id",
+		"dd.doctor_id",
 		"dep.id",
 		"dep.name",
 		"o.id",
@@ -102,17 +101,15 @@ func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) s
 		"dd.description",
 		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.is_enabled",
 		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"dd.created_at",
 		"dd.updated_at",
 	).From("doctors_departments dd").
 		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations o ON o.id = d.org_id").
-		Join("doctors doc ON doc.id = dd.doctor_id")
+		Join("organizations o ON o.id = d.org_id")
 
-	stmt = stmt.Where(squirrel.Eq{"doc.id": input.DoctorID})
+	stmt = stmt.Where(squirrel.Eq{"dd.doctor_id": input.DoctorID})
 
 	return stmt
 }
@@ -142,7 +139,7 @@ func deleteDoctorDepartment(input domain.DeleteDoctorDepartmentInput) squirrel.D
 		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }
 
-func (r *DoctorDepartmentsRepositoryPg) UpdateActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentActiveStatusInput) error {
+func (r *DoctorDepartmentsRepositoryPg) SetActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetDoctorDepartmentActiveStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg

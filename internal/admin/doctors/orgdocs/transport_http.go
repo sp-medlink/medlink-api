@@ -46,6 +46,7 @@ func getManyDoctorDepartmentsHandler(endpoint endpoint.Endpoint, options ...kith
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorDepartmentsHandler(endpoints.getManyDoctorDepartments, options...))
+	// TODO: delete doc dept
 }
 
 func decodeGetDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {

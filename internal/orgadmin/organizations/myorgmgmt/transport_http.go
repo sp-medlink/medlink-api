@@ -191,7 +191,7 @@ func decodeSetOrganizationStatus(_ context.Context, r *http.Request) (interface{
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	var input SetOrganizationStatusInput
+	var input SetOrganizationActiveStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")

@@ -39,6 +39,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.position",
 		"dd.description",
 		"dd.rating",
+		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",

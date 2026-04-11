@@ -99,7 +99,6 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodGet).Path("").Handler(getAppointmentsHistoryHandler(endpoints.getAppointmentsHistory, options...))
 	router.Methods(http.MethodPut).Path("/{appt_id}").Handler(updateAppointmentHandler(endpoints.updateAppointment, options...))
 	router.Methods(http.MethodDelete).Path("/{appt_id}").Handler(deleteAppointmentHandler(endpoints.deleteAppointment, options...))
-	// TODO: POST /appointments/{appt_id}/video-call
 }
 
 func decodeCreateAppointment(_ context.Context, r *http.Request) (interface{}, error) {

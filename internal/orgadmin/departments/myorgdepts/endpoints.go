@@ -47,7 +47,7 @@ func newEndpointGetManyDepartments(s Service) endpoint.Endpoint {
 
 func newEndpointSetDepartmentStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.SetDepartmentStatus(ctx, request.(SetDepartmentStatusInput))
+		return nil, s.SetDepartmentActiveStatus(ctx, request.(SetDepartmentActiveStatusInput))
 	}
 }
 

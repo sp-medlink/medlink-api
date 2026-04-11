@@ -46,6 +46,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.description",
 		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
@@ -86,6 +87,7 @@ func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squ
 		"dd.description",
 		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",
 		"dd.updated_at",
@@ -100,7 +102,7 @@ func selectManyDoctorDepartments(input domain.GetManyDoctorDepartmentsInput) squ
 	return stmt
 }
 
-func (r *DoctorDepartmentsRepositoryPg) UpdateAdminStatus(ctx context.Context, input domain.SetDoctorDepartmentAdminStatusInput) error {
+func (r *DoctorDepartmentsRepositoryPg) SetAdminStatus(ctx context.Context, input domain.SetDoctorDepartmentAdminStatusInput) error {
 	return pgxhelper.Update(ctx, r.pg, setDoctorDepartmentAdminStatus(input))
 }
 

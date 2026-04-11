@@ -23,6 +23,7 @@ type service struct {
 	pg                *pgxpool.Pool
 	doctorDepartments domain.DoctorDepartmentsRepository
 	departments       domain.DepartmentsRepository
+	schedule          domain.ScheduleRepository
 	appointments      domain.AppointmentsRepository
 }
 
@@ -44,6 +45,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.pg = pg
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.schedule = adapters.NewScheduleRepositoryPg(pg)
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 	}
 }
@@ -187,22 +189,33 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 		return err
 	}
 
+	if !docDep.IsEnabled {
+		return domain.ErrParentsInactive
+	}
+
 	if docDep.IsActive == input.IsActive {
 		return nil
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		if err := s.doctorDepartments.UpdateActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
+		if err := s.doctorDepartments.SetActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,
 			IsActive:           input.IsActive,
 		}); err != nil {
 			return err
 		}
 
-		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
+		if err := s.schedule.SetEnabledStatus(ctx, tx, domain.SetScheduleEnabledStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,
-			IsOnSchedule:       input.IsActive,
-			DateAndTime:        time.Now(),
+			IsEnabled:          input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.SetEnabledStatus(ctx, tx, domain.SetAppointmentEnabledStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsEnabled:          input.IsActive,
+			FromDateAndTime:    time.Now(),
 		}); err != nil {
 			return err
 		}

@@ -16,7 +16,7 @@ type Service interface {
 	GetManySchedule(ctx context.Context, input GetManyScheduleInput) (*GetManyScheduleResponse, error)
 	UpdateSchedule(ctx context.Context, input UpdateScheduleInput) error
 	DeleteSchedule(ctx context.Context, input DeleteScheduleInput) error
-	SetScheduleStatus(ctx context.Context, input SetScheduleStatusInput) error
+	SetScheduleActiveStatus(ctx context.Context, input SetScheduleActiveStatusInput) error
 }
 
 type service struct {
@@ -101,9 +101,13 @@ type CreateScheduleInput struct {
 }
 
 func (s *service) CreateSchedule(ctx context.Context, input CreateScheduleInput) error {
-	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return err
+	}
+
+	if !docDep.IsEnabled || !docDep.IsActive {
+		return domain.ErrParentsInactive
 	}
 
 	if err := s.schedule.Create(ctx, nil, domain.CreateScheduleInput{
@@ -219,25 +223,25 @@ func (s *service) DeleteSchedule(ctx context.Context, input DeleteScheduleInput)
 	})
 }
 
-// swagger:parameters setScheduleStatus
-type setScheduleStatusParamsWrapper struct {
+// swagger:parameters setScheduleActiveStatus
+type setScheduleActiveStatusParamsWrapper struct {
 	// in: body
 	// required: true
-	Body SetScheduleStatusParams
+	Body SetScheduleActiveStatusParams
 }
 
 // swagger:model
-type SetScheduleStatusParams struct {
+type SetScheduleActiveStatusParams struct {
 	IsActive bool `json:"is_active"`
 }
 
-type SetScheduleStatusInput struct {
+type SetScheduleActiveStatusInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	ScheduleID         string `json:"schedule_id"`
 	IsActive           bool   `json:"is_active"`
 }
 
-func (s *service) SetScheduleStatus(ctx context.Context, input SetScheduleStatusInput) error {
+func (s *service) SetScheduleActiveStatus(ctx context.Context, input SetScheduleActiveStatusInput) error {
 	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return err
@@ -248,11 +252,15 @@ func (s *service) SetScheduleStatus(ctx context.Context, input SetScheduleStatus
 		return err
 	}
 
+	if !schedule.IsEnabled {
+		return domain.ErrParentsInactive
+	}
+
 	if schedule.IsActive == input.IsActive {
 		return nil
 	}
 
-	return s.schedule.UpdateStatus(ctx, nil, domain.SetScheduleStatusInput{
+	return s.schedule.SetActiveStatus(ctx, nil, domain.SetScheduleActiveStatusInput{
 		ScheduleID: input.ScheduleID,
 		IsActive:   input.IsActive,
 	})

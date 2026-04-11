@@ -77,17 +77,17 @@ func deleteScheduleHandler(endpoint endpoint.Endpoint, options ...kithttp.Server
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id}/status DOCTOR.MyDepartments.Schedule setScheduleStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/schedule/{schedule_id}/status DOCTOR.MyDepartments.Schedule setScheduleActiveStatus
 //
 // # Set status of a schedule instance - Active/Inactive
 //
 // Responses:
 //
 //	200:
-func setScheduleStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+func setScheduleActiveStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
-		decodeSetScheduleStatus,
+		decodeSetScheduleActiveStatus,
 		kithelper.EmptyResponse,
 		options...,
 	)
@@ -98,7 +98,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodGet).Path("").Handler(getManyScheduleHandler(endpoints.getManySchedule, options...))
 	router.Methods(http.MethodPut).Path("/{schedule_id}").Handler(updateScheduleHandler(endpoints.updateSchedule, options...))
 	router.Methods(http.MethodDelete).Path("/{schedule_id}").Handler(deleteScheduleHandler(endpoints.deleteSchedule, options...))
-	router.Methods(http.MethodPatch).Path("/{schedule_id}/status").Handler(setScheduleStatusHandler(endpoints.setScheduleStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{schedule_id}/status").Handler(setScheduleActiveStatusHandler(endpoints.setScheduleStatus, options...))
 }
 
 func decodeCreateDoctorSchedule(_ context.Context, r *http.Request) (interface{}, error) {
@@ -199,7 +199,7 @@ func decodeDeleteSchedule(_ context.Context, r *http.Request) (interface{}, erro
 	}, nil
 }
 
-func decodeSetScheduleStatus(_ context.Context, r *http.Request) (interface{}, error) {
+func decodeSetScheduleActiveStatus(_ context.Context, r *http.Request) (interface{}, error) {
 	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
@@ -220,7 +220,7 @@ func decodeSetScheduleStatus(_ context.Context, r *http.Request) (interface{}, e
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	var input SetScheduleStatusInput
+	var input SetScheduleActiveStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")

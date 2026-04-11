@@ -14,7 +14,7 @@ type OrganizationsRepository interface {
 	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*Organization, error)
 	Update(ctx context.Context, input UpdateOrganizationInput) error
 	Delete(ctx context.Context, input DeleteOrganizationInput) error
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetOrganizationStatusInput) error
+	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetOrganizationActiveStatusInput) error
 }
 
 // swagger:model OrganizationInfoForOrgAdmin
@@ -66,7 +66,7 @@ type DeleteOrganizationInput struct {
 	OrganizationID string
 }
 
-type SetOrganizationStatusInput struct {
+type SetOrganizationActiveStatusInput struct {
 	OrganizationID string
 	IsActive       bool
 }

@@ -51,6 +51,6 @@ func newEndpointDeleteSchedule(s Service) endpoint.Endpoint {
 
 func newEndpointSetScheduleStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
-		return nil, s.SetScheduleStatus(ctx, request.(SetScheduleStatusInput))
+		return nil, s.SetScheduleActiveStatus(ctx, request.(SetScheduleActiveStatusInput))
 	}
 }

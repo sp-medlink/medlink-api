@@ -7,10 +7,10 @@ import (
 )
 
 type ScheduleRepository interface {
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetScheduleStatusInput) error
+	SetEnabledStatus(ctx context.Context, tx pgx.Tx, input SetScheduleEnabledStatusInput) error
 }
 
-type SetScheduleStatusInput struct {
+type SetScheduleEnabledStatusInput struct {
 	DepartmentID string
-	IsActive     bool
+	IsEnabled    bool
 }

@@ -21,7 +21,7 @@ func NewAppointmentsRepositoryPg(pg *pgxpool.Pool) *AppointmentsRepositoryPg {
 	return &AppointmentsRepositoryPg{pg: pg}
 }
 
-func (r *AppointmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetAppointmentStatusInput) error {
+func (r *AppointmentsRepositoryPg) SetEnabledStatus(ctx context.Context, tx pgx.Tx, input domain.SetAppointmentEnabledStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
@@ -30,15 +30,14 @@ func (r *AppointmentsRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, 
 	return pgxhelper.Update(ctx, r.pg, setAppointmentStatus(input))
 }
 
-func setAppointmentStatus(input domain.SetAppointmentStatusInput) squirrel.UpdateBuilder {
+func setAppointmentStatus(input domain.SetAppointmentEnabledStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("appointments").
 		SetMap(squirrel.Eq{
-			"is_on_schedule": input.IsOnSchedule,
-			"updated_at":     time.Now(),
+			"is_enabled": input.IsEnabled,
+			"updated_at": time.Now(),
 		}).Where(squirrel.And{
 		squirrel.Eq{"doctor_dept_id": input.DoctorDepartmentID},
-		squirrel.NotEq{"is_on_schedule": input.IsOnSchedule},
-		squirrel.GtOrEq{"(date + time)": input.DateAndTime},
+		squirrel.GtOrEq{"(date + time)": input.FromDateAndTime},
 	})
 }

@@ -28,6 +28,7 @@ type service struct {
 	doctorDepartments domain.DoctorDepartmentsRepository
 	schedule          domain.ScheduleRepository
 	appointments      domain.AppointmentsRepository
+	departments       domain.DepartmentsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -49,6 +50,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.schedule = adapters.NewScheduleRepositoryPg(pg)
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
 	}
 }
 
@@ -95,6 +97,15 @@ type CreateDoctorDepartmentResponse struct {
 }
 
 func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctorDepartmentInput) (*CreateDoctorDepartmentResponse, error) {
+	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if !dep.IsEnabled || !dep.IsActive {
+		return nil, domain.ErrParentsInactive
+	}
+
 	docDeptId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
 		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
 		DepartmentID: input.DepartmentID,
@@ -184,22 +195,33 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 		return err
 	}
 
+	if !docDep.IsEnabled {
+		return domain.ErrParentsInactive
+	}
+
 	if docDep.IsActive == input.IsActive {
 		return nil
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		if err := s.doctorDepartments.UpdateActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
+		if err := s.doctorDepartments.SetActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,
 			IsActive:           input.IsActive,
 		}); err != nil {
 			return err
 		}
 
-		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
+		if err := s.schedule.SetEnabledStatus(ctx, tx, domain.SetScheduleEnabledStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,
-			IsOnSchedule:       input.IsActive,
-			DateAndTime:        time.Now(),
+			IsEnabled:          input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.SetEnabledStatus(ctx, tx, domain.SetAppointmentEnabledStatusInput{
+			DoctorDepartmentID: input.DoctorDepartmentID,
+			IsEnabled:          input.IsActive,
+			FromDateAndTime:    time.Now(),
 		}); err != nil {
 			return err
 		}

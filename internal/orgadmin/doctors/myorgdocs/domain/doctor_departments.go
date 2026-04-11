@@ -10,7 +10,7 @@ import (
 type DoctorDepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*DoctorDepartment, error)
 	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*DoctorDepartment, error)
-	UpdateAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error
+	SetAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error
 }
 
 // swagger:model DoctorDepartmentInfoForOrgAdmin
@@ -30,6 +30,7 @@ type DoctorDepartment struct {
 	Description        string    `json:"description"`
 	Rating             float64   `json:"rating"`
 	IsDeptAdmin        bool      `json:"is_dept_admin"`
+	IsEnabled          bool      `json:"is_enabled"`
 	IsActive           bool      `json:"is_active"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
@@ -49,5 +50,7 @@ type SetDoctorDepartmentAdminStatusInput struct {
 }
 
 var (
-	ErrDocDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
+	ErrDocDepNotFound  = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
+	ErrParentsInactive = herodot.ErrConflict.WithReason("ORG-ADMIN: Parent organization/department status is inactive")
+	ErrDocDepInactive  = herodot.ErrConflict.WithReason("ORG-ADMIN: DoctorDepartment status is inactive")
 )

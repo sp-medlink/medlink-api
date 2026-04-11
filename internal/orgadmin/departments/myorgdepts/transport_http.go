@@ -61,22 +61,6 @@ func getManyDepartmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.Se
 	)
 }
 
-// swagger:route PATCH /user/org-admin/organizations/{org_id}/departments/{dept_id}/status ORG-ADMIN.Organizations.Departments setDepartmentStatus
-//
-// # Set status for a department - Active/Inactive
-//
-// Responses:
-//
-//	200:
-func setDepartmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
-	return kithttp.NewServer(
-		endpoint,
-		decodeSetDepartmentStatus,
-		kithelper.EmptyResponse,
-		options...,
-	)
-}
-
 // swagger:route PUT /user/org-admin/organizations/{org_id}/departments/{dept_id} ORG-ADMIN.Organizations.Departments updateDepartment
 //
 // # Update info of a department
@@ -109,13 +93,29 @@ func deleteDepartmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 	)
 }
 
+// swagger:route PATCH /user/org-admin/organizations/{org_id}/departments/{dept_id}/status ORG-ADMIN.Organizations.Departments setDepartmentActiveStatus
+//
+// # Set status for a department - Active/Inactive
+//
+// Responses:
+//
+//	200:
+func setDepartmentActiveStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeSetDepartmentActiveStatus,
+		kithelper.EmptyResponse,
+		options...,
+	)
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createDepartmentHandler(endpoints.createDepartment, options...))
 	router.Methods(http.MethodGet).Path("/{dept_id}").Handler(getDepartmentHandler(endpoints.getDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDepartmentsHandler(endpoints.getManyDepartments, options...))
 	router.Methods(http.MethodPut).Path("/{dept_id}").Handler(updateDepartmentHandler(endpoints.updateDepartment, options...))
 	router.Methods(http.MethodDelete).Path("/{dept_id}").Handler(deleteDepartmentHandler(endpoints.deleteDepartment, options...))
-	router.Methods(http.MethodPatch).Path("/{dept_id}/status").Handler(setDepartmentStatusHandler(endpoints.setDepartmentStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{dept_id}/status").Handler(setDepartmentActiveStatusHandler(endpoints.setDepartmentStatus, options...))
 }
 
 func decodeCreateDepartment(_ context.Context, r *http.Request) (interface{}, error) {
@@ -182,40 +182,6 @@ func decodeGetManyDepartments(_ context.Context, r *http.Request) (interface{}, 
 	return GetManyDepartmentsInput{OrganizationID: orgId}, nil
 }
 
-func decodeSetDepartmentStatus(_ context.Context, r *http.Request) (interface{}, error) {
-	orgId, ok := mux.Vars(r)["org_id"]
-	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
-	}
-
-	_, err := uuid.Parse(orgId)
-	if err != nil {
-		return nil, herodot.ErrBadRequest.WithReason(err.Error())
-	}
-
-	deptId, ok := mux.Vars(r)["dept_id"]
-	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
-	}
-
-	_, err = uuid.Parse(deptId)
-	if err != nil {
-		return nil, herodot.ErrBadRequest.WithReason(err.Error())
-	}
-
-	var input SetDepartmentStatusInput
-
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
-	}
-	defer r.Body.Close()
-
-	input.OrganizationID = orgId
-	input.DepartmentID = deptId
-
-	return input, nil
-}
-
 func decodeUpdateDepartment(_ context.Context, r *http.Request) (interface{}, error) {
 	orgId, ok := mux.Vars(r)["org_id"]
 	if !ok {
@@ -275,4 +241,38 @@ func decodeDeleteDepartment(_ context.Context, r *http.Request) (interface{}, er
 		OrganizationID: orgId,
 		DepartmentID:   deptId,
 	}, nil
+}
+
+func decodeSetDepartmentActiveStatus(_ context.Context, r *http.Request) (interface{}, error) {
+	orgId, ok := mux.Vars(r)["org_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (org_id)")
+	}
+
+	_, err := uuid.Parse(orgId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	deptId, ok := mux.Vars(r)["dept_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (dept_id)")
+	}
+
+	_, err = uuid.Parse(deptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	var input SetDepartmentActiveStatusInput
+
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
+	}
+	defer r.Body.Close()
+
+	input.OrganizationID = orgId
+	input.DepartmentID = deptId
+
+	return input, nil
 }

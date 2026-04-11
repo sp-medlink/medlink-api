@@ -29,6 +29,7 @@ func getManyOrgAdminsHandler(endpoint endpoint.Endpoint, options ...kithttp.Serv
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("").Handler(getManyOrgAdminsHandler(endpoints.getManyOrgAdmins, options...))
+	// TODO: delete org admin
 }
 
 func decodeGetManyOrgAdmins(_ context.Context, r *http.Request) (interface{}, error) {

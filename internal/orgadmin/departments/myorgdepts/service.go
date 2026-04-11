@@ -8,7 +8,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -21,7 +20,7 @@ type Service interface {
 	GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error)
 	UpdateDepartment(ctx context.Context, input UpdateDepartmentInput) error
 	DeleteDepartment(ctx context.Context, input DeleteDepartmentInput) error
-	SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error
+	SetDepartmentActiveStatus(ctx context.Context, input SetDepartmentActiveStatusInput) error
 }
 
 type service struct {
@@ -132,9 +131,13 @@ type CreateDepartmentResponse struct {
 }
 
 func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentInput) (*CreateDepartmentResponse, error) {
-	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
+	}
+
+	if !org.IsActive {
+		return nil, domain.ErrParentsInactive
 	}
 
 	deptId, err := s.departments.Create(ctx, nil, domain.CreateDepartmentInput{
@@ -218,70 +221,6 @@ func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmen
 	return &GetManyDepartmentsResponse{Departments: deps}, nil
 }
 
-// swagger:parameters setDepartmentStatus
-type setDepartmentStatusParamsWrapper struct {
-	// in: body
-	// required: true
-	Body SetDepartmentStatusParams
-}
-
-// swagger:model
-type SetDepartmentStatusParams struct {
-	IsActive bool `json:"is_active"`
-}
-
-type SetDepartmentStatusInput struct {
-	OrganizationID string `json:"organization_id"`
-	DepartmentID   string `json:"department_id"`
-	IsActive       bool   `json:"is_active"`
-}
-
-func (s *service) SetDepartmentStatus(ctx context.Context, input SetDepartmentStatusInput) error {
-	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.DepartmentID})
-	if err != nil {
-		return err
-	}
-
-	dep, err := s.getDepartment(ctx, getDepartmentInput{
-		DepartmentID:   input.DepartmentID,
-		OrganizationID: input.OrganizationID,
-	})
-	if err != nil {
-		return err
-	}
-
-	if input.IsActive == dep.IsActive {
-		return nil
-	}
-
-	if input.IsActive != org.IsActive {
-		return herodot.ErrConflict.WithReason("ORG-ADMIN: Department status will conflict with organization status")
-	}
-
-	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		if err := s.departments.UpdateStatus(ctx, tx, domain.SetDepartmentStatusInput{
-			DepartmentID: input.DepartmentID,
-			IsActive:     input.IsActive,
-		}); err != nil {
-			return err
-		}
-
-		if err := s.appointments.UpdateStatus(ctx, tx, domain.SetAppointmentStatusInput{
-			DepartmentID: input.DepartmentID,
-			IsOnSchedule: input.IsActive,
-			DateAndTime:  time.Now(),
-		}); err != nil {
-			return err
-		}
-
-		return nil
-	}); err != nil {
-		return err
-	}
-
-	return nil
-}
-
 // swagger:parameters updateDepartment
 type updateDepartmentParamsWrapper struct {
 	// in: body
@@ -343,4 +282,82 @@ func (s *service) DeleteDepartment(ctx context.Context, input DeleteDepartmentIn
 	}
 
 	return s.departments.Delete(ctx, domain.DeleteDepartmentInput{DepartmentID: input.DepartmentID})
+}
+
+// swagger:parameters setDepartmentActiveStatus
+type setDepartmentActiveStatusParamsWrapper struct {
+	// in: body
+	// required: true
+	Body SetDepartmentActiveStatusParams
+}
+
+// swagger:model
+type SetDepartmentActiveStatusParams struct {
+	IsActive bool `json:"is_active"`
+}
+
+type SetDepartmentActiveStatusInput struct {
+	OrganizationID string `json:"organization_id"`
+	DepartmentID   string `json:"department_id"`
+	IsActive       bool   `json:"is_active"`
+}
+
+func (s *service) SetDepartmentActiveStatus(ctx context.Context, input SetDepartmentActiveStatusInput) error {
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.DepartmentID})
+	if err != nil {
+		return err
+	}
+
+	if !org.IsActive {
+		return domain.ErrParentsInactive
+	}
+
+	dep, err := s.getDepartment(ctx, getDepartmentInput{
+		DepartmentID:   input.DepartmentID,
+		OrganizationID: input.OrganizationID,
+	})
+	if err != nil {
+		return err
+	}
+
+	if input.IsActive == dep.IsActive {
+		return nil
+	}
+
+	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.departments.SetActiveStatus(ctx, tx, domain.SetDepartmentActiveStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsActive:     input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorDepartments.SetEnabledStatus(ctx, tx, domain.SetDoctorDepartmentEnabledStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsEnabled:    input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.doctorSchedule.SetEnabledStatus(ctx, tx, domain.SetScheduleEnabledStatusInput{
+			DepartmentID: input.DepartmentID,
+			IsEnabled:    input.IsActive,
+		}); err != nil {
+			return err
+		}
+
+		if err := s.appointments.SetEnabledStatus(ctx, tx, domain.SetAppointmentEnabledStatusInput{
+			DepartmentID:    input.DepartmentID,
+			IsEnabled:       input.IsActive,
+			FromDateAndTime: time.Now(),
+		}); err != nil {
+			return err
+		}
+
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -94,7 +94,7 @@ func decodeSetDepartmentStatus(_ context.Context, r *http.Request) (interface{},
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	var input SetDepartmentStatusInput
+	var input SetDepartmentActiveStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")

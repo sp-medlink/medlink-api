@@ -10,7 +10,7 @@ import (
 
 type DepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentStatusInput) error
+	SetEnabledStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentEnabledStatusInput) error
 }
 
 type Department struct {
@@ -28,9 +28,9 @@ type GetDepartmentInput struct {
 	DepartmentID string
 }
 
-type SetDepartmentStatusInput struct {
+type SetDepartmentEnabledStatusInput struct {
 	OrganizationID string
-	IsActive       bool
+	IsEnabled      bool
 }
 
 var (

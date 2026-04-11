@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/domain"
@@ -13,7 +12,7 @@ import (
 type Service interface {
 	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
 	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
-	SetAppointmentStatus(ctx context.Context, input SetAppointmentStatusInput) error
+	SetAppointmentActiveStatus(ctx context.Context, input SetAppointmentActiveStatusInput) error
 }
 
 type service struct {
@@ -159,13 +158,13 @@ type SetAppointmentStatusParams struct {
 	IsOnSchedule bool `json:"is_on_schedule"`
 }
 
-type SetAppointmentStatusInput struct {
+type SetAppointmentActiveStatusInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	AppointmentID      string `json:"appointment_id"`
 	IsOnSchedule       bool   `json:"is_on_schedule"`
 }
 
-func (s *service) SetAppointmentStatus(ctx context.Context, input SetAppointmentStatusInput) error {
+func (s *service) SetAppointmentActiveStatus(ctx context.Context, input SetAppointmentActiveStatusInput) error {
 	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return err
@@ -180,11 +179,11 @@ func (s *service) SetAppointmentStatus(ctx context.Context, input SetAppointment
 		return nil
 	}
 
-	if input.IsOnSchedule != appt.DoctorDepartmentIsActive || input.IsOnSchedule != appt.DepartmentIsActive || input.IsOnSchedule != appt.OrganizationIsActive {
-		return herodot.ErrConflict.WithReason("DOCTOR: Appointment status will conflict with doctorDepartment/department/organization status")
+	if !appt.IsEnabled {
+		return domain.ErrParentsInactive
 	}
 
-	return s.appointments.UpdateStatus(ctx, domain.SetAppointmentStatusInput{
+	return s.appointments.SetStatus(ctx, domain.SetAppointmentStatusInput{
 		AppointmentID: input.AppointmentID,
 		IsOnSchedule:  input.IsOnSchedule,
 	})

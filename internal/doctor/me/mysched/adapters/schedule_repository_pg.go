@@ -61,16 +61,11 @@ func selectDoctorSchedule(input domain.GetScheduleInput) squirrel.SelectBuilder 
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
+		"ds.is_enabled",
 		"ds.is_active",
-		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"ds.created_at",
 		"ds.updated_at",
-	).From("doctors_schedule ds").
-		Join("doctors_departments dd ON dd.id = ds.doctor_dept_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations o ON o.id = dep.org_id")
+	).From("doctors_schedule ds")
 
 	stmt = stmt.Where(squirrel.Eq{"ds.id": input.ScheduleID})
 
@@ -93,16 +88,11 @@ func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.Selec
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
+		"ds.is_enabled",
 		"ds.is_active",
-		"dd.is_active",
-		"dep.is_active",
-		"o.is_active",
 		"ds.created_at",
 		"ds.updated_at",
-	).From("doctors_schedule ds").
-		Join("doctors_departments dd ON dd.id = ds.doctor_dept_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations o ON o.id = dep.org_id")
+	).From("doctors_schedule ds")
 
 	stmt = stmt.Where(squirrel.Eq{"ds.doctor_dept_id": input.DoctorDepartmentID})
 
@@ -139,7 +129,7 @@ func deleteSchedule(input domain.DeleteScheduleInput) squirrel.DeleteBuilder {
 		Where(squirrel.Eq{"id": input.ScheduleID})
 }
 
-func (r *ScheduleRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, input domain.SetScheduleStatusInput) error {
+func (r *ScheduleRepositoryPg) SetActiveStatus(ctx context.Context, tx pgx.Tx, input domain.SetScheduleActiveStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {
 		trans = r.pg
@@ -148,7 +138,7 @@ func (r *ScheduleRepositoryPg) UpdateStatus(ctx context.Context, tx pgx.Tx, inpu
 	return pgxhelper.Update(ctx, trans, setScheduleStatus(input))
 }
 
-func setScheduleStatus(input domain.SetScheduleStatusInput) squirrel.UpdateBuilder {
+func setScheduleStatus(input domain.SetScheduleActiveStatusInput) squirrel.UpdateBuilder {
 	return pgxhelper.Builder.
 		Update("doctors_schedule").
 		SetMap(squirrel.Eq{

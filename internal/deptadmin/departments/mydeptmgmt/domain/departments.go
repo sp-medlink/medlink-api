@@ -10,7 +10,7 @@ import (
 
 type DepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
-	UpdateStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentStatusInput) error
+	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentActiveStatusInput) error
 	Update(ctx context.Context, input UpdateDepartmentInput) error
 }
 
@@ -21,6 +21,7 @@ type Department struct {
 	OrganizationName string    `json:"organization_name"`
 	Name             string    `json:"name"`
 	Code             string    `json:"code"`
+	IsEnabled        bool      `json:"is_enabled"`
 	IsActive         bool      `json:"is_active"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
@@ -40,7 +41,7 @@ type GetManyDepartmentsInput struct {
 	OrganizationID string
 }
 
-type SetDepartmentStatusInput struct {
+type SetDepartmentActiveStatusInput struct {
 	DepartmentID string
 	IsActive     bool
 }
@@ -56,6 +57,7 @@ type DeleteDepartmentInput struct {
 }
 
 var (
-	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: Department exists")
-	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
+	ErrDepExists       = herodot.ErrConflict.WithReason("DATABASE: Department exists")
+	ErrParentsInactive = herodot.ErrConflict.WithReason("DATABASE: Parent organization is inactive")
+	ErrDepNotFound     = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
 )

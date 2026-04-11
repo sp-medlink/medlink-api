@@ -35,7 +35,7 @@ func getUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption)
 // Responses:
 //
 //	200: getManyUsersResponseForAdmin
-func getManyUsersResponseHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+func getManyUsersHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
 		kithelper.EmptyRequest,
@@ -62,7 +62,7 @@ func deleteUserHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{user_id}").Handler(getUserHandler(endpoints.getUser, options...))
-	router.Methods(http.MethodGet).Path("").Handler(getManyUsersResponseHandler(endpoints.getManyUsers, options...))
+	router.Methods(http.MethodGet).Path("").Handler(getManyUsersHandler(endpoints.getManyUsers, options...))
 	router.Methods(http.MethodDelete).Path("/{user_id}").Handler(deleteUserHandler(endpoints.deleteUser, options...))
 }
 
