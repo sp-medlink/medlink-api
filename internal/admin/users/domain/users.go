@@ -4,13 +4,14 @@ import (
 	"context"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
 )
 
 type UsersRepository interface {
 	GetOne(ctx context.Context, input GetUserInput) (*User, error)
 	GetMany(ctx context.Context, input GetManyUsersInput) ([]*User, error)
-	Delete(ctx context.Context, input DeleteUserInput) error
+	Delete(ctx context.Context, tx pgx.Tx, input DeleteUserInput) error
 }
 
 // swagger:model UserInfoForAdmin

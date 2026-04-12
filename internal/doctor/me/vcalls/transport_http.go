@@ -6,7 +6,7 @@ import (
 )
 
 func RegisterHTTPHandlers(router *mux.Router, options ...kithttp.ServerOption) {
-	// TODO: 1) GET /video-calls/{call_id}
+	// TODO: 1) [endpoints] GET /video-calls/{call_id}
 	// 2) POST /video-calls/{call_id}/join
 	// 3) POST /video-calls/{call_id}/leave
 }

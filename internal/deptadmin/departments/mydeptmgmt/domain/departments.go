@@ -58,6 +58,6 @@ type DeleteDepartmentInput struct {
 
 var (
 	ErrDepExists       = herodot.ErrConflict.WithReason("DATABASE: Department exists")
-	ErrParentsInactive = herodot.ErrConflict.WithReason("DATABASE: Parent organization is inactive")
+	ErrParentsInactive = herodot.ErrConflict.WithReason("DEPT-ADMIN: Parent organization is inactive")
 	ErrDepNotFound     = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
 )

@@ -40,5 +40,5 @@ type GetUserInput struct {
 var (
 	ErrUserExists      = herodot.ErrConflict.WithReason("DATABASE: User exists")
 	ErrUserNotFound    = herodot.ErrNotFound.WithReason("DATABASE: User not found")
-	ErrInvalidPassword = herodot.ErrUnauthorized.WithReason("DATABASE: Invalid password")
+	ErrInvalidPassword = herodot.ErrUnauthorized.WithReason("USER: Invalid password")
 )

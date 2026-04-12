@@ -3,11 +3,14 @@ package users
 import (
 	"context"
 
+	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/admin/users/adapters"
 	"github.com/sp-medlink/medlink-api/internal/admin/users/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
+	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
 type Service interface {
@@ -17,7 +20,9 @@ type Service interface {
 }
 
 type service struct {
-	users domain.UsersRepository
+	pg            *pgxpool.Pool
+	users         domain.UsersRepository
+	organizations domain.OrganizationsRepository
 }
 
 var _ Service = (*service)(nil)
@@ -35,7 +40,9 @@ type option func(*service)
 
 func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
+		d.pg = pg
 		d.users = adapters.NewUsersRepositoryPg(pg)
+		d.organizations = adapters.NewOrganizationsRepositoryPg(pg)
 	}
 }
 
@@ -111,7 +118,22 @@ func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) error {
 		return err
 	}
 
-	// TODO: delete all of user's organizations where they were the ONLY admin
+	return pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+		if err := s.organizations.DeleteMany(ctx, tx, domain.DeleteManyOrganizationsInput{
+			Subquery: pgxhelper.Builder.
+				Select("oa.org_id").
+				From("orgs_admins oa").
+				Where(squirrel.Eq{"oa.admin_id": input.UserID}).
+				GroupBy("oa.org_id").
+				Having("COUNT(*) = 1"),
+		}); err != nil {
+			return err
+		}
 
-	return s.users.Delete(ctx, domain.DeleteUserInput{UserID: input.UserID})
+		if err := s.users.Delete(ctx, tx, domain.DeleteUserInput{UserID: input.UserID}); err != nil {
+			return err
+		}
+
+		return nil
+	})
 }

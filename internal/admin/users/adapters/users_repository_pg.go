@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/admin/users/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
@@ -113,8 +114,13 @@ func selectManyUsers(input domain.GetManyUsersInput) squirrel.SelectBuilder {
 	return stmt
 }
 
-func (r *UsersRepositoryPg) Delete(ctx context.Context, input domain.DeleteUserInput) error {
-	return pgxhelper.Delete(ctx, r.pg, deleteUser(input))
+func (r *UsersRepositoryPg) Delete(ctx context.Context, tx pgx.Tx, input domain.DeleteUserInput) error {
+	var trans pgxhelper.Querier = tx
+	if trans == nil {
+		trans = r.pg
+	}
+
+	return pgxhelper.Delete(ctx, trans, deleteUser(input))
 }
 
 func deleteUser(input domain.DeleteUserInput) squirrel.DeleteBuilder {

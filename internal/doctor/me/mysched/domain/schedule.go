@@ -64,6 +64,6 @@ type SetScheduleActiveStatusInput struct {
 
 var (
 	ErrScheduleExists   = herodot.ErrConflict.WithReason("DATABASE: Schedule exists")
-	ErrParentsInactive  = herodot.ErrConflict.WithReason("DATABASE: Parent organization/department/doctor is inactive")
+	ErrParentsInactive  = herodot.ErrConflict.WithReason("DOCTOR: Parent organization/department/doctor is inactive")
 	ErrScheduleNotFound = herodot.ErrNotFound.WithReason("DATABASE: Schedule not found")
 )

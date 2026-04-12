@@ -64,7 +64,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodGet).Path("/{org_id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
 	router.Methods(http.MethodDelete).Path("/{org_id}").Handler(deleteOrganizationHandler(endpoints.deleteOrganization, options...))
-	// TODO: set organization active status
+	// TODO: [endpoint] set organization active status
 }
 
 func decodeGetOrganization(_ context.Context, r *http.Request) (interface{}, error) {

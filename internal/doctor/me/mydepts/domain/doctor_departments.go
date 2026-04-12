@@ -72,6 +72,6 @@ type SetDoctorDepartmentAdminStatusInput struct {
 
 var (
 	ErrDocDepExists    = herodot.ErrConflict.WithReason("DATABASE: DoctorDepartment exists")
-	ErrParentsInactive = herodot.ErrConflict.WithReason("DATABASE: Parent organization/department is inactive")
+	ErrParentsInactive = herodot.ErrConflict.WithReason("DOCTOR: Parent organization/department is inactive")
 	ErrDocDepNotFound  = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
 )
