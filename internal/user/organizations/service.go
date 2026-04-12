@@ -76,7 +76,9 @@ type GetManyOrganizationsResponse struct {
 }
 
 func (s *service) GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error) {
-	orgs, err := s.organizations.GetMany(ctx, domain.GetManyOrganizationsInput{IsActive: true})
+	orgs, err := s.organizations.GetMany(ctx, domain.GetManyOrganizationsInput{
+		IsActive: true,
+	})
 	if err != nil {
 		return nil, err
 	}

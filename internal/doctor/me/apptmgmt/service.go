@@ -188,12 +188,12 @@ func (s *service) SetAppointmentActiveStatus(ctx context.Context, input SetAppoi
 		return err
 	}
 
-	if appt.IsOnSchedule == input.IsOnSchedule {
-		return nil
-	}
-
 	if !appt.IsEnabled {
 		return domain.ErrParentsInactive
+	}
+
+	if appt.IsOnSchedule == input.IsOnSchedule {
+		return nil
 	}
 
 	return s.appointments.SetStatus(ctx, domain.SetAppointmentStatusInput{

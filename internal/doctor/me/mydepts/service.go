@@ -172,6 +172,51 @@ func (s *service) GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorD
 	return &GetManyDoctorDepartmentsResponse{DoctorsDepartments: docsDeps}, nil
 }
 
+// swagger:parameters updateDoctorDepartment
+type updateDoctorDepartmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body UpdateDoctorDepartmentParams
+}
+
+// swagger:model
+type UpdateDoctorDepartmentParams struct {
+	Position    string `json:"position"`
+	Description string `json:"description"`
+}
+
+type UpdateDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	Position           string `json:"position"`
+	Description        string `json:"description"`
+}
+
+func (s *service) UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctorDepartments.Update(ctx, domain.UpdateDoctorDepartmentInput{
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		Position:           input.Position,
+		Description:        input.Description,
+	})
+}
+
+type DeleteDoctorDepartmentInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error {
+	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	return s.doctorDepartments.Delete(ctx, domain.DeleteDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+}
+
 // swagger:parameters setDoctorDepartmentActiveStatus
 type setDoctorDepartmentActiveStatusParamsWrapper struct {
 	// in: body
@@ -232,49 +277,4 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 	}
 
 	return nil
-}
-
-// swagger:parameters updateDoctorDepartment
-type updateDoctorDepartmentParamsWrapper struct {
-	// in: body
-	// required: true
-	Body UpdateDoctorDepartmentParams
-}
-
-// swagger:model
-type UpdateDoctorDepartmentParams struct {
-	Position    string `json:"position"`
-	Description string `json:"description"`
-}
-
-type UpdateDoctorDepartmentInput struct {
-	DoctorDepartmentID string `json:"doctor_department_id"`
-	Position           string `json:"position"`
-	Description        string `json:"description"`
-}
-
-func (s *service) UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error {
-	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
-	if err != nil {
-		return err
-	}
-
-	return s.doctorDepartments.Update(ctx, domain.UpdateDoctorDepartmentInput{
-		DoctorDepartmentID: input.DoctorDepartmentID,
-		Position:           input.Position,
-		Description:        input.Description,
-	})
-}
-
-type DeleteDoctorDepartmentInput struct {
-	DoctorDepartmentID string `json:"doctor_department_id"`
-}
-
-func (s *service) DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error {
-	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
-	if err != nil {
-		return err
-	}
-
-	return s.doctorDepartments.Delete(ctx, domain.DeleteDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 }

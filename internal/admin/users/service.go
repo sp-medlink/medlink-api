@@ -130,7 +130,9 @@ func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) error {
 			return err
 		}
 
-		if err := s.users.Delete(ctx, tx, domain.DeleteUserInput{UserID: input.UserID}); err != nil {
+		if err := s.users.Delete(ctx, tx, domain.DeleteUserInput{
+			UserID: input.UserID,
+		}); err != nil {
 			return err
 		}
 
