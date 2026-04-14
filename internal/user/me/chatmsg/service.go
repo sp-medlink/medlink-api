@@ -60,7 +60,6 @@ func WithWebsockets(hub *Hub) option {
 }
 
 type GetChatInput struct {
-	UserID string `json:"user_id"`
 	ChatID string `json:"chat_id"`
 }
 
@@ -70,7 +69,7 @@ func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain.Chat
 		return nil, err
 	}
 
-	if chat.UserID != input.UserID && chat.DoctorUserID != input.UserID {
+	if chat.UserID != auth.GetCurrentUser(ctx).ID && chat.DoctorUserID != auth.GetCurrentUser(ctx).ID {
 		return nil, domain.ErrChatNotFound
 	}
 
@@ -152,7 +151,7 @@ type SendChatMessageResponse struct {
 }
 
 func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInput) (*SendChatMessageResponse, error) {
-	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
+	_, err := s.GetChat(ctx, GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
@@ -218,7 +217,7 @@ type GetManyChatMessagesResponse struct {
 }
 
 func (s *service) GetManyChatMessages(ctx context.Context, input GetManyChatMessagesInput) (*GetManyChatMessagesResponse, error) {
-	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
+	_, err := s.GetChat(ctx, GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
@@ -274,7 +273,7 @@ type UpdateChatMessageResponse struct {
 }
 
 func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessageInput) (*UpdateChatMessageResponse, error) {
-	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
+	_, err := s.GetChat(ctx, GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
@@ -307,7 +306,7 @@ type DeleteChatMessageInput struct {
 }
 
 func (s *service) DeleteChatMessage(ctx context.Context, input DeleteChatMessageInput) error {
-	_, err := s.GetChat(ctx, GetChatInput{UserID: auth.GetCurrentUser(ctx).ID, ChatID: input.ChatID})
+	_, err := s.GetChat(ctx, GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return err
 	}

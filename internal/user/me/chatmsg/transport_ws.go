@@ -10,7 +10,6 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/gorilla/websocket"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 func RegisterWebsockets(router *mux.Router, hub *Hub, s ChatService, logger *slog.Logger, middlewareChain func(http.Handler) http.Handler) {
@@ -97,7 +96,7 @@ func ChatWSHandler(hub *Hub, s ChatService, logger *slog.Logger) http.HandlerFun
 			return
 		}
 
-		_, err = s.GetChat(r.Context(), GetChatInput{UserID: auth.GetCurrentUser(r.Context()).ID, ChatID: chatId})
+		_, err = s.GetChat(r.Context(), GetChatInput{ChatID: chatId})
 		if err != nil {
 			var sc herodot.StatusCodeCarrier
 			var rc herodot.ReasonCarrier

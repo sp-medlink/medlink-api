@@ -13,8 +13,8 @@ INSERT INTO roles (id, name) VALUES (1, 'waiting'),
 
 CREATE TABLE IF NOT EXISTS video_calls (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    appointment_id UUID UNIQUE NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
-    status INTEGER NOT NULL REFERENCES vc_statuses(id),
+    appointment_id UUID NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+    status_id INTEGER NOT NULL REFERENCES vc_statuses(id) DEFAULT 1,
     started_at TIMESTAMPTZ,
     ended_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
