@@ -6,7 +6,6 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -90,7 +89,7 @@ func (s *service) CreateOrgAdmin(ctx context.Context, input CreateOrgAdminInput)
 	}
 
 	if !org.IsActive {
-		return herodot.ErrConflict.WithReason("ORG-ADMIN: Organization status is inactive")
+		return domain.ErrOrgInactive
 	}
 
 	_, err = s.users.GetOne(ctx, domain.GetUserInput{UserID: input.UserID})

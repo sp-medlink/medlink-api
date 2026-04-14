@@ -29,7 +29,9 @@ type Appointment struct {
 	OrganizationName   string    `json:"organization_name"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
+	IsEnabled          bool      `json:"is_enabled"`
 	IsOnSchedule       bool      `json:"is_on_schedule"`
+	IsOnline           bool      `json:"is_online"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -64,4 +66,5 @@ var (
 	ErrApptExists         = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
 	ErrApptNotFound       = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
 	ErrInvalidApptAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to book appointment with themselves")
+	ErrApptNotOnline      = herodot.ErrBadRequest.WithReason("USER: Appointment is not online")
 )

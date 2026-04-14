@@ -18,6 +18,11 @@ type config struct {
 		Pass string `env:"PASS, default=postgres"`
 		DB   string `env:"DB, default=prod"`
 	} `env:", prefix=PG_"`
+	Livekit struct {
+		APIKey    string `env:"API_KEY"`
+		APISecret string `env:"API_SECRET"`
+		URL       string `env:"URL"`
+	} `env:", prefix=LIVEKIT_"`
 }
 
 func newConfig(ctx context.Context) (*config, error) {

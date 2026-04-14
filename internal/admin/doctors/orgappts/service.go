@@ -4,10 +4,8 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts/domain"
-	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
 type Service interface {
@@ -262,14 +260,16 @@ func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointment
 		return err
 	}
 
-	appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
-	if err != nil {
-		return err
-	}
+	/*
+		appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
+		if err != nil {
+			return err
+		}
 
-	if appt.PatientUserID == auth.GetCurrentUser(ctx).ID {
-		return herodot.ErrForbidden.WithReason("ADMIN: Attempt to delete own appointment")
-	}
+		if appt.PatientUserID == auth.GetCurrentUser(ctx).ID {
+			return ErrInvalidDelAttempt
+		}
+	*/
 
 	return s.appointments.Delete(ctx, domain.DeleteAppointmentInput{AppointmentID: input.AppointmentID})
 }

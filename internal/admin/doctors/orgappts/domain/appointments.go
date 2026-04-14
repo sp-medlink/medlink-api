@@ -51,5 +51,6 @@ type DeleteAppointmentInput struct {
 }
 
 var (
-	ErrApptNotFound = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrApptNotFound      = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrInvalidDelAttempt = herodot.ErrForbidden.WithReason("ADMIN: Attempt to delete own appointment")
 )

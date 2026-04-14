@@ -108,7 +108,7 @@ type DeleteUserInput struct {
 
 func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) error {
 	if input.UserID == auth.GetCurrentUser(ctx).ID {
-		return herodot.ErrForbidden.WithReason("ADMIN: Attempt to delete own patient profile")
+		return domain.ErrInvalidDelAttempt
 	}
 
 	_, err := s.users.GetOne(ctx, domain.GetUserInput{

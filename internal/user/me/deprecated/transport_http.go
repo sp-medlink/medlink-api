@@ -1,4 +1,4 @@
-package vcalls
+package deprecated
 
 import (
 	kithttp "github.com/go-kit/kit/transport/http"

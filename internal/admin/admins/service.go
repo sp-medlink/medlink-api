@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/admin/admins/adapters"
 	"github.com/sp-medlink/medlink-api/internal/admin/admins/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -100,7 +99,7 @@ type DeleteAdminInput struct {
 
 func (s *service) DeleteAdmin(ctx context.Context, input DeleteAdminInput) error {
 	if input.UserID == auth.GetCurrentUser(ctx).ID {
-		return herodot.ErrForbidden.WithReason("ADMIN: Attempt to remove own admin role")
+		return domain.ErrInvalidDelAttempt
 	}
 
 	_, err := s.userRoles.GetOne(ctx, domain.GetUserRoleInput{

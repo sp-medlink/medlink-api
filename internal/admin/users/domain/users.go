@@ -44,5 +44,6 @@ type DeleteUserInput struct {
 }
 
 var (
-	ErrUserNotFound = herodot.ErrNotFound.WithReason("DATABASE: User not found")
+	ErrUserNotFound      = herodot.ErrNotFound.WithReason("DATABASE: User not found")
+	ErrInvalidDelAttempt = herodot.ErrForbidden.WithReason("ADMIN: Attempt to delete own patient profile")
 )

@@ -45,6 +45,7 @@ type DeleteUserRoleInput struct {
 }
 
 var (
-	ErrUserRoleExists   = herodot.ErrConflict.WithReason("DATABASE: UserRole exists")
-	ErrUserRoleNotFound = herodot.ErrNotFound.WithReason("DATABASE: UserRole not found")
+	ErrUserRoleExists    = herodot.ErrConflict.WithReason("DATABASE: UserRole exists")
+	ErrUserRoleNotFound  = herodot.ErrNotFound.WithReason("DATABASE: UserRole not found")
+	ErrInvalidDelAttempt = herodot.ErrForbidden.WithReason("ADMIN: Attempt to remove own admin role")
 )

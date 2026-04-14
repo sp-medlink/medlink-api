@@ -8,10 +8,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/pkg/jwthelper"
+	"github.com/sp-medlink/medlink-api/pkg/livekit"
 )
 
 type dependencies struct {
 	postgres *pgxpool.Pool
+	livekit  *livekit.Client
 	jwt      *jwthelper.Client
 	logger   *slog.Logger
 }
@@ -59,8 +61,15 @@ func WithPostgres(host, port, user, password, database string) option {
 	}
 }
 
-func WithJWTClient(secret string) option {
+func WithLivekit(apiKey, apiSecret, url string) option {
 	return func(ctx context.Context, d *dependencies) error {
+		d.livekit = livekit.NewClient(apiKey, apiSecret, url)
+		return nil
+	}
+}
+
+func WithJWTClient(secret string) option {
+	return func(_ context.Context, d *dependencies) error {
 		d.jwt = jwthelper.NewClient(secret)
 		return nil
 	}

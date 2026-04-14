@@ -1,4 +1,4 @@
-package vcalls
+package deprecated
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
-	"github.com/sp-medlink/medlink-api/internal/user/me/vcalls/adapters"
-	"github.com/sp-medlink/medlink-api/internal/user/me/vcalls/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/me/deprecated/adapters"
+	"github.com/sp-medlink/medlink-api/internal/user/me/deprecated/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 

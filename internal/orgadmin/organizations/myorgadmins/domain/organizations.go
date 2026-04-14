@@ -32,4 +32,5 @@ type GetOrganizationInput struct {
 
 var (
 	ErrOrgNotFound = herodot.ErrNotFound.WithReason("DATABASE: Organization not found")
+	ErrOrgInactive = herodot.ErrConflict.WithReason("ORG-ADMIN: Organization status is inactive")
 )

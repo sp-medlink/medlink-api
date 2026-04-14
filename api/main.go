@@ -67,6 +67,7 @@ func main() {
 	deps, err := NewDependencies(
 		ctx,
 		WithPostgres(conf.Postgres.Host, conf.Postgres.Port, conf.Postgres.User, conf.Postgres.Pass, conf.Postgres.DB),
+		WithLivekit(conf.Livekit.APIKey, conf.Livekit.APISecret, conf.Livekit.URL),
 		WithJWTClient(conf.JWTSecret),
 		WithLogger(conf.ENV),
 	)

@@ -3,6 +3,7 @@ package myappts
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -10,6 +11,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myappts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myappts/domain"
+	"github.com/sp-medlink/medlink-api/pkg/livekit"
 )
 
 type Service interface {
@@ -23,6 +25,7 @@ type Service interface {
 type service struct {
 	appointments      domain.AppointmentsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
+	LKClient          *livekit.Client
 }
 
 var _ Service = (*service)(nil)
@@ -42,6 +45,12 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+	}
+}
+
+func WithLivekit(client *livekit.Client) option {
+	return func(d *service) {
+		d.LKClient = client
 	}
 }
 
@@ -211,4 +220,38 @@ func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointment
 	}
 
 	return s.appointments.Delete(ctx, domain.DeleteAppointmentInput{AppointmentID: input.AppointmentID})
+}
+
+type GetVCTokenInput struct {
+	AppointmentID string `json:"appointment_id"`
+}
+
+// swagger:response getVCTokenResponseForUser
+type getVCTokenResponseWrapper struct {
+	// in: body
+	Body GetVCTokenResponse
+}
+
+// swagger:model GetVCTokenResponseForUser
+type GetVCTokenResponse struct {
+	Token string `json:"token"`
+}
+
+func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVCTokenResponse, error) {
+	appt, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if !appt.IsOnline {
+		return nil, domain.ErrApptNotOnline
+	}
+
+	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{
+		AppointmentID: input.AppointmentID,
+		UserID:        auth.GetCurrentUser(ctx).ID,
+		Duration:      time.Hour / 2,
+	})
+
+	return &GetVCTokenResponse{Token: token}, nil
 }
