@@ -30,6 +30,8 @@ type Appointment struct {
 	OrganizationName   string    `json:"organization_name"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
+	IsOnline           bool      `json:"is_online"`
+	IsEnabled          bool      `json:"is_enabled"`
 	IsOnSchedule       bool      `json:"is_on_schedule"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`

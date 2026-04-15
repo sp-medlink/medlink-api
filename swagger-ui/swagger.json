@@ -92,6 +92,22 @@
         ],
         "summary": "Get all appointments of a doctor from today",
         "operationId": "getDoctorAppointmentsFromToday",
+        "parameters": [
+          {
+            "type": "string",
+            "x-go-name": "DateFrom",
+            "description": "Start date (YYYY-MM-DD)",
+            "name": "date_from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "x-go-name": "DateTo",
+            "description": "End date (YYYY-MM-DD)",
+            "name": "date_to",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "$ref": "#/responses/getDoctorAppointmentsFromTodayResponse"
@@ -776,13 +792,27 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/SetAppointmentStatusParams"
+              "$ref": "#/definitions/SetAppointmentOnScheduleStatusParams"
             }
           }
         ],
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/vc": {
+      "get": {
+        "tags": [
+          "DOCTOR.MyDepartments.Appointments"
+        ],
+        "summary": "Get video call token for an appointment",
+        "operationId": "getVCToken",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getVCTokenResponseForDoctor"
           }
         }
       }
@@ -1099,6 +1129,20 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/user/me/appointments/{appt_id}/vc": {
+      "get": {
+        "tags": [
+          "USER.MyAppointments"
+        ],
+        "summary": "Get video call token for an appointment",
+        "operationId": "getVCToken",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getVCTokenResponseForUser"
           }
         }
       }
@@ -1685,9 +1729,17 @@
           "type": "string",
           "x-go-name": "ID"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "is_on_schedule": {
           "type": "boolean",
           "x-go-name": "IsOnSchedule"
+        },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
         },
         "organization_id": {
           "type": "string",
@@ -1768,9 +1820,17 @@
           "type": "string",
           "x-go-name": "ID"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "is_on_schedule": {
           "type": "boolean",
           "x-go-name": "IsOnSchedule"
+        },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
         },
         "organization_id": {
           "type": "string",
@@ -1838,6 +1898,10 @@
         "is_on_schedule": {
           "type": "boolean",
           "x-go-name": "IsOnSchedule"
+        },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
         },
         "patient_avatar_path": {
           "type": "string",
@@ -1910,9 +1974,17 @@
           "type": "string",
           "x-go-name": "ID"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "is_on_schedule": {
           "type": "boolean",
           "x-go-name": "IsOnSchedule"
+        },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
         },
         "organization_id": {
           "type": "string",
@@ -1993,9 +2065,17 @@
           "type": "string",
           "x-go-name": "ID"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "is_on_schedule": {
           "type": "boolean",
           "x-go-name": "IsOnSchedule"
+        },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
         },
         "organization_id": {
           "type": "string",
@@ -2207,6 +2287,10 @@
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
         },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
+        },
         "time": {
           "type": "string",
           "x-go-name": "Time"
@@ -2271,6 +2355,11 @@
     "CreateDoctorDepartmentInput": {
       "type": "object",
       "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
         "department_id": {
           "type": "string",
           "x-go-name": "DepartmentID"
@@ -2404,6 +2493,10 @@
           "type": "boolean",
           "x-go-name": "IsActive"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "name": {
           "type": "string",
           "x-go-name": "Name"
@@ -2535,6 +2628,10 @@
           "type": "boolean",
           "x-go-name": "IsActive"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "name": {
           "type": "string",
           "x-go-name": "Name"
@@ -2576,6 +2673,10 @@
           "type": "boolean",
           "x-go-name": "IsActive"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "name": {
           "type": "string",
           "x-go-name": "Name"
@@ -2613,10 +2714,6 @@
         "doctor_department_id": {
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
-        },
-        "is_on_schedule": {
-          "type": "boolean",
-          "x-go-name": "IsOnSchedule"
         },
         "time": {
           "type": "string",
@@ -2713,6 +2810,11 @@
     "DoctorDepartmentInfoForDeptAdmin": {
       "type": "object",
       "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
         "avatar_path": {
           "type": "string",
           "x-go-name": "AvatarPath"
@@ -2795,6 +2897,11 @@
     "DoctorDepartmentInfoForDoctor": {
       "type": "object",
       "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
         "created_at": {
           "type": "string",
           "format": "date-time",
@@ -2861,6 +2968,11 @@
     "DoctorDepartmentInfoForOrgAdmin": {
       "type": "object",
       "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
         "avatar_path": {
           "type": "string",
           "x-go-name": "AvatarPath"
@@ -2947,6 +3059,11 @@
     "DoctorDepartmentInfoForUser": {
       "type": "object",
       "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
         "avatar_path": {
           "type": "string",
           "x-go-name": "AvatarPath"
@@ -2987,6 +3104,14 @@
         "is_active": {
           "type": "boolean",
           "x-go-name": "IsActive"
+        },
+        "is_dept_admin": {
+          "type": "boolean",
+          "x-go-name": "IsDeptAdmin"
+        },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
         },
         "last_name": {
           "type": "string",
@@ -3043,6 +3168,10 @@
           "type": "boolean",
           "x-go-name": "IsActive"
         },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
+        },
         "start_time": {
           "type": "string",
           "format": "date-time",
@@ -3086,6 +3215,10 @@
         "is_active": {
           "type": "boolean",
           "x-go-name": "IsActive"
+        },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
         },
         "start_time": {
           "type": "string",
@@ -3790,6 +3923,36 @@
       "x-go-name": "GetUserResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/users"
     },
+    "GetVCTokenResponseForDoctor": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "x-go-name": "Token"
+        },
+        "url": {
+          "type": "string",
+          "x-go-name": "URL"
+        }
+      },
+      "x-go-name": "GetVCTokenResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
+    },
+    "GetVCTokenResponseForUser": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "x-go-name": "Token"
+        },
+        "url": {
+          "type": "string",
+          "x-go-name": "URL"
+        }
+      },
+      "x-go-name": "GetVCTokenResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/myappts"
+    },
     "MessageAttachment": {
       "type": "object",
       "properties": {
@@ -4184,7 +4347,7 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
     },
-    "SetAppointmentStatusParams": {
+    "SetAppointmentOnScheduleStatusParams": {
       "type": "object",
       "properties": {
         "is_on_schedule": {
@@ -4222,7 +4385,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
     },
     "SetDoctorDepartmentAdminStatusParams": {
       "type": "object",
@@ -4350,6 +4513,10 @@
           "type": "string",
           "x-go-name": "Date"
         },
+        "is_online": {
+          "type": "boolean",
+          "x-go-name": "IsOnline"
+        },
         "time": {
           "type": "string",
           "x-go-name": "Time"
@@ -4388,11 +4555,16 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
     },
     "UpdateDoctorDepartmentParams": {
       "type": "object",
       "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
         "description": {
           "type": "string",
           "x-go-name": "Description"
@@ -5136,6 +5308,18 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetUserResponseForAdmin"
+      }
+    },
+    "getVCTokenResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetVCTokenResponseForDoctor"
+      }
+    },
+    "getVCTokenResponseForUser": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetVCTokenResponseForUser"
       }
     },
     "sendChatMessageResponse": {

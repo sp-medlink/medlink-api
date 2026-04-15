@@ -3,6 +3,7 @@ package docappts
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/go-kit/kit/endpoint"
 	kithttp "github.com/go-kit/kit/transport/http"
@@ -62,9 +63,23 @@ func decodeGetDoctorAppointmentsFromToday(_ context.Context, r *http.Request) (i
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
+	dateFrom := r.URL.Query().Get("date_from")
+	dateTo := r.URL.Query().Get("date_to")
+
+	_, err = time.Parse("2006-01-02", dateFrom)
+	if err != nil && dateFrom != "" {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid query parameter (date_from)")
+	}
+	_, err = time.Parse("2006-01-02", dateTo)
+	if err != nil && dateTo != "" {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid query parameter (date_to)")
+	}
+
 	return GetDoctorAppointmentsFromTodayInput{
 		OrganizationID:     orgId,
 		DepartmentID:       deptId,
 		DoctorDepartmentID: docDeptId,
+		DateFrom:           dateFrom,
+		DateTo:             dateTo,
 	}, nil
 }

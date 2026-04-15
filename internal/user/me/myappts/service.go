@@ -85,6 +85,7 @@ type CreateAppointmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	Date               string `json:"date"`
 	Time               string `json:"time"`
+	IsOnline           bool   `json:"is_online"`
 }
 
 // swagger:response createAppointmentResponse
@@ -116,6 +117,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 		DoctorDepartmentID: input.DoctorDepartmentID,
 		Date:               input.Date,
 		Time:               input.Time,
+		IsOnline:           input.IsOnline,
 	})
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -187,26 +189,36 @@ type updateAppointmentParamsWrapper struct {
 
 // swagger:model
 type UpdateAppointmentParams struct {
-	Date string `json:"date"`
-	Time string `json:"time"`
+	Date     string `json:"date"`
+	Time     string `json:"time"`
+	IsOnline bool   `json:"is_online"`
 }
 
 type UpdateAppointmentInput struct {
 	AppointmentID string `json:"appointment_id"`
 	Date          string `json:"date"`
 	Time          string `json:"time"`
+	IsOnline      bool   `json:"is_online"`
 }
 
 func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error {
-	_, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
+	appt, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return err
+	}
+
+	if !appt.IsEnabled {
+		return domain.ErrApptParentsInactive
+	}
+	if !appt.IsOnSchedule {
+		return domain.ErrApptInactive
 	}
 
 	return s.appointments.Update(ctx, domain.UpdateAppointmentInput{
 		AppointmentID: input.AppointmentID,
 		Date:          input.Date,
 		Time:          input.Time,
+		IsOnline:      input.IsOnline,
 	})
 }
 
@@ -247,6 +259,13 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 
 	if !appt.IsOnline {
 		return nil, domain.ErrApptNotOnline
+	}
+
+	if !appt.IsEnabled {
+		return nil, domain.ErrApptParentsInactive
+	}
+	if !appt.IsOnSchedule {
+		return nil, domain.ErrApptInactive
 	}
 
 	docDept, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: appt.DoctorDepartmentID})

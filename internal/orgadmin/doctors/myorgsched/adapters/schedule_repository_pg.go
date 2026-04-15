@@ -35,6 +35,7 @@ func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.Selec
 		"ds.weekday",
 		"ds.start_time",
 		"ds.end_time",
+		"ds.is_enabled",
 		"ds.is_active",
 		"ds.created_at",
 		"ds.updated_at",

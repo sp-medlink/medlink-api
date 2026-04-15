@@ -62,7 +62,7 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 
 	myDocDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
 		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
-		DepartmentID: dep.ID,
+		DepartmentID: input.DepartmentID,
 	})
 	if err != nil {
 		return nil, err

@@ -39,9 +39,9 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.doctor_dept_id",
 		"a.date",
 		"a.time",
+		"a.is_online",
 		"a.is_enabled",
 		"a.is_on_schedule",
-		"a.is_online",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
@@ -71,9 +71,9 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"a.doctor_dept_id",
 		"a.date",
 		"a.time",
+		"a.is_online",
 		"a.is_enabled",
 		"a.is_on_schedule",
-		"a.is_online",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").

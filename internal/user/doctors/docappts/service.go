@@ -106,10 +106,25 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 	return docDep, nil
 }
 
+// swagger:parameters getDoctorAppointmentsFromToday
+type getDoctorAppointmentsFromTodayQueryParams struct {
+	// Start date (YYYY-MM-DD)
+	//
+	// in: query
+	DateFrom string `json:"date_from"`
+
+	// End date (YYYY-MM-DD)
+	//
+	// in: query
+	DateTo string `json:"date_to"`
+}
+
 type GetDoctorAppointmentsFromTodayInput struct {
 	OrganizationID     string `json:"organization_id"`
 	DepartmentID       string `json:"department_id"`
 	DoctorDepartmentID string `json:"doctor_department_id"`
+	DateFrom           string `json:"date_from"`
+	DateTo             string `json:"date_to"`
 }
 
 // swagger:response getDoctorAppointmentsFromTodayResponse
@@ -143,9 +158,15 @@ func (s *service) GetDoctorAppointmentsFromToday(ctx context.Context, input GetD
 		return nil, err
 	}
 
+	dateFrom, _ := time.Parse("2006-01-02", input.DateFrom)
+	if input.DateFrom == "" || dateFrom.Before(time.Now()) {
+		dateFrom = time.Now()
+	}
+
 	appts, err := s.appointments.GetMany(ctx, domain.GetManyAppointmentsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
-		Date:               time.Now(),
+		DateFrom:           dateFrom.Format("2006-01-02"),
+		DateTo:             input.DateTo,
 		OrderBy:            "a.date ASC, a.time ASC",
 	})
 	if err != nil {

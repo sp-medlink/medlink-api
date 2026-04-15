@@ -200,7 +200,7 @@ func (s *service) SetAppointmentOnScheduleStatus(ctx context.Context, input SetA
 	}
 
 	if !appt.IsEnabled {
-		return domain.ErrParentsInactive
+		return domain.ErrApptParentsInactive
 	}
 
 	if appt.IsOnSchedule == input.IsOnSchedule {
@@ -243,6 +243,13 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 
 	if !appt.IsOnline {
 		return nil, domain.ErrApptNotOnline
+	}
+
+	if !appt.IsEnabled {
+		return nil, domain.ErrApptParentsInactive
+	}
+	if !appt.IsOnSchedule {
+		return nil, domain.ErrApptInactive
 	}
 
 	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{

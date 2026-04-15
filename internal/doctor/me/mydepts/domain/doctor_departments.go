@@ -19,20 +19,21 @@ type DoctorDepartmentsRepository interface {
 
 // swagger:model DoctorDepartmentInfoForDoctor
 type DoctorDepartment struct {
-	ID               string    `json:"id"`
-	DoctorID         string    `json:"doctor_id"`
-	DepartmentID     string    `json:"department_id"`
-	DepartmentName   string    `json:"department_name"`
-	OrganizationID   string    `json:"organization_id"`
-	OrganizationName string    `json:"organization_name"`
-	Position         string    `json:"position"`
-	Description      string    `json:"description"`
-	Rating           float64   `json:"rating"`
-	IsDeptAdmin      bool      `json:"is_dept_admin"`
-	IsEnabled        bool      `json:"is_enabled"`
-	IsActive         bool      `json:"is_active"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	ID                    string    `json:"id"`
+	DoctorID              string    `json:"doctor_id"`
+	DepartmentID          string    `json:"department_id"`
+	DepartmentName        string    `json:"department_name"`
+	OrganizationID        string    `json:"organization_id"`
+	OrganizationName      string    `json:"organization_name"`
+	Position              string    `json:"position"`
+	Description           string    `json:"description"`
+	ApptDurationInMinutes int       `json:"appt_duration_in_minutes"`
+	Rating                float64   `json:"rating"`
+	IsDeptAdmin           bool      `json:"is_dept_admin"`
+	IsEnabled             bool      `json:"is_enabled"`
+	IsActive              bool      `json:"is_active"`
+	CreatedAt             time.Time `json:"created_at"`
+	UpdatedAt             time.Time `json:"updated_at"`
 }
 
 type CreateDoctorDepartmentInput struct {
@@ -52,9 +53,10 @@ type GetManyDoctorsDepartmentsInput struct {
 }
 
 type UpdateDoctorDepartmentInput struct {
-	DoctorDepartmentID string
-	Position           string
-	Description        string
+	DoctorDepartmentID    string
+	Position              string
+	Description           string
+	ApptDurationInMinutes int
 }
 
 type DeleteDoctorDepartmentInput struct {

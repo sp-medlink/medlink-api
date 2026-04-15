@@ -183,14 +183,16 @@ type updateDoctorDepartmentParamsWrapper struct {
 
 // swagger:model
 type UpdateDoctorDepartmentParams struct {
-	Position    string `json:"position"`
-	Description string `json:"description"`
+	Position              string `json:"position"`
+	Description           string `json:"description"`
+	ApptDurationInMinutes int    `json:"appt_duration_in_minutes"`
 }
 
 type UpdateDoctorDepartmentInput struct {
-	DoctorDepartmentID string `json:"doctor_department_id"`
-	Position           string `json:"position"`
-	Description        string `json:"description"`
+	DoctorDepartmentID    string `json:"doctor_department_id"`
+	Position              string `json:"position"`
+	Description           string `json:"description"`
+	ApptDurationInMinutes int    `json:"appt_duration_in_minutes"`
 }
 
 func (s *service) UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error {

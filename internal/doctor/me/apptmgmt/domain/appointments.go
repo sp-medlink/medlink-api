@@ -23,9 +23,9 @@ type Appointment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
+	IsOnline           bool      `json:"is_online"`
 	IsEnabled          bool      `json:"is_enabled"`
 	IsOnSchedule       bool      `json:"is_on_schedule"`
-	IsOnline           bool      `json:"is_online"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -36,9 +36,9 @@ type GetAppointmentInput struct {
 
 type GetManyAppointmentsInput struct {
 	DoctorDepartmentID string
-	OrderBy            string
 	DateFrom           string
 	DateTo             string
+	OrderBy            string
 }
 
 type SetAppointmentStatusInput struct {
@@ -47,7 +47,8 @@ type SetAppointmentStatusInput struct {
 }
 
 var (
-	ErrApptNotFound    = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
-	ErrParentsInactive = herodot.ErrConflict.WithReason("DOCTOR: Appointment status will conflict with doctor/department/organization status")
-	ErrApptNotOnline   = herodot.ErrBadRequest.WithReason("USER: Appointment is not online")
+	ErrApptNotFound        = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrApptParentsInactive = herodot.ErrConflict.WithReason("DOCTOR: Appointment status will conflict with doctor/department/organization status")
+	ErrApptNotOnline       = herodot.ErrBadRequest.WithReason("DOCTOR: Appointment is not online")
+	ErrApptInactive        = herodot.ErrConflict.WithReason("DOCTOR: Appointment is inactive")
 )

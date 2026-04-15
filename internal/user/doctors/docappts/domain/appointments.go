@@ -16,14 +16,14 @@ type Appointment struct {
 	DoctorDepartmentID string    `json:"doctor_department_id"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
-	IsOnSchedule       bool      `json:"is_on_schedule"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
 
 type GetManyAppointmentsInput struct {
 	DoctorDepartmentID string
-	Date               time.Time
+	DateFrom           string
+	DateTo             string
 	OrderBy            string
 }
 

@@ -29,9 +29,9 @@ type Appointment struct {
 	OrganizationName   string    `json:"organization_name"`
 	Date               time.Time `json:"date"`
 	Time               time.Time `json:"time"`
+	IsOnline           bool      `json:"is_online"`
 	IsEnabled          bool      `json:"is_enabled"`
 	IsOnSchedule       bool      `json:"is_on_schedule"`
-	IsOnline           bool      `json:"is_online"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -41,6 +41,7 @@ type CreateAppointmentInput struct {
 	DoctorDepartmentID string
 	Date               string
 	Time               string
+	IsOnline           bool
 }
 
 type GetAppointmentInput struct {
@@ -56,6 +57,7 @@ type UpdateAppointmentInput struct {
 	AppointmentID string
 	Date          string
 	Time          string
+	IsOnline      bool
 }
 
 type DeleteAppointmentInput struct {
@@ -63,8 +65,10 @@ type DeleteAppointmentInput struct {
 }
 
 var (
-	ErrApptExists         = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
-	ErrApptNotFound       = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
-	ErrInvalidApptAttempt = herodot.ErrBadRequest.WithReason("USER: Attempt to book appointment with themselves")
-	ErrApptNotOnline      = herodot.ErrBadRequest.WithReason("USER: Appointment is not online")
+	ErrApptExists          = herodot.ErrConflict.WithReason("DATABASE: Appointment exists")
+	ErrApptNotFound        = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
+	ErrInvalidApptAttempt  = herodot.ErrBadRequest.WithReason("USER: Attempt to book appointment with themselves")
+	ErrApptNotOnline       = herodot.ErrBadRequest.WithReason("USER: Appointment is not online")
+	ErrApptInactive        = herodot.ErrConflict.WithReason("USER: Appointment is inactive")
+	ErrApptParentsInactive = herodot.ErrConflict.WithReason("USER: Assigned doctor/department/organization is inactive")
 )

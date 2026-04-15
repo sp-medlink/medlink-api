@@ -66,6 +66,7 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"o.name",
 		"dd.position",
 		"dd.description",
+		"dd.appt_duration_in_minutes",
 		"dd.rating",
 		"dd.is_dept_admin",
 		"dd.is_enabled",
@@ -100,6 +101,7 @@ func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) s
 		"o.name",
 		"dd.position",
 		"dd.description",
+		"dd.appt_duration_in_minutes",
 		"dd.rating",
 		"dd.is_dept_admin",
 		"dd.is_enabled",
@@ -123,9 +125,10 @@ func updateDoctorDepartment(input domain.UpdateDoctorDepartmentInput) squirrel.U
 	return pgxhelper.Builder.
 		Update("doctors_departments").
 		SetMap(squirrel.Eq{
-			"position":    input.Position,
-			"description": input.Description,
-			"updated_at":  time.Now(),
+			"position":                 input.Position,
+			"description":              input.Description,
+			"appt_duration_in_minutes": input.ApptDurationInMinutes,
+			"updated_at":               time.Now(),
 		}).
 		Where(squirrel.Eq{"id": input.DoctorDepartmentID})
 }

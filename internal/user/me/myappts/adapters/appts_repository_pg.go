@@ -37,6 +37,7 @@ func createAppointment(input domain.CreateAppointmentInput) squirrel.InsertBuild
 			"doctor_dept_id": input.DoctorDepartmentID,
 			"date":           input.Date,
 			"time":           input.Time,
+			"is_online":      input.IsOnline,
 		}).Suffix("RETURNING id")
 }
 
@@ -63,9 +64,9 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"org.name",
 		"a.date",
 		"a.time",
+		"a.is_online",
 		"a.is_enabled",
 		"a.is_on_schedule",
-		"a.is_online",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
@@ -103,9 +104,9 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"org.name",
 		"a.date",
 		"a.time",
+		"a.is_online",
 		"a.is_enabled",
 		"a.is_on_schedule",
-		"a.is_online",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
@@ -139,6 +140,7 @@ func updateAppointment(input domain.UpdateAppointmentInput) squirrel.UpdateBuild
 		SetMap(squirrel.Eq{
 			"date":       input.Date,
 			"time":       input.Time,
+			"is_online":  input.IsOnline,
 			"updated_at": time.Now(),
 		}).
 		Where(squirrel.Eq{"id": input.AppointmentID})
