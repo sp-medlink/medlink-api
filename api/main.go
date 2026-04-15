@@ -333,6 +333,7 @@ func main() {
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/appointments").Subrouter(),
 		apptmgmt.MakeEndpoints(apptmgmt.NewService(
 			apptmgmt.WithPostgres(deps.postgres),
+			apptmgmt.WithLivekit(deps.livekit),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
@@ -403,6 +404,7 @@ func main() {
 		router.PathPrefix("/user/me/appointments").Subrouter(),
 		myappts.MakeEndpoints(myappts.NewService(
 			myappts.WithPostgres(deps.postgres),
+			myappts.WithLivekit(deps.livekit),
 		), dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)

@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS doctors_departments (
     department_id UUID NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
     position TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
+    appt_duration_in_minutes INTEGER NOT NULL DEFAULT 30,
     rating NUMERIC(3,2) NOT NULL DEFAULT 0,
     is_dept_admin BOOLEAN NOT NULL DEFAULT FALSE,
     is_enabled BOOLEAN NOT NULL DEFAULT TRUE,

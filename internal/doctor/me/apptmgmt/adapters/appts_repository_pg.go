@@ -41,6 +41,7 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		"a.time",
 		"a.is_enabled",
 		"a.is_on_schedule",
+		"a.is_online",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
@@ -72,6 +73,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 		"a.time",
 		"a.is_enabled",
 		"a.is_on_schedule",
+		"a.is_online",
 		"a.created_at",
 		"a.updated_at",
 	).From("appointments a").
@@ -93,7 +95,7 @@ func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.Sele
 	return stmt
 }
 
-func (r *AppointmentsRepositoryPg) SetStatus(ctx context.Context, input domain.SetAppointmentStatusInput) error {
+func (r *AppointmentsRepositoryPg) SetOnScheduleStatus(ctx context.Context, input domain.SetAppointmentStatusInput) error {
 	err := pgxhelper.Update(ctx, r.pg, setAppointmentStatus(input))
 	if err != nil {
 		return err

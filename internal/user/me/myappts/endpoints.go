@@ -13,6 +13,7 @@ type endpoints struct {
 	getAppointmentsHistory endpoint.Endpoint
 	updateAppointment      endpoint.Endpoint
 	deleteAppointment      endpoint.Endpoint
+	getVCToken             endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
@@ -22,6 +23,7 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 		getAppointmentsHistory: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myappts.getAppointmentsHistory"))(newEndpointGetAppointmentsHistory(s)),
 		updateAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myappts.updateAppointment"))(newEndpointUpdateAppointment(s)),
 		deleteAppointment:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myappts.deleteAppointment"))(newEndpointDeleteAppointment(s)),
+		getVCToken:             kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("user.me.myappts.getVCToken"))(newEndpointGetVCToken(s)),
 	}
 }
 
@@ -52,5 +54,11 @@ func newEndpointUpdateAppointment(s Service) endpoint.Endpoint {
 func newEndpointDeleteAppointment(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return nil, s.DeleteAppointment(ctx, request.(DeleteAppointmentInput))
+	}
+}
+
+func newEndpointGetVCToken(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetVCToken(ctx, request.(GetVCTokenInput))
 	}
 }

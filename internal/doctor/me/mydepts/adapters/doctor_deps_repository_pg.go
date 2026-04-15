@@ -39,10 +39,11 @@ func createDoctorDepartment(input domain.CreateDoctorDepartmentInput) squirrel.I
 	return pgxhelper.Builder.
 		Insert("doctors_departments").
 		SetMap(squirrel.Eq{
-			"doctor_id":     input.DoctorID,
-			"department_id": input.DepartmentID,
-			"position":      input.Position,
-			"description":   input.Description,
+			"doctor_id":                input.DoctorID,
+			"department_id":            input.DepartmentID,
+			"position":                 input.Position,
+			"description":              input.Description,
+			"appt_duration_in_minutes": input.ApptDurationInMinutes,
 		}).Suffix("RETURNING id")
 }
 

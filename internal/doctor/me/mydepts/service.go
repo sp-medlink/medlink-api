@@ -80,9 +80,10 @@ type createDoctorDepartmentParams struct {
 
 // swagger:model
 type CreateDoctorDepartmentInput struct {
-	DepartmentID string `json:"department_id"`
-	Position     string `json:"position"`
-	Description  string `json:"description"`
+	DepartmentID          string `json:"department_id"`
+	Position              string `json:"position"`
+	Description           string `json:"description"`
+	ApptDurationInMinutes int    `json:"appt_duration_in_minutes"`
 }
 
 // swagger:response createDoctorDepartmentResponse
@@ -107,10 +108,11 @@ func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctor
 	}
 
 	docDeptId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
-		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
-		DepartmentID: input.DepartmentID,
-		Position:     input.Position,
-		Description:  input.Description,
+		DoctorID:              authdoc.GetCurrentDoctorID(ctx),
+		DepartmentID:          input.DepartmentID,
+		Position:              input.Position,
+		Description:           input.Description,
+		ApptDurationInMinutes: input.ApptDurationInMinutes,
 	})
 	if err != nil {
 		var pgErr *pgconn.PgError

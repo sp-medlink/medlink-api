@@ -36,10 +36,11 @@ type DoctorDepartment struct {
 }
 
 type CreateDoctorDepartmentInput struct {
-	DoctorID     string
-	DepartmentID string
-	Position     string
-	Description  string
+	DoctorID              string
+	DepartmentID          string
+	Position              string
+	Description           string
+	ApptDurationInMinutes int
 }
 
 type GetDoctorDepartmentInput struct {

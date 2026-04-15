@@ -2,23 +2,28 @@ package apptmgmt
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/auth"
+	"github.com/sp-medlink/medlink-api/pkg/livekit"
 )
 
 type Service interface {
 	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
 	GetManyAppointments(ctx context.Context, input GetManyAppointmentsInput) (*GetManyAppointmentsResponse, error)
-	SetAppointmentActiveStatus(ctx context.Context, input SetAppointmentActiveStatusInput) error
+	SetAppointmentOnScheduleStatus(ctx context.Context, input SetAppointmentOnScheduleStatusInput) error
+	GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVCTokenResponse, error)
 }
 
 type service struct {
 	appointments      domain.AppointmentsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
 	users             domain.UsersRepository
+	LKClient          *livekit.Client
 }
 
 var _ Service = (*service)(nil)
@@ -39,6 +44,12 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.users = adapters.NewUsersRepositoryPg(pg)
+	}
+}
+
+func WithLivekit(client *livekit.Client) option {
+	return func(d *service) {
+		d.LKClient = client
 	}
 }
 
@@ -160,24 +171,24 @@ func (s *service) GetManyAppointments(ctx context.Context, input GetManyAppointm
 }
 
 // swagger:parameters setAppointmentStatus
-type setAppointmentStatusParamsWrapper struct {
+type setAppointmentOnScheduleStatusParamsWrapper struct {
 	// in: body
 	// required: true
-	Body SetAppointmentStatusParams
+	Body SetAppointmentOnScheduleStatusParams
 }
 
 // swagger:model
-type SetAppointmentStatusParams struct {
+type SetAppointmentOnScheduleStatusParams struct {
 	IsOnSchedule bool `json:"is_on_schedule"`
 }
 
-type SetAppointmentActiveStatusInput struct {
+type SetAppointmentOnScheduleStatusInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 	AppointmentID      string `json:"appointment_id"`
 	IsOnSchedule       bool   `json:"is_on_schedule"`
 }
 
-func (s *service) SetAppointmentActiveStatus(ctx context.Context, input SetAppointmentActiveStatusInput) error {
+func (s *service) SetAppointmentOnScheduleStatus(ctx context.Context, input SetAppointmentOnScheduleStatusInput) error {
 	_, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return err
@@ -196,8 +207,49 @@ func (s *service) SetAppointmentActiveStatus(ctx context.Context, input SetAppoi
 		return nil
 	}
 
-	return s.appointments.SetStatus(ctx, domain.SetAppointmentStatusInput{
+	return s.appointments.SetOnScheduleStatus(ctx, domain.SetAppointmentStatusInput{
 		AppointmentID: input.AppointmentID,
 		IsOnSchedule:  input.IsOnSchedule,
 	})
+}
+
+type GetVCTokenInput struct {
+	DoctorDepartmentID string `json:"doctor_department_id"`
+	AppointmentID      string `json:"appointment_id"`
+}
+
+// swagger:response getVCTokenResponseForDoctor
+type getVCTokenResponseWrapper struct {
+	// in: body
+	Body GetVCTokenResponse
+}
+
+// swagger:model GetVCTokenResponseForDoctor
+type GetVCTokenResponse struct {
+	Token string `json:"token"`
+	URL   string `json:"url"`
+}
+
+func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVCTokenResponse, error) {
+	docDept, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
+	if err != nil {
+		return nil, err
+	}
+
+	if !appt.IsOnline {
+		return nil, domain.ErrApptNotOnline
+	}
+
+	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{
+		AppointmentID: input.AppointmentID,
+		UserID:        auth.GetCurrentUser(ctx).ID,
+		Duration:      time.Duration(docDept.ApptDurationInMinutes) * time.Minute,
+	})
+
+	return &GetVCTokenResponse{Token: token, URL: s.LKClient.URL}, nil
 }

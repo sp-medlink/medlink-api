@@ -93,19 +93,41 @@ func deleteAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
+// swagger:route GET /user/me/appointments/{appt_id}/vc USER.MyAppointments getVCToken
+//
+// # Get video call token for an appointment
+//
+// Responses:
+//
+//	200: getVCTokenResponseForUser
+func getVCTokenHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeGetVCToken,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodPost).Path("").Handler(createAppointmentHandler(endpoints.createAppointment, options...))
 	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getAppointmentsHistoryHandler(endpoints.getAppointmentsHistory, options...))
 	router.Methods(http.MethodPut).Path("/{appt_id}").Handler(updateAppointmentHandler(endpoints.updateAppointment, options...))
 	router.Methods(http.MethodDelete).Path("/{appt_id}").Handler(deleteAppointmentHandler(endpoints.deleteAppointment, options...))
+	router.Methods(http.MethodGet).Path("/{appt_id}/vc").Handler(getVCTokenHandler(endpoints.getVCToken, options...))
 }
+
+var (
+	ErrInvalidApptID  = herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
+	ErrInvalidReqBody = herodot.ErrBadRequest.WithReason("Invalid request body")
+)
 
 func decodeCreateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
 	var input CreateAppointmentInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
+		return nil, ErrInvalidReqBody
 	}
 	defer r.Body.Close()
 
@@ -115,7 +137,7 @@ func decodeCreateAppointment(_ context.Context, r *http.Request) (interface{}, e
 func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {
 	apptId, ok := mux.Vars(r)["appt_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
+		return nil, ErrInvalidApptID
 	}
 
 	_, err := uuid.Parse(apptId)
@@ -129,7 +151,7 @@ func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, erro
 func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, error) {
 	apptId, ok := mux.Vars(r)["appt_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
+		return nil, ErrInvalidApptID
 	}
 
 	_, err := uuid.Parse(apptId)
@@ -140,7 +162,7 @@ func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, e
 	var input UpdateAppointmentInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
+		return nil, ErrInvalidReqBody
 	}
 	defer r.Body.Close()
 
@@ -152,7 +174,7 @@ func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, e
 func decodeDeleteAppointment(_ context.Context, r *http.Request) (interface{}, error) {
 	apptId, ok := mux.Vars(r)["appt_id"]
 	if !ok {
-		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
+		return nil, ErrInvalidApptID
 	}
 
 	_, err := uuid.Parse(apptId)
@@ -161,4 +183,18 @@ func decodeDeleteAppointment(_ context.Context, r *http.Request) (interface{}, e
 	}
 
 	return DeleteAppointmentInput{AppointmentID: apptId}, nil
+}
+
+func decodeGetVCToken(_ context.Context, r *http.Request) (interface{}, error) {
+	apptId, ok := mux.Vars(r)["appt_id"]
+	if !ok {
+		return nil, ErrInvalidApptID
+	}
+
+	_, err := uuid.Parse(apptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	return GetAppointmentInput{AppointmentID: apptId}, nil
 }

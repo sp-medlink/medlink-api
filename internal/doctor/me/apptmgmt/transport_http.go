@@ -62,10 +62,27 @@ func setAppointmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.
 	)
 }
 
+// swagger:route GET /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/vc DOCTOR.MyDepartments.Appointments getVCToken
+//
+// # Get video call token for an appointment
+//
+// Responses:
+//
+//	200: getVCTokenResponseForDoctor
+func getVCTokenHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeGetVCToken,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyAppointmentsHandler(endpoints.getManyAppointments, options...))
-	router.Methods(http.MethodPatch).Path("/{appt_id}/status").Handler(setAppointmentStatusHandler(endpoints.setAppointmentStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{appt_id}/status").Handler(setAppointmentStatusHandler(endpoints.setAppointmentOnScheduleStatus, options...))
+	router.Methods(http.MethodGet).Path("/{appt_id}/vc").Handler(getVCTokenHandler(endpoints.getVCToken, options...))
 }
 
 func decodeGetAppointment(_ context.Context, r *http.Request) (interface{}, error) {
@@ -146,7 +163,7 @@ func decodeSetAppointmentStatus(_ context.Context, r *http.Request) (interface{}
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	var input SetAppointmentActiveStatusInput
+	var input SetAppointmentOnScheduleStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
@@ -157,4 +174,28 @@ func decodeSetAppointmentStatus(_ context.Context, r *http.Request) (interface{}
 	input.AppointmentID = apptId
 
 	return input, nil
+}
+
+func decodeGetVCToken(_ context.Context, r *http.Request) (interface{}, error) {
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (doc_dept_id)")
+	}
+
+	_, err := uuid.Parse(docDeptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	apptId, ok := mux.Vars(r)["appt_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (appt_id)")
+	}
+
+	_, err = uuid.Parse(apptId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	return GetAppointmentInput{DoctorDepartmentID: docDeptId, AppointmentID: apptId}, nil
 }

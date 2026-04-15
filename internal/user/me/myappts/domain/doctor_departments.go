@@ -13,21 +13,23 @@ type DoctorDepartmentsRepository interface {
 }
 
 type DoctorDepartment struct {
-	DoctorDepartmentID string    `json:"doctor_department_id"`
-	DoctorID           string    `json:"doctor_id"`
-	AvatarPath         string    `json:"avatar_path"`
-	FirstName          string    `json:"first_name"`
-	LastName           string    `json:"last_name"`
-	DepartmentID       string    `json:"department_id"`
-	DepartmentName     string    `json:"department_name"`
-	OrganizationID     string    `json:"organization_id"`
-	OrganizationName   string    `json:"organization_name"`
-	Position           string    `json:"position"`
-	Description        string    `json:"description"`
-	Rating             float64   `json:"rating"`
-	IsActive           bool      `json:"is_active"`
-	CreatedAt          time.Time `json:"created_at"`
-	UpdatedAt          time.Time `json:"updated_at"`
+	DoctorDepartmentID    string    `json:"doctor_department_id"`
+	DoctorID              string    `json:"doctor_id"`
+	AvatarPath            string    `json:"avatar_path"`
+	FirstName             string    `json:"first_name"`
+	LastName              string    `json:"last_name"`
+	DepartmentID          string    `json:"department_id"`
+	DepartmentName        string    `json:"department_name"`
+	OrganizationID        string    `json:"organization_id"`
+	OrganizationName      string    `json:"organization_name"`
+	Position              string    `json:"position"`
+	Description           string    `json:"description"`
+	ApptDurationInMinutes int       `json:"appt_duration_in_minutes"`
+	Rating                float64   `json:"rating"`
+	IsEnabled             bool      `json:"is_enabled"`
+	IsActive              bool      `json:"is_active"`
+	CreatedAt             time.Time `json:"created_at"`
+	UpdatedAt             time.Time `json:"updated_at"`
 }
 
 type GetDoctorDepartmentInput struct {

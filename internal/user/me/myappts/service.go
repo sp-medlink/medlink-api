@@ -20,6 +20,7 @@ type Service interface {
 	GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error)
 	UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error
 	DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error
+	GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVCTokenResponse, error)
 }
 
 type service struct {
@@ -106,7 +107,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
 		return nil, domain.ErrInvalidApptAttempt
 	}
-	if !docDep.IsActive {
+	if !docDep.IsActive || !docDep.IsEnabled {
 		return nil, domain.ErrDocDepNotFound
 	}
 
@@ -235,6 +236,7 @@ type getVCTokenResponseWrapper struct {
 // swagger:model GetVCTokenResponseForUser
 type GetVCTokenResponse struct {
 	Token string `json:"token"`
+	URL   string `json:"url"`
 }
 
 func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVCTokenResponse, error) {
@@ -247,11 +249,16 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 		return nil, domain.ErrApptNotOnline
 	}
 
+	docDept, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: appt.DoctorDepartmentID})
+	if err != nil {
+		return nil, err
+	}
+
 	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{
 		AppointmentID: input.AppointmentID,
 		UserID:        auth.GetCurrentUser(ctx).ID,
-		Duration:      time.Hour / 2,
+		Duration:      time.Duration(docDept.ApptDurationInMinutes) * time.Minute,
 	})
 
-	return &GetVCTokenResponse{Token: token}, nil
+	return &GetVCTokenResponse{Token: token, URL: s.LKClient.URL}, nil
 }
