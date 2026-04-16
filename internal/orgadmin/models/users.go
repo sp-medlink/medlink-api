@@ -1,0 +1,27 @@
+package models
+
+import (
+	"time"
+
+	"github.com/ory/herodot"
+)
+
+// swagger:model UserInfoForOrgAdmin
+type User struct {
+	ID          string    `json:"id"`
+	AvatarPath  string    `json:"avatar_path"`
+	FirstName   string    `json:"first_name"`
+	LastName    string    `json:"last_name"`
+	IIN         string    `json:"iin"`
+	PhoneNumber string    `json:"phone_number"`
+	Email       string    `json:"email"`
+	BirthDate   time.Time `json:"birth_date"`
+	Gender      string    `json:"gender"`
+	Address     string    `json:"address"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+var (
+	ErrUserNotFound = herodot.ErrNotFound.WithReason("DATABASE: User not found")
+)

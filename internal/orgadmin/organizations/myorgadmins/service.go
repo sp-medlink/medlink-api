@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/domain"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
@@ -48,7 +49,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
@@ -56,8 +57,8 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 
 	_, err = s.orgAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
-		if errors.Is(err, domain.ErrOrgAdminNotFound) {
-			return nil, domain.ErrOrgNotFound
+		if errors.Is(err, models.ErrOrgAdminNotFound) {
+			return nil, models.ErrOrgNotFound
 		}
 		return nil, err
 	}
@@ -126,7 +127,7 @@ type getManyOrgAdminsResponseWrapper struct {
 
 // swagger:model GetManyOrgAdminsResponseForOrgAdmin
 type GetManyOrgAdminsResponse struct {
-	Admins []*domain.OrgAdmin `json:"admins"`
+	Admins []*models.OrgAdmin `json:"admins"`
 }
 
 func (s *service) GetManyOrgAdmins(ctx context.Context, input GetManyOrgAdminsInput) (*GetManyOrgAdminsResponse, error) {

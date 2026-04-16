@@ -11,6 +11,7 @@ type OrgAdminsRepository interface {
 	GetMany(ctx context.Context, input GetManyOrgAdminsInput) ([]*OrgAdmin, error)
 }
 
+// swagger:model OrgAdminInfoForAdmin
 type OrgAdmin struct {
 	OrganizationID  string    `json:"organization_id"`
 	AdminUserID     string    `json:"admin_user_id"`

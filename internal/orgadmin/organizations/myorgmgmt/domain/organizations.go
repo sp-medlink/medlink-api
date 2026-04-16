@@ -2,35 +2,19 @@ package domain
 
 import (
 	"context"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 )
 
 type OrganizationsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateOrganizationInput) (string, error)
-	GetOne(ctx context.Context, input GetOrganizationInput) (*Organization, error)
-	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*Organization, error)
+	GetOne(ctx context.Context, input GetOrganizationInput) (*models.Organization, error)
+	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*models.Organization, error)
 	Update(ctx context.Context, input UpdateOrganizationInput) error
 	Delete(ctx context.Context, input DeleteOrganizationInput) error
 	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetOrganizationActiveStatusInput) error
-}
-
-// swagger:model OrganizationInfoForOrgAdmin
-type Organization struct {
-	ID           string    `json:"id"`
-	AvatarPath   string    `json:"avatar_path"`
-	Name         string    `json:"name"`
-	UIN          string    `json:"uin"`
-	Address      string    `json:"address"`
-	PhoneNumber  string    `json:"phone_number"`
-	LaunchDate   time.Time `json:"launch_date"`
-	WorkingHours string    `json:"working_hours"`
-	Rating       float64   `json:"rating"`
-	IsActive     bool      `json:"is_active"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 type CreateOrganizationInput struct {
@@ -72,6 +56,5 @@ type SetOrganizationActiveStatusInput struct {
 }
 
 var (
-	ErrOrgExists   = herodot.ErrConflict.WithReason("DATABASE: Organization exists")
-	ErrOrgNotFound = herodot.ErrNotFound.WithReason("DATABASE: Organization not found")
+	ErrOrgExists = herodot.ErrConflict.WithReason("DATABASE: Organization exists")
 )

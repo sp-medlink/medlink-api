@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -62,7 +63,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
@@ -73,8 +74,8 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 		AdminID:        auth.GetCurrentUser(ctx).ID,
 	})
 	if err != nil {
-		if errors.Is(err, domain.ErrOrgAdminNotFound) {
-			return nil, domain.ErrOrgNotFound
+		if errors.Is(err, models.ErrOrgAdminNotFound) {
+			return nil, models.ErrOrgNotFound
 		}
 		return nil, err
 	}
@@ -87,14 +88,14 @@ type getDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
-		return nil, domain.ErrDepNotFound
+		return nil, models.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -137,7 +138,7 @@ func (s *service) CreateDepartment(ctx context.Context, input CreateDepartmentIn
 	}
 
 	if !org.IsActive {
-		return nil, domain.ErrParentsInactive
+		return nil, domain.ErrDepParentsInactive
 	}
 
 	deptId, err := s.departments.Create(ctx, nil, domain.CreateDepartmentInput{
@@ -172,7 +173,7 @@ type getDepartmentResponseWrapper struct {
 
 // swagger:model GetDepartmentResponseForOrgAdmin
 type GetDepartmentResponse struct {
-	Department *domain.Department `json:"department"`
+	Department *models.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
@@ -204,7 +205,7 @@ type getManyDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDepartmentsResponseForOrgAdmin
 type GetManyDepartmentsResponse struct {
-	Departments []*domain.Department `json:"departments"`
+	Departments []*models.Department `json:"departments"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {
@@ -309,7 +310,7 @@ func (s *service) SetDepartmentActiveStatus(ctx context.Context, input SetDepart
 	}
 
 	if !org.IsActive {
-		return domain.ErrParentsInactive
+		return domain.ErrDepParentsInactive
 	}
 
 	dep, err := s.getDepartment(ctx, getDepartmentInput{

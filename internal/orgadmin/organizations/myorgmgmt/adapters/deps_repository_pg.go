@@ -21,33 +21,6 @@ func NewDepartmentsRepositoryPg(pg *pgxpool.Pool) *DepartmentsRepositoryPg {
 	return &DepartmentsRepositoryPg{pg: pg}
 }
 
-func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*domain.Department, error) {
-	dep, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
-	if err != nil {
-		return nil, err
-	}
-
-	return &dep, nil
-}
-
-func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"d.id",
-		"o.id",
-		"o.name",
-		"d.name",
-		"d.code",
-		"d.is_active",
-		"d.created_at",
-		"d.updated_at",
-	).From("departments d").
-		Join("organizations o ON o.id = d.org_id")
-
-	stmt = stmt.Where(squirrel.Eq{"d.id": input.DepartmentID})
-
-	return stmt
-}
-
 func (r *DepartmentsRepositoryPg) SetEnabledStatus(ctx context.Context, tx pgx.Tx, input domain.SetDepartmentEnabledStatusInput) error {
 	var trans pgxhelper.Querier = tx
 	if trans == nil {

@@ -7,6 +7,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -49,8 +50,8 @@ func createOrganization(input domain.CreateOrganizationInput) squirrel.InsertBui
 		}).Suffix("RETURNING id")
 }
 
-func (r *OrganizationsRepositoryPg) GetOne(ctx context.Context, input domain.GetOrganizationInput) (*domain.Organization, error) {
-	org, err := pgxhelper.NewRL[domain.Organization](domain.ErrOrgNotFound).GetOne(ctx, r.pg, selectOrganization(input))
+func (r *OrganizationsRepositoryPg) GetOne(ctx context.Context, input domain.GetOrganizationInput) (*models.Organization, error) {
+	org, err := pgxhelper.NewRL[models.Organization](models.ErrOrgNotFound).GetOne(ctx, r.pg, selectOrganization(input))
 	if err != nil {
 		return nil, err
 	}
@@ -79,8 +80,8 @@ func selectOrganization(input domain.GetOrganizationInput) squirrel.SelectBuilde
 	return stmt
 }
 
-func (r *OrganizationsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyOrganizationsInput) ([]*domain.Organization, error) {
-	orgs, err := pgxhelper.NewRL[domain.Organization](domain.ErrOrgNotFound).GetMany(ctx, r.pg, selectManyOrganizations(input))
+func (r *OrganizationsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyOrganizationsInput) ([]*models.Organization, error) {
+	orgs, err := pgxhelper.NewRL[models.Organization](models.ErrOrgNotFound).GetMany(ctx, r.pg, selectManyOrganizations(input))
 	if err != nil {
 		return nil, err
 	}

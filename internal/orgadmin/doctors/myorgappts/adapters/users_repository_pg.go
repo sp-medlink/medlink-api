@@ -6,6 +6,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -19,8 +20,8 @@ func NewUsersRepositoryPg(pg *pgxpool.Pool) *UsersRepositoryPg {
 	return &UsersRepositoryPg{pg: pg}
 }
 
-func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInput) (*domain.User, error) {
-	user, err := pgxhelper.NewRL[domain.User](domain.ErrUserNotFound).GetOne(ctx, r.pg, selectUser(input))
+func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInput) (*models.User, error) {
+	user, err := pgxhelper.NewRL[models.User](models.ErrUserNotFound).GetOne(ctx, r.pg, selectUser(input))
 	if err != nil {
 		return nil, err
 	}

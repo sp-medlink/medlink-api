@@ -7,6 +7,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
@@ -52,7 +53,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
@@ -64,7 +65,7 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 	})
 	if err != nil {
 		if errors.Is(err, domain.ErrOrgAdminNotFound) {
-			return nil, domain.ErrOrgNotFound
+			return nil, models.ErrOrgNotFound
 		}
 		return nil, err
 	}
@@ -77,14 +78,14 @@ type getDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
-		return nil, domain.ErrDepNotFound
+		return nil, models.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -96,17 +97,17 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*models.DoctorDepartment, error) {
 	doc, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if doc.DepartmentID != input.DepartmentID {
-		return nil, domain.ErrDocDepNotFound
+		return nil, models.ErrDocDepNotFound
 	}
 	if doc.OrganizationID != input.OrganizationID {
-		return nil, domain.ErrDocDepNotFound
+		return nil, models.ErrDocDepNotFound
 	}
 
 	return doc, nil
@@ -154,7 +155,7 @@ type getAppointmentResponseWrapper struct {
 // swagger:model GetAppointmentResponseForOrgAdmin
 type GetAppointmentResponse struct {
 	Appointment *domain.Appointment `json:"appointment"`
-	Patient     *domain.User        `json:"patient"`
+	Patient     *models.User        `json:"patient"`
 }
 
 func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error) {

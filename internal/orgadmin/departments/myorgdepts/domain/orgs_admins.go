@@ -2,27 +2,15 @@ package domain
 
 import (
 	"context"
-	"time"
 
-	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 )
 
 type OrgsAdminsRepository interface {
-	GetOne(ctx context.Context, input GetOrgAdminInput) (*OrgAdmin, error)
-}
-
-type OrgAdmin struct {
-	OrganizationID string    `json:"organization_id"`
-	AdminUserID    string    `json:"admin_user_id"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	GetOne(ctx context.Context, input GetOrgAdminInput) (*models.OrgAdmin, error)
 }
 
 type GetOrgAdminInput struct {
 	OrganizationID string
 	AdminID        string
 }
-
-var (
-	ErrOrgAdminNotFound = herodot.ErrNotFound.WithReason("DATABASE: OrgAdmin not found")
-)
