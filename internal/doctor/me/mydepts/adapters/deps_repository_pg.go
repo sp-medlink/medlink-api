@@ -46,31 +46,3 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 
 	return stmt
 }
-
-func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDepartmentsInput) ([]*domain.Department, error) {
-	deps, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
-	if err != nil {
-		return nil, err
-	}
-
-	return deps, nil
-}
-
-func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"d.id",
-		"o.id",
-		"o.name",
-		"d.name",
-		"d.code",
-		"d.is_enabled",
-		"d.is_active",
-		"d.created_at",
-		"d.updated_at",
-	).From("departments d").
-		Join("organizations o ON o.id = d.org_id")
-
-	stmt = stmt.Where(squirrel.Eq{"d.org_id": input.OrganizationID})
-
-	return stmt
-}

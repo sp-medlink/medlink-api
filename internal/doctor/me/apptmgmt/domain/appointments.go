@@ -48,7 +48,7 @@ type SetAppointmentStatusInput struct {
 
 var (
 	ErrApptNotFound        = herodot.ErrNotFound.WithReason("DATABASE: Appointment not found")
-	ErrApptParentsInactive = herodot.ErrConflict.WithReason("DOCTOR: Appointment status will conflict with doctor/department/organization status")
+	ErrApptParentsInactive = herodot.ErrConflict.WithReason("DOCTOR: Parent doctor/department/organization is inactive")
 	ErrApptNotOnline       = herodot.ErrBadRequest.WithReason("DOCTOR: Appointment is not online")
 	ErrApptInactive        = herodot.ErrConflict.WithReason("DOCTOR: Appointment is inactive")
 )

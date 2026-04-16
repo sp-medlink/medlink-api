@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -47,8 +48,8 @@ func createDoctorDepartment(input domain.CreateDoctorDepartmentInput) squirrel.I
 		}).Suffix("RETURNING id")
 }
 
-func (r *DoctorDepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
-	dep, err := pgxhelper.NewRL[domain.DoctorDepartment](domain.ErrDocDepNotFound).GetOne(ctx, r.pg, selectDoctorDepartment(input))
+func (r *DoctorDepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorDepartmentInput) (*models.DoctorDepartment, error) {
+	dep, err := pgxhelper.NewRL[models.DoctorDepartment](models.ErrDocDepNotFound).GetOne(ctx, r.pg, selectDoctorDepartment(input))
 	if err != nil {
 		return nil, err
 	}
@@ -67,8 +68,8 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 		"dd.position",
 		"dd.description",
 		"dd.appt_duration_in_minutes",
-		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.rating",
 		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",
@@ -82,8 +83,8 @@ func selectDoctorDepartment(input domain.GetDoctorDepartmentInput) squirrel.Sele
 	return stmt
 }
 
-func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorsDepartmentsInput) ([]*domain.DoctorDepartment, error) {
-	deps, err := pgxhelper.NewRL[domain.DoctorDepartment](domain.ErrDocDepNotFound).GetMany(ctx, r.pg, selectManyDoctorsDepartments(input))
+func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDoctorsDepartmentsInput) ([]*models.DoctorDepartment, error) {
+	deps, err := pgxhelper.NewRL[models.DoctorDepartment](models.ErrDocDepNotFound).GetMany(ctx, r.pg, selectManyDoctorsDepartments(input))
 	if err != nil {
 		return nil, err
 	}
@@ -102,8 +103,8 @@ func selectManyDoctorsDepartments(input domain.GetManyDoctorsDepartmentsInput) s
 		"dd.position",
 		"dd.description",
 		"dd.appt_duration_in_minutes",
-		"dd.rating",
 		"dd.is_dept_admin",
+		"dd.rating",
 		"dd.is_enabled",
 		"dd.is_active",
 		"dd.created_at",

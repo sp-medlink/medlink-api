@@ -11,6 +11,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -58,14 +59,14 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*models.DoctorDepartment, error) {
 	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrDocDepNotFound
+		return nil, models.ErrDocDepNotFound
 	}
 
 	return docDep, nil
@@ -104,7 +105,7 @@ func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctor
 	}
 
 	if !dep.IsEnabled || !dep.IsActive {
-		return nil, domain.ErrParentsInactive
+		return nil, domain.ErrDepNotFound
 	}
 
 	docDeptId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
@@ -140,7 +141,7 @@ type getDoctorDepartmentResponseWrapper struct {
 
 // swagger:model GetDoctorDepartmentResponseForDoctor
 type GetDoctorDepartmentResponse struct {
-	DoctorDepartment *domain.DoctorDepartment `json:"doctor_department"`
+	DoctorDepartment *models.DoctorDepartment `json:"doctor_department"`
 }
 
 func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error) {
@@ -160,7 +161,7 @@ type getManyDoctorDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDoctorDepartmentsResponseForDoctor
 type GetManyDoctorDepartmentsResponse struct {
-	DoctorsDepartments []*domain.DoctorDepartment `json:"doctors_departments"`
+	DoctorsDepartments []*models.DoctorDepartment `json:"doctors_departments"`
 }
 
 func (s *service) GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorDepartmentsResponse, error) {
@@ -245,7 +246,7 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 	}
 
 	if !docDep.IsEnabled {
-		return domain.ErrParentsInactive
+		return domain.ErrDocDeptParentsInactive
 	}
 
 	if docDep.IsActive == input.IsActive {

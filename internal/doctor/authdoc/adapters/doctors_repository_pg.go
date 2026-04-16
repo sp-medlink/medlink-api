@@ -6,6 +6,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -19,8 +20,8 @@ func NewDoctorsRepositoryPg(pg *pgxpool.Pool) *DoctorsRepositoryPg {
 	return &DoctorsRepositoryPg{pg: pg}
 }
 
-func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*domain.Doctor, error) {
-	doc, err := pgxhelper.NewRL[domain.Doctor](domain.ErrDocNotFound).GetOne(ctx, r.pg, selectDoctor(input))
+func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*models.Doctor, error) {
+	doc, err := pgxhelper.NewRL[models.Doctor](models.ErrDocNotFound).GetOne(ctx, r.pg, selectDoctor(input))
 	if err != nil {
 		return nil, err
 	}
@@ -32,8 +33,10 @@ func selectDoctor(input domain.GetDoctorInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"d.id",
 		"d.user_id",
+		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
+		"d.education",
 		"d.experience",
 		"d.created_at",
 		"d.updated_at",

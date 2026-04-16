@@ -9,6 +9,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/models"
 )
 
 type Service interface {
@@ -48,14 +49,14 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*domain.DoctorDepartment, error) {
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*models.DoctorDepartment, error) {
 	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
-		return nil, domain.ErrDocDepNotFound
+		return nil, models.ErrDocDepNotFound
 	}
 
 	return docDep, nil

@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -44,8 +45,8 @@ func createDoctor(input domain.CreateDoctorInput) squirrel.InsertBuilder {
 		})
 }
 
-func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*domain.Doctor, error) {
-	doc, err := pgxhelper.NewRL[domain.Doctor](domain.ErrDocNotFound).GetOne(ctx, r.pg, selectDoctor(input))
+func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*models.Doctor, error) {
+	doc, err := pgxhelper.NewRL[models.Doctor](models.ErrDocNotFound).GetOne(ctx, r.pg, selectDoctor(input))
 	if err != nil {
 		return nil, err
 	}

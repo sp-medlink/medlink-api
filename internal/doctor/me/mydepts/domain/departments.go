@@ -11,7 +11,6 @@ type DepartmentsRepository interface {
 	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
 }
 
-// swagger:model DepartmentInfoForDoctor
 type Department struct {
 	ID               string    `json:"id"`
 	OrganizationID   string    `json:"organization_id"`
@@ -24,36 +23,10 @@ type Department struct {
 	UpdatedAt        time.Time `json:"updated_at"`
 }
 
-type CreateDepartmentInput struct {
-	OrganizationID string
-	Name           string
-	Code           string
-}
-
 type GetDepartmentInput struct {
 	DepartmentID string
 }
 
-type GetManyDepartmentsInput struct {
-	OrganizationID string
-}
-
-type SetDepartmentActiveStatusInput struct {
-	DepartmentID string
-	IsActive     bool
-}
-
-type UpdateDepartmentInput struct {
-	DepartmentID string
-	Name         string
-	Code         string
-}
-
-type DeleteDepartmentInput struct {
-	DepartmentID string
-}
-
 var (
-	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: Department exists")
 	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
 )
