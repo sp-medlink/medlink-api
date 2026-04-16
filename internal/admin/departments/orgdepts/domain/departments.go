@@ -2,27 +2,13 @@ package domain
 
 import (
 	"context"
-	"time"
 
-	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/internal/admin/models"
 )
 
 type DepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
-	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*Department, error)
-}
-
-// swagger:model DepartmentInfoForAdmin
-type Department struct {
-	ID               string    `json:"id"`
-	OrganizationID   string    `json:"organization_id"`
-	OrganizationName string    `json:"organization_name"`
-	Name             string    `json:"name"`
-	Code             string    `json:"code"`
-	IsEnabled        bool      `json:"is_enabled"`
-	IsActive         bool      `json:"is_active"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	GetOne(ctx context.Context, input GetDepartmentInput) (*models.Department, error)
+	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*models.Department, error)
 }
 
 type CreateDepartmentInput struct {
@@ -53,8 +39,3 @@ type UpdateDepartmentInput struct {
 type DeleteDepartmentInput struct {
 	DepartmentID string
 }
-
-var (
-	ErrDepExists   = herodot.ErrConflict.WithReason("DATABASE: Department exists")
-	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
-)

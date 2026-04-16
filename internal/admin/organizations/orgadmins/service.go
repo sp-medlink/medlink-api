@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sp-medlink/medlink-api/internal/admin/models"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins/adapters"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins/domain"
 )
@@ -41,7 +42,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err

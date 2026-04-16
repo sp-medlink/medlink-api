@@ -6,6 +6,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs/domain"
+	"github.com/sp-medlink/medlink-api/internal/admin/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -19,8 +20,8 @@ func NewDepartmentsRepositoryPg(pg *pgxpool.Pool) *DepartmentsRepositoryPg {
 	return &DepartmentsRepositoryPg{pg: pg}
 }
 
-func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*domain.Department, error) {
-	dep, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
+func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*models.Department, error) {
+	dep, err := pgxhelper.NewRL[models.Department](models.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
 	if err != nil {
 		return nil, err
 	}
@@ -35,6 +36,7 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 		"o.name",
 		"d.name",
 		"d.code",
+		"d.is_enabled",
 		"d.is_active",
 		"d.created_at",
 		"d.updated_at",
