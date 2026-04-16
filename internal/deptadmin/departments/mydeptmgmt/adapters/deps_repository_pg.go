@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -45,8 +46,8 @@ func createDepartment(input domain.CreateDepartmentInput) squirrel.InsertBuilder
 		}).Suffix("RETURNING id")
 }
 
-func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*domain.Department, error) {
-	dep, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
+func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*models.Department, error) {
+	dep, err := pgxhelper.NewRL[models.Department](models.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
 	if err != nil {
 		return nil, err
 	}
@@ -73,8 +74,8 @@ func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
 	return stmt
 }
 
-func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDepartmentsInput) ([]*domain.Department, error) {
-	deps, err := pgxhelper.NewRL[domain.Department](domain.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
+func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDepartmentsInput) ([]*models.Department, error) {
+	deps, err := pgxhelper.NewRL[models.Department](models.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
 	if err != nil {
 		return nil, err
 	}

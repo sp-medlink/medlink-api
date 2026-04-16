@@ -2,30 +2,14 @@ package domain
 
 import (
 	"context"
-	"time"
 
-	"github.com/ory/herodot"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
 )
 
 type DepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDepartmentInput) (*Department, error)
-}
-
-type Department struct {
-	ID               string    `json:"id"`
-	OrganizationID   string    `json:"organization_id"`
-	OrganizationName string    `json:"organization_name"`
-	Name             string    `json:"name"`
-	Code             string    `json:"code"`
-	IsActive         bool      `json:"is_active"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	GetOne(ctx context.Context, input GetDepartmentInput) (*models.Department, error)
 }
 
 type GetDepartmentInput struct {
 	DepartmentID string
 }
-
-var (
-	ErrDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: Department not found")
-)

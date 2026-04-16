@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -53,7 +54,7 @@ type getDepartmentInput struct {
 	DepartmentID string `json:"department_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
@@ -67,8 +68,8 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 		return nil, err
 	}
 
-	if !myDocDep.IsDeptAdmin {
-		return nil, domain.ErrDepNotFound
+	if !myDocDep.IsDeptAdmin || !myDocDep.IsActive {
+		return nil, models.ErrIsNotDeptAdmin
 	}
 
 	return dep, nil
@@ -86,7 +87,7 @@ type getDepartmentResponseWrapper struct {
 
 // swagger:model GetDepartmentResponseForDeptAdmin
 type GetDepartmentResponse struct {
-	Department *domain.Department `json:"department"`
+	Department *models.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
@@ -160,7 +161,7 @@ func (s *service) SetDepartmentActiveStatus(ctx context.Context, input SetDepart
 	}
 
 	if !dep.IsEnabled {
-		return domain.ErrParentsInactive
+		return domain.ErrDeptParentsInactive
 	}
 
 	if input.IsActive == dep.IsActive {

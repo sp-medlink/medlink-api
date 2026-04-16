@@ -30,6 +30,5 @@ type GetManyScheduleInput struct {
 }
 
 var (
-	ErrScheduleExists   = herodot.ErrConflict.WithReason("DATABASE: Schedule exists")
 	ErrScheduleNotFound = herodot.ErrNotFound.WithReason("DATABASE: Schedule not found")
 )
