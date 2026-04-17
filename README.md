@@ -1,4 +1,4 @@
-## Medlink (Backend) (v1.0)
+## Medlink (Backend) (v2.0)
 
 ### Prerequisites
 

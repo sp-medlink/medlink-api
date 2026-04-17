@@ -274,10 +274,15 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 		return nil, err
 	}
 
+	user := auth.GetCurrentUser(ctx)
 	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{
 		AppointmentID: input.AppointmentID,
-		UserID:        auth.GetCurrentUser(ctx).ID,
-		Duration:      time.Duration(docDept.ApptDurationInMinutes) * time.Minute,
+		User: &livekit.UserData{
+			UserID:    user.ID,
+			FirstName: user.FirstName,
+			LastName:  user.LastName,
+		},
+		Duration: time.Duration(docDept.ApptDurationInMinutes) * time.Minute,
 	})
 
 	return &GetVCTokenResponse{Token: token, URL: s.LKClient.URL}, nil

@@ -31,6 +31,8 @@ func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInpu
 func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
 	stmt := pgxhelper.Builder.Select(
 		"u.id",
+		"u.first_name",
+		"u.last_name",
 		"array_agg(r.name)",
 		"u.created_at",
 		"u.updated_at",

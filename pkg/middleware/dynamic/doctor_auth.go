@@ -8,7 +8,7 @@ import (
 	"github.com/go-kit/kit/endpoint"
 	"github.com/ory/herodot"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
-	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/doctors"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 )
 
@@ -17,7 +17,7 @@ func AuthDoctorMiddleware(s authdoc.Service, allowRequest bool) endpoint.Middlew
 		return func(ctx context.Context, request interface{}) (response interface{}, err error) {
 			resp, err := s.AuthenticateDoctorRequest(ctx)
 			if err != nil {
-				if errors.Is(err, domain.ErrDocNotFound) {
+				if errors.Is(err, doctors.ErrDocNotFound) {
 					if allowRequest {
 						return next(ctx, request)
 					}

@@ -196,5 +196,5 @@ func decodeGetVCToken(_ context.Context, r *http.Request) (interface{}, error) {
 		return nil, herodot.ErrBadRequest.WithReason(err.Error())
 	}
 
-	return GetAppointmentInput{AppointmentID: apptId}, nil
+	return GetVCTokenInput{AppointmentID: apptId}, nil
 }
