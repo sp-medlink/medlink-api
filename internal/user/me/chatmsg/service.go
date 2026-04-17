@@ -9,7 +9,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
-	"github.com/sp-medlink/medlink-api/internal/user/models"
+	"github.com/sp-medlink/medlink-api/internal/user/repository/chats"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -21,7 +21,7 @@ type Service interface {
 }
 
 type ChatService interface {
-	GetChat(ctx context.Context, input GetChatInput) (*models.Chat, error)
+	GetChat(ctx context.Context, input GetChatInput) (*chats.Chat, error)
 }
 
 type service struct {
@@ -64,14 +64,14 @@ type GetChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-func (s *service) GetChat(ctx context.Context, input GetChatInput) (*models.Chat, error) {
+func (s *service) GetChat(ctx context.Context, input GetChatInput) (*chats.Chat, error) {
 	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
 
 	if chat.UserID != auth.GetCurrentUser(ctx).ID && chat.DoctorUserID != auth.GetCurrentUser(ctx).ID {
-		return nil, models.ErrChatNotFound
+		return nil, chats.ErrChatNotFound
 	}
 
 	return chat, nil

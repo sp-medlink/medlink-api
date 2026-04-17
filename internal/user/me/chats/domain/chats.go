@@ -4,13 +4,13 @@ import (
 	"context"
 
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/user/models"
+	"github.com/sp-medlink/medlink-api/internal/user/repository/chats"
 )
 
 type ChatsRepository interface {
 	Create(ctx context.Context, input CreateChatInput) (string, error)
-	GetOne(ctx context.Context, input GetChatInput) (*models.Chat, error)
-	GetMany(ctx context.Context, input GetManyChatsInput) ([]*models.Chat, error)
+	GetOne(ctx context.Context, input GetChatInput) (*chats.Chat, error)
+	GetMany(ctx context.Context, input GetManyChatsInput) ([]*chats.Chat, error)
 	Delete(ctx context.Context, input DeleteChatInput) error
 }
 

@@ -24,5 +24,5 @@ func SelectDoctorDepartment() squirrel.SelectBuilder {
 		"dd.updated_at",
 	).From("doctors_departments dd").
 		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations o ON o.id = d.org_id")
+		Join("organizations o ON o.id = dep.org_id")
 }

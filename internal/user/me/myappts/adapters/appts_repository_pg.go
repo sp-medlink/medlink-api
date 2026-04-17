@@ -51,30 +51,7 @@ func (r *AppointmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetA
 }
 
 func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"a.id",
-		"a.user_id",
-		"a.doctor_dept_id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"dep.id",
-		"dep.name",
-		"org.id",
-		"org.name",
-		"a.date",
-		"a.time",
-		"a.is_online",
-		"a.is_enabled",
-		"a.is_on_schedule",
-		"a.created_at",
-		"a.updated_at",
-	).From("appointments a").
-		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
-		Join("doctors doc ON doc.id = dd.doctor_id").
-		Join("users u ON u.id = doc.user_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations org ON org.id = dep.org_id")
+	stmt := selectAppointmentQuery()
 
 	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
 
@@ -91,30 +68,7 @@ func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.Get
 }
 
 func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"a.id",
-		"a.user_id",
-		"a.doctor_dept_id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"dep.id",
-		"dep.name",
-		"org.id",
-		"org.name",
-		"a.date",
-		"a.time",
-		"a.is_online",
-		"a.is_enabled",
-		"a.is_on_schedule",
-		"a.created_at",
-		"a.updated_at",
-	).From("appointments a").
-		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
-		Join("doctors doc ON doc.id = dd.doctor_id").
-		Join("users u ON u.id = doc.user_id").
-		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations org ON org.id = dep.org_id")
+	stmt := selectAppointmentQuery()
 
 	stmt = stmt.Where(squirrel.Eq{"a.user_id": input.UserID})
 
@@ -159,4 +113,31 @@ func deleteAppointment(input domain.DeleteAppointmentInput) squirrel.DeleteBuild
 	return pgxhelper.Builder.
 		Delete("appointments").
 		Where(squirrel.Eq{"id": input.AppointmentID})
+}
+
+func selectAppointmentQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
+		"a.id",
+		"a.user_id",
+		"a.doctor_dept_id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"dep.id",
+		"dep.name",
+		"org.id",
+		"org.name",
+		"a.date",
+		"a.time",
+		"a.is_online",
+		"a.is_enabled",
+		"a.is_on_schedule",
+		"a.created_at",
+		"a.updated_at",
+	).From("appointments a").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
+		Join("doctors doc ON doc.id = dd.doctor_id").
+		Join("users u ON u.id = doc.user_id").
+		Join("departments dep ON dep.id = dd.department_id").
+		Join("organizations org ON org.id = dep.org_id")
 }

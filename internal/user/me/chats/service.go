@@ -10,7 +10,8 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chats/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chats/domain"
-	"github.com/sp-medlink/medlink-api/internal/user/models"
+	"github.com/sp-medlink/medlink-api/internal/user/repository/chats"
+	"github.com/sp-medlink/medlink-api/internal/user/repository/docdepts"
 )
 
 type Service interface {
@@ -50,14 +51,14 @@ type getChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-func (s *service) getChat(ctx context.Context, input getChatInput) (*models.Chat, error) {
+func (s *service) getChat(ctx context.Context, input getChatInput) (*chats.Chat, error) {
 	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
 
 	if chat.UserID != input.UserID {
-		return nil, models.ErrChatNotFound
+		return nil, chats.ErrChatNotFound
 	}
 
 	return chat, nil
@@ -96,7 +97,7 @@ func (s *service) CreateChat(ctx context.Context, input CreateChatInput) (*Creat
 		return nil, domain.ErrInvalidChatAttempt
 	}
 	if !docDep.IsActive {
-		return nil, models.ErrDocDepNotFound
+		return nil, docdepts.ErrDocDepNotFound
 	}
 
 	chatId, err := s.chats.Create(ctx, domain.CreateChatInput{
@@ -125,7 +126,7 @@ type getManyChatsResponseWrapper struct {
 
 // swagger:model GetManyChatsResponseForUser
 type GetManyChatsResponse struct {
-	Chats []*models.Chat `json:"chats"`
+	Chats []*chats.Chat `json:"chats"`
 }
 
 func (s *service) GetManyChats(ctx context.Context) (*GetManyChatsResponse, error) {
@@ -152,7 +153,7 @@ type getChatResponseWrapper struct {
 
 // swagger:model GetChatResponseForUser
 type GetChatResponse struct {
-	Chat *models.Chat `json:"chat"`
+	Chat *chats.Chat `json:"chat"`
 }
 
 func (s *service) GetChat(ctx context.Context, input GetChatInput) (*GetChatResponse, error) {

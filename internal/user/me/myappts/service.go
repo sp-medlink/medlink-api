@@ -11,7 +11,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myappts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myappts/domain"
-	"github.com/sp-medlink/medlink-api/internal/user/models"
+	"github.com/sp-medlink/medlink-api/internal/user/repository/docdepts"
 	"github.com/sp-medlink/medlink-api/pkg/livekit"
 )
 
@@ -110,7 +110,7 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 		return nil, domain.ErrInvalidApptAttempt
 	}
 	if !docDep.IsActive || !docDep.IsEnabled {
-		return nil, models.ErrDocDepNotFound
+		return nil, docdepts.ErrDocDepNotFound
 	}
 
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{

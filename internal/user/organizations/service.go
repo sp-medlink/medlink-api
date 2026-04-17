@@ -4,9 +4,9 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/user/models"
 	"github.com/sp-medlink/medlink-api/internal/user/organizations/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/organizations/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/repository/organizations"
 )
 
 type Service interface {
@@ -49,7 +49,7 @@ type getOrganizationResponseWrapper struct {
 
 // swagger:model GetOrganizationResponseForUser
 type GetOrganizationResponse struct {
-	Organization *models.Organization `json:"organization"`
+	Organization *organizations.Organization `json:"organization"`
 }
 
 func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInput) (*GetOrganizationResponse, error) {
@@ -59,7 +59,7 @@ func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInpu
 	}
 
 	if !org.IsActive {
-		return nil, models.ErrOrgNotFound
+		return nil, organizations.ErrOrgNotFound
 	}
 
 	return &GetOrganizationResponse{Organization: org}, nil
@@ -73,7 +73,7 @@ type getManyOrganizationsResponseWrapper struct {
 
 // swagger:model GetManyOrganizationsResponseForUser
 type GetManyOrganizationsResponse struct {
-	Organizations []*models.Organization `json:"organizations"`
+	Organizations []*organizations.Organization `json:"organizations"`
 }
 
 func (s *service) GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error) {

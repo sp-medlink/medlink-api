@@ -50,14 +50,7 @@ func (r *ChatMessagesRepositoryPg) GetOne(ctx context.Context, input domain.GetC
 }
 
 func selectChatMessage(input domain.GetChatMessageInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"cm.id",
-		"cm.chat_id",
-		"cm.sender_id",
-		"cm.text_content",
-		"cm.created_at",
-		"cm.updated_at",
-	).From("chat_messages cm")
+	stmt := selectChatMessageQuery()
 
 	stmt = stmt.Where(squirrel.Eq{"cm.id": input.ChatMessageID})
 
@@ -74,14 +67,7 @@ func (r *ChatMessagesRepositoryPg) GetMany(ctx context.Context, input domain.Get
 }
 
 func selectManyChatMessages(input domain.GetManyChatMessagesInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"cm.id",
-		"cm.chat_id",
-		"cm.sender_id",
-		"cm.text_content",
-		"cm.created_at",
-		"cm.updated_at",
-	).From("chat_messages cm")
+	stmt := selectChatMessageQuery()
 
 	stmt = stmt.Where(squirrel.Eq{"cm.chat_id": input.ChatID})
 
@@ -114,4 +100,15 @@ func deleteChatMessage(input domain.DeleteChatMessageInput) squirrel.DeleteBuild
 	return pgxhelper.Builder.
 		Delete("chat_messages").
 		Where(squirrel.Eq{"id": input.ChatMessageID})
+}
+
+func selectChatMessageQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
+		"cm.id",
+		"cm.chat_id",
+		"cm.sender_id",
+		"cm.text_content",
+		"cm.created_at",
+		"cm.updated_at",
+	).From("chat_messages cm")
 }
