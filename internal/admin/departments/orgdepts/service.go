@@ -6,7 +6,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts/domain"
-	"github.com/sp-medlink/medlink-api/internal/admin/models"
+	"github.com/sp-medlink/medlink-api/internal/admin/repository/departments"
+	"github.com/sp-medlink/medlink-api/internal/admin/repository/organizations"
 )
 
 type Service interface {
@@ -43,7 +44,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*organizations.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
@@ -57,14 +58,14 @@ type getDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*departments.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
-		return nil, models.ErrDepNotFound
+		return nil, departments.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -83,7 +84,7 @@ type getDepartmentResponseWrapper struct {
 
 // swagger:model GetDepartmentResponseForAdmin
 type GetDepartmentResponse struct {
-	Department *models.Department `json:"department"`
+	Department *departments.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
@@ -115,7 +116,7 @@ type getManyDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDepartmentsResponseForAdmin
 type GetManyDepartmentsResponse struct {
-	Departments []*models.Department `json:"departments"`
+	Departments []*departments.Department `json:"departments"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {

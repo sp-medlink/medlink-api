@@ -5,8 +5,8 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/users"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -20,8 +20,8 @@ func NewUsersRepositoryPg(pg *pgxpool.Pool) *UsersRepositoryPg {
 	return &UsersRepositoryPg{pg: pg}
 }
 
-func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInput) (*models.User, error) {
-	user, err := pgxhelper.NewRL[models.User](models.ErrUserNotFound).GetOne(ctx, r.pg, selectUser(input))
+func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInput) (*users.User, error) {
+	user, err := pgxhelper.NewRL[users.User](users.ErrUserNotFound).GetOne(ctx, r.pg, selectUser(input))
 	if err != nil {
 		return nil, err
 	}
@@ -30,20 +30,7 @@ func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInpu
 }
 
 func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"u.iin",
-		"u.phone_number",
-		"u.email",
-		"u.birth_date",
-		"u.gender",
-		"u.address",
-		"u.created_at",
-		"u.updated_at",
-	).From("users u")
+	stmt := users.SelectUser()
 
 	stmt = pgxhelper.SelectWhereEq(stmt, "u.id", input.UserID)
 

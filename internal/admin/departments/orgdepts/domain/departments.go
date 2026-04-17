@@ -3,12 +3,12 @@ package domain
 import (
 	"context"
 
-	"github.com/sp-medlink/medlink-api/internal/admin/models"
+	"github.com/sp-medlink/medlink-api/internal/admin/repository/departments"
 )
 
 type DepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDepartmentInput) (*models.Department, error)
-	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*models.Department, error)
+	GetOne(ctx context.Context, input GetDepartmentInput) (*departments.Department, error)
+	GetMany(ctx context.Context, input GetManyDepartmentsInput) ([]*departments.Department, error)
 }
 
 type CreateDepartmentInput struct {

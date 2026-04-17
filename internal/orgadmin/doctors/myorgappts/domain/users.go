@@ -3,11 +3,11 @@ package domain
 import (
 	"context"
 
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/users"
 )
 
 type UsersRepository interface {
-	GetOne(ctx context.Context, input GetUserInput) (*models.User, error)
+	GetOne(ctx context.Context, input GetUserInput) (*users.User, error)
 }
 
 type GetUserInput struct {

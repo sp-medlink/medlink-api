@@ -11,7 +11,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
-	"github.com/sp-medlink/medlink-api/internal/doctor/models"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/docdepts"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -59,14 +59,14 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*models.DoctorDepartment, error) {
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*docdepts.DoctorDepartment, error) {
 	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if docDep.DoctorID != authdoc.GetCurrentDoctorID(ctx) {
-		return nil, models.ErrDocDepNotFound
+		return nil, docdepts.ErrDocDepNotFound
 	}
 
 	return docDep, nil
@@ -141,7 +141,7 @@ type getDoctorDepartmentResponseWrapper struct {
 
 // swagger:model GetDoctorDepartmentResponseForDoctor
 type GetDoctorDepartmentResponse struct {
-	DoctorDepartment *models.DoctorDepartment `json:"doctor_department"`
+	DoctorDepartment *docdepts.DoctorDepartment `json:"doctor_department"`
 }
 
 func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error) {
@@ -161,7 +161,7 @@ type getManyDoctorDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDoctorDepartmentsResponseForDoctor
 type GetManyDoctorDepartmentsResponse struct {
-	DoctorsDepartments []*models.DoctorDepartment `json:"doctors_departments"`
+	DoctorsDepartments []*docdepts.DoctorDepartment `json:"doctors_departments"`
 }
 
 func (s *service) GetManyDoctorDepartments(ctx context.Context) (*GetManyDoctorDepartmentsResponse, error) {

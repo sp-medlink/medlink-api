@@ -47,30 +47,9 @@ func (r *ChatsRepositoryPg) GetOne(ctx context.Context, input domain.GetChatInpu
 }
 
 func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"c.id",
-		"c.user_id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"c.doctor_dept_id",
-		"MAX(cm.created_at)",
-		"c.created_at",
-		"c.updated_at",
-	).From("chats c").
-		Join("users u ON u.id = c.user_id").
-		LeftJoin("chat_messages cm ON cm.chat_id = c.id")
+	stmt := selectChatQuery()
 
-	stmt = stmt.Where(squirrel.Eq{"c.id": input.ChatID}).GroupBy(
-		"c.id",
-		"c.user_id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"c.doctor_dept_id",
-		"c.created_at",
-		"c.updated_at",
-	)
+	stmt = stmt.Where(squirrel.Eq{"c.id": input.ChatID})
 
 	return stmt
 }
@@ -85,30 +64,9 @@ func (r *ChatsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyCha
 }
 
 func selectManyChats(input domain.GetManyChatsInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"c.id",
-		"c.user_id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"c.doctor_dept_id",
-		"MAX(cm.created_at)",
-		"c.created_at",
-		"c.updated_at",
-	).From("chats c").
-		Join("users u ON u.id = c.user_id").
-		LeftJoin("chat_messages cm ON cm.chat_id = c.id")
+	stmt := selectChatQuery()
 
-	stmt = stmt.Where(squirrel.Eq{"c.doctor_dept_id": input.DoctorDepartmentID}).GroupBy(
-		"c.id",
-		"c.user_id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"c.doctor_dept_id",
-		"c.created_at",
-		"c.updated_at",
-	)
+	stmt = stmt.Where(squirrel.Eq{"c.doctor_dept_id": input.DoctorDepartmentID})
 
 	if input.OrderBy != "" {
 		stmt = stmt.OrderBy(input.OrderBy)
@@ -125,4 +83,30 @@ func deleteChat(input domain.DeleteChatInput) squirrel.DeleteBuilder {
 	return pgxhelper.Builder.
 		Delete("chats").
 		Where(squirrel.Eq{"id": input.ChatID})
+}
+
+func selectChatQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
+		"c.id",
+		"c.user_id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"c.doctor_dept_id",
+		"MAX(cm.created_at)",
+		"c.created_at",
+		"c.updated_at",
+	).From("chats c").
+		Join("users u ON u.id = c.user_id").
+		LeftJoin("chat_messages cm ON cm.chat_id = c.id").
+		GroupBy(
+			"c.id",
+			"c.user_id",
+			"u.avatar_path",
+			"u.first_name",
+			"u.last_name",
+			"c.doctor_dept_id",
+			"c.created_at",
+			"c.updated_at",
+		)
 }

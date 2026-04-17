@@ -5,12 +5,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/doctor/models"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/doctors"
 )
 
 type DoctorsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateDoctorInput) error
-	GetOne(ctx context.Context, input GetDoctorInput) (*models.Doctor, error)
+	GetOne(ctx context.Context, input GetDoctorInput) (*doctors.Doctor, error)
 	Update(ctx context.Context, input UpdateDoctorInput) error
 	Delete(ctx context.Context, tx pgx.Tx, input DeleteDoctorInput) error
 }

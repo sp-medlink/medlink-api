@@ -5,8 +5,8 @@ import (
 
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -33,8 +33,8 @@ func createOrgAdmin(input domain.CreateOrgAdminInput) squirrel.InsertBuilder {
 		})
 }
 
-func (r *OrgAdminsRepositoryPg) GetOne(ctx context.Context, input domain.GetOrgAdminInput) (*models.OrgAdmin, error) {
-	org, err := pgxhelper.NewRL[models.OrgAdmin](models.ErrOrgAdminNotFound).GetOne(ctx, r.pg, selectOrgAdmin(input))
+func (r *OrgAdminsRepositoryPg) GetOne(ctx context.Context, input domain.GetOrgAdminInput) (*orgadmins.OrgAdmin, error) {
+	org, err := pgxhelper.NewRL[orgadmins.OrgAdmin](orgadmins.ErrOrgAdminNotFound).GetOne(ctx, r.pg, selectOrgAdmin(input))
 	if err != nil {
 		return nil, err
 	}
@@ -43,16 +43,7 @@ func (r *OrgAdminsRepositoryPg) GetOne(ctx context.Context, input domain.GetOrgA
 }
 
 func selectOrgAdmin(input domain.GetOrgAdminInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"oa.org_id",
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"oa.created_at",
-		"oa.updated_at",
-	).From("orgs_admins oa").
-		Join("users u ON u.id = oa.admin_id")
+	stmt := orgadmins.SelectOrgAdmin()
 
 	stmt = stmt.Where(squirrel.And{
 		squirrel.Eq{"oa.org_id": input.OrganizationID},
@@ -62,8 +53,8 @@ func selectOrgAdmin(input domain.GetOrgAdminInput) squirrel.SelectBuilder {
 	return stmt
 }
 
-func (r *OrgAdminsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyOrgAdminsInput) ([]*models.OrgAdmin, error) {
-	orgs, err := pgxhelper.NewRL[models.OrgAdmin](models.ErrOrgAdminNotFound).GetMany(ctx, r.pg, selectManyOrgAdmins(input))
+func (r *OrgAdminsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyOrgAdminsInput) ([]*orgadmins.OrgAdmin, error) {
+	orgs, err := pgxhelper.NewRL[orgadmins.OrgAdmin](orgadmins.ErrOrgAdminNotFound).GetMany(ctx, r.pg, selectManyOrgAdmins(input))
 	if err != nil {
 		return nil, err
 	}
@@ -72,16 +63,7 @@ func (r *OrgAdminsRepositoryPg) GetMany(ctx context.Context, input domain.GetMan
 }
 
 func selectManyOrgAdmins(input domain.GetManyOrgAdminsInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"oa.org_id",
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"oa.created_at",
-		"oa.updated_at",
-	).From("orgs_admins oa").
-		Join("users u ON u.id = oa.admin_id")
+	stmt := orgadmins.SelectOrgAdmin()
 
 	stmt = stmt.Where(squirrel.Eq{"oa.org_id": input.OrganizationID})
 

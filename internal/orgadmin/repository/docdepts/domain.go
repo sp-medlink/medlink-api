@@ -1,4 +1,4 @@
-package models
+package docdepts
 
 import (
 	"time"
@@ -6,10 +6,15 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:model DoctorDepartmentInfoForDoctor
+// swagger:model DoctorDepartmentInfoForOrgAdmin
 type DoctorDepartment struct {
-	ID                    string    `json:"id"`
-	DoctorID              string    `json:"doctor_id"`
+	DoctorDepartmentID    string    `json:"doctor_department_id"`
+	UserID                string    `json:"user_id"`
+	AvatarPath            string    `json:"avatar_path"`
+	FirstName             string    `json:"first_name"`
+	LastName              string    `json:"last_name"`
+	Education             string    `json:"education"`
+	Experience            string    `json:"experience"`
 	DepartmentID          string    `json:"department_id"`
 	DepartmentName        string    `json:"department_name"`
 	OrganizationID        string    `json:"organization_id"`

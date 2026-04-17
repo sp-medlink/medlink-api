@@ -5,12 +5,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/docdepts"
 )
 
 type DoctorDepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*models.DoctorDepartment, error)
-	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*models.DoctorDepartment, error)
+	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*docdepts.DoctorDepartment, error)
+	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*docdepts.DoctorDepartment, error)
 	Delete(ctx context.Context, input DeleteDoctorDepartmentInput) error
 	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetDoctorDepartmentActiveStatusInput) error
 }

@@ -8,7 +8,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs/adapters"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs/domain"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/departments"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/docdepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -55,7 +56,7 @@ type getDepartmentInput struct {
 	DepartmentID string `json:"department_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*departments.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
@@ -70,7 +71,7 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	}
 
 	if !myDocDep.IsDeptAdmin || !myDocDep.IsActive {
-		return nil, models.ErrIsNotDeptAdmin
+		return nil, docdepts.ErrIsNotDeptAdmin
 	}
 
 	return dep, nil
@@ -81,14 +82,14 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*models.DoctorDepartment, error) {
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*docdepts.DoctorDepartment, error) {
 	doc, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if doc.DepartmentID != input.DepartmentID {
-		return nil, models.ErrDocDepNotFound
+		return nil, docdepts.ErrDocDepNotFound
 	}
 
 	return doc, nil
@@ -107,7 +108,7 @@ type getDoctorResponseWrapper struct {
 
 // swagger:model GetDoctorDepartmentResponseForDeptAdmin
 type GetDoctorDepartmentResponse struct {
-	DoctorDepartment *models.DoctorDepartment `json:"doctor_department"`
+	DoctorDepartment *docdepts.DoctorDepartment `json:"doctor_department"`
 }
 
 func (s *service) GetDoctorDepartment(ctx context.Context, input GetDoctorDepartmentInput) (*GetDoctorDepartmentResponse, error) {
@@ -139,7 +140,7 @@ type getManyDoctorsResponseWrapper struct {
 
 // swagger:model GetManyDoctorDepartmentsResponseForDeptAdmin
 type GetManyDoctorDepartmentsResponse struct {
-	DoctorDepartments []*models.DoctorDepartment `json:"doctor_departments"`
+	DoctorDepartments []*docdepts.DoctorDepartment `json:"doctor_departments"`
 }
 
 func (s *service) GetManyDoctorDepartments(ctx context.Context, input GetManyDoctorDepartmentsInput) (*GetManyDoctorDepartmentsResponse, error) {

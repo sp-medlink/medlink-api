@@ -1,4 +1,4 @@
-package models
+package orgadmins
 
 import (
 	"time"

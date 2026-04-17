@@ -42,16 +42,7 @@ func (r *UserRolesRepositoryPg) GetOne(ctx context.Context, input domain.GetUser
 }
 
 func selectUserRole(input domain.GetUserRoleInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"ur.role_id",
-		"ur.created_at",
-		"ur.updated_at",
-	).From("users_roles ur").
-		Join("users u ON u.id = ur.user_id")
+	stmt := selectUserRoleQuery()
 
 	stmt = stmt.Where(squirrel.And{
 		squirrel.Eq{"ur.user_id": input.UserID},
@@ -71,16 +62,7 @@ func (r *UserRolesRepositoryPg) GetMany(ctx context.Context, input domain.GetMan
 }
 
 func selectManyUserRoles(input domain.GetManyUserRolesInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"ur.role_id",
-		"ur.created_at",
-		"ur.updated_at",
-	).From("users_roles ur").
-		Join("users u ON u.id = ur.user_id")
+	stmt := selectUserRoleQuery()
 
 	stmt = pgxhelper.SelectWhereEq(stmt, "ur.role_id", input.RoleID)
 
@@ -98,4 +80,17 @@ func deleteUserRole(input domain.DeleteUserRoleInput) squirrel.DeleteBuilder {
 			squirrel.Eq{"user_id": input.UserID},
 			squirrel.Eq{"role_id": input.RoleID},
 		})
+}
+
+func selectUserRoleQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
+		"u.id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"ur.role_id",
+		"ur.created_at",
+		"ur.updated_at",
+	).From("users_roles ur").
+		Join("users u ON u.id = ur.user_id")
 }

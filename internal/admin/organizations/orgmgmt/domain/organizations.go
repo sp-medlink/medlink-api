@@ -3,12 +3,12 @@ package domain
 import (
 	"context"
 
-	"github.com/sp-medlink/medlink-api/internal/admin/models"
+	"github.com/sp-medlink/medlink-api/internal/admin/repository/organizations"
 )
 
 type OrganizationsRepository interface {
-	GetOne(ctx context.Context, input GetOrganizationInput) (*models.Organization, error)
-	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*models.Organization, error)
+	GetOne(ctx context.Context, input GetOrganizationInput) (*organizations.Organization, error)
+	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*organizations.Organization, error)
 	Delete(ctx context.Context, input DeleteOrganizationInput) error
 }
 

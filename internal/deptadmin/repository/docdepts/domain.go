@@ -1,4 +1,4 @@
-package models
+package docdepts
 
 import (
 	"time"
@@ -6,10 +6,9 @@ import (
 	"github.com/ory/herodot"
 )
 
-// swagger:model DoctorDepartmentInfoForOrgAdmin
+// swagger:model DoctorDepartmentInfoForDeptAdmin
 type DoctorDepartment struct {
 	DoctorDepartmentID    string    `json:"doctor_department_id"`
-	UserID                string    `json:"user_id"`
 	AvatarPath            string    `json:"avatar_path"`
 	FirstName             string    `json:"first_name"`
 	LastName              string    `json:"last_name"`
@@ -32,4 +31,5 @@ type DoctorDepartment struct {
 
 var (
 	ErrDocDepNotFound = herodot.ErrNotFound.WithReason("DATABASE: DoctorDepartment not found")
+	ErrIsNotDeptAdmin = herodot.ErrForbidden.WithReason("DEPT-ADMIN: Doctor is not an active department admin")
 )

@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/organizations"
 )
 
 type OrganizationsRepository interface {
-	GetOne(ctx context.Context, input GetOrganizationInput) (*models.Organization, error)
+	GetOne(ctx context.Context, input GetOrganizationInput) (*organizations.Organization, error)
 }
 
 type GetOrganizationInput struct {

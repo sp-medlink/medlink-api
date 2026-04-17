@@ -5,11 +5,11 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/departments"
 )
 
 type DepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDepartmentInput) (*models.Department, error)
+	GetOne(ctx context.Context, input GetDepartmentInput) (*departments.Department, error)
 	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetDepartmentActiveStatusInput) error
 	Update(ctx context.Context, input UpdateDepartmentInput) error
 }

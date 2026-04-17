@@ -29,7 +29,43 @@ func (r *AppointmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetA
 }
 
 func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
+	stmt := selectAppointmentQuery()
+
+	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
+
+	return stmt
+}
+
+func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyAppointmentsInput) ([]*domain.Appointment, error) {
+	orgs, err := pgxhelper.NewRL[domain.Appointment](domain.ErrApptNotFound).GetMany(ctx, r.pg, selectManyAppointments(input))
+	if err != nil {
+		return nil, err
+	}
+
+	return orgs, nil
+}
+
+func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
+	stmt := selectAppointmentQuery()
+
+	stmt = stmt.Where(squirrel.Eq{"a.doctor_dept_id": input.DoctorDepartmentID})
+
+	if input.DateFrom != "" {
+		stmt = stmt.Where(squirrel.GtOrEq{"a.date": input.DateFrom})
+	}
+	if input.DateTo != "" {
+		stmt = stmt.Where(squirrel.LtOrEq{"a.date": input.DateTo})
+	}
+
+	if input.OrderBy != "" {
+		stmt = stmt.OrderBy(input.OrderBy)
+	}
+
+	return stmt
+}
+
+func selectAppointmentQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
 		"a.id",
 		"a.user_id",
 		"u.avatar_path AS patient_avatar_path",
@@ -57,61 +93,4 @@ func selectAppointment(input domain.GetAppointmentInput) squirrel.SelectBuilder 
 		Join("users du ON du.id = doc.user_id").
 		Join("departments dep ON dep.id = dd.department_id").
 		Join("organizations org ON org.id = dep.org_id")
-
-	stmt = stmt.Where(squirrel.Eq{"a.id": input.AppointmentID})
-
-	return stmt
-}
-
-func (r *AppointmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyAppointmentsInput) ([]*domain.Appointment, error) {
-	orgs, err := pgxhelper.NewRL[domain.Appointment](domain.ErrApptNotFound).GetMany(ctx, r.pg, selectManyAppointments(input))
-	if err != nil {
-		return nil, err
-	}
-
-	return orgs, nil
-}
-
-func selectManyAppointments(input domain.GetManyAppointmentsInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"a.id",
-		"a.user_id",
-		"u.avatar_path AS patient_avatar_path",
-		"u.first_name AS patient_first_name",
-		"u.last_name AS patient_last_name",
-		"a.doctor_dept_id",
-		"du.avatar_path AS doctor_avatar_path",
-		"du.first_name AS doctor_first_name",
-		"du.last_name AS doctor_last_name",
-		"dep.id",
-		"dep.name",
-		"org.id",
-		"org.name",
-		"a.date",
-		"a.time",
-		"a.is_online",
-		"a.is_enabled",
-		"a.is_on_schedule",
-		"a.created_at",
-		"a.updated_at",
-	).From("appointments a").
-		Join("users u ON u.id = a.user_id").
-		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
-		Join("doctors doc ON doc.id = dd.doctor_id").
-		Join("users du ON du.id = doc.user_id")
-
-	stmt = stmt.Where(squirrel.Eq{"a.doctor_dept_id": input.DoctorDepartmentID})
-
-	if input.DateFrom != "" {
-		stmt = stmt.Where(squirrel.GtOrEq{"a.date": input.DateFrom})
-	}
-	if input.DateTo != "" {
-		stmt = stmt.Where(squirrel.LtOrEq{"a.date": input.DateTo})
-	}
-
-	if input.OrderBy != "" {
-		stmt = stmt.OrderBy(input.OrderBy)
-	}
-
-	return stmt
 }

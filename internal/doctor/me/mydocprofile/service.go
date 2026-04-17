@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile/domain"
-	"github.com/sp-medlink/medlink-api/internal/doctor/models"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/doctors"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -101,7 +101,7 @@ type getProfileResponseWrapper struct {
 
 // swagger:model GetProfileResponseForDoctor
 type GetProfileResponse struct {
-	Doctor *models.Doctor `json:"doctor"`
+	Doctor *doctors.Doctor `json:"doctor"`
 }
 
 func (s *service) GetProfile(ctx context.Context) (*GetProfileResponse, error) {

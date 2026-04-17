@@ -5,13 +5,13 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/organizations"
 )
 
 type OrganizationsRepository interface {
 	Create(ctx context.Context, tx pgx.Tx, input CreateOrganizationInput) (string, error)
-	GetOne(ctx context.Context, input GetOrganizationInput) (*models.Organization, error)
-	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*models.Organization, error)
+	GetOne(ctx context.Context, input GetOrganizationInput) (*organizations.Organization, error)
+	GetMany(ctx context.Context, input GetManyOrganizationsInput) ([]*organizations.Organization, error)
 	Update(ctx context.Context, input UpdateOrganizationInput) error
 	Delete(ctx context.Context, input DeleteOrganizationInput) error
 	SetActiveStatus(ctx context.Context, tx pgx.Tx, input SetOrganizationActiveStatusInput) error

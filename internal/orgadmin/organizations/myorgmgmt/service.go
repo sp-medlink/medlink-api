@@ -8,9 +8,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/organizations"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -63,7 +64,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*organizations.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
@@ -71,8 +72,8 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 
 	_, err = s.orgsAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
-		if errors.Is(err, models.ErrOrgAdminNotFound) {
-			return nil, models.ErrOrgNotFound
+		if errors.Is(err, orgadmins.ErrOrgAdminNotFound) {
+			return nil, organizations.ErrOrgNotFound
 		}
 		return nil, err
 	}
@@ -162,7 +163,7 @@ type getOrganizationResponseWrapper struct {
 
 // swagger:model GetOrganizationResponseForOrgAdmin
 type GetOrganizationResponse struct {
-	Organization *models.Organization `json:"organization"`
+	Organization *organizations.Organization `json:"organization"`
 }
 
 func (s *service) GetOrganization(ctx context.Context, input GetOrganizationInput) (*GetOrganizationResponse, error) {
@@ -182,7 +183,7 @@ type getManyOrganizationsResponseWrapper struct {
 
 // swagger:model GetManyOrganizationsResponseForOrgAdmin
 type GetManyOrganizationsResponse struct {
-	Organizations []*models.Organization `json:"organizations"`
+	Organizations []*organizations.Organization `json:"organizations"`
 }
 
 func (s *service) GetManyOrganizations(ctx context.Context) (*GetManyOrganizationsResponse, error) {

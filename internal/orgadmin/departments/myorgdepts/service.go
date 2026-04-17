@@ -10,7 +10,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts/domain"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/departments"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/organizations"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -63,7 +65,7 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*organizations.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
@@ -74,8 +76,8 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 		AdminID:        auth.GetCurrentUser(ctx).ID,
 	})
 	if err != nil {
-		if errors.Is(err, models.ErrOrgAdminNotFound) {
-			return nil, models.ErrOrgNotFound
+		if errors.Is(err, orgadmins.ErrOrgAdminNotFound) {
+			return nil, organizations.ErrOrgNotFound
 		}
 		return nil, err
 	}
@@ -88,14 +90,14 @@ type getDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*departments.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
-		return nil, models.ErrDepNotFound
+		return nil, departments.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -173,7 +175,7 @@ type getDepartmentResponseWrapper struct {
 
 // swagger:model GetDepartmentResponseForOrgAdmin
 type GetDepartmentResponse struct {
-	Department *models.Department `json:"department"`
+	Department *departments.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
@@ -205,7 +207,7 @@ type getManyDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDepartmentsResponseForOrgAdmin
 type GetManyDepartmentsResponse struct {
-	Departments []*models.Department `json:"departments"`
+	Departments []*departments.Department `json:"departments"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {

@@ -55,17 +55,7 @@ func (r *ScheduleRepositoryPg) GetOne(ctx context.Context, input domain.GetSched
 }
 
 func selectDoctorSchedule(input domain.GetScheduleInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"ds.id",
-		"ds.doctor_dept_id",
-		"ds.weekday",
-		"ds.start_time",
-		"ds.end_time",
-		"ds.is_enabled",
-		"ds.is_active",
-		"ds.created_at",
-		"ds.updated_at",
-	).From("doctors_schedule ds")
+	stmt := selectScheduleQuery()
 
 	stmt = stmt.Where(squirrel.Eq{"ds.id": input.ScheduleID})
 
@@ -82,17 +72,7 @@ func (r *ScheduleRepositoryPg) GetMany(ctx context.Context, input domain.GetMany
 }
 
 func selectManyDoctorsSchedule(input domain.GetManyScheduleInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"ds.id",
-		"ds.doctor_dept_id",
-		"ds.weekday",
-		"ds.start_time",
-		"ds.end_time",
-		"ds.is_enabled",
-		"ds.is_active",
-		"ds.created_at",
-		"ds.updated_at",
-	).From("doctors_schedule ds")
+	stmt := selectScheduleQuery()
 
 	stmt = stmt.Where(squirrel.Eq{"ds.doctor_dept_id": input.DoctorDepartmentID})
 
@@ -146,4 +126,18 @@ func setScheduleStatus(input domain.SetScheduleActiveStatusInput) squirrel.Updat
 			"updated_at": time.Now(),
 		}).
 		Where(squirrel.Eq{"id": input.ScheduleID})
+}
+
+func selectScheduleQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
+		"ds.id",
+		"ds.doctor_dept_id",
+		"ds.weekday",
+		"ds.start_time",
+		"ds.end_time",
+		"ds.is_enabled",
+		"ds.is_active",
+		"ds.created_at",
+		"ds.updated_at",
+	).From("doctors_schedule ds")
 }

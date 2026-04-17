@@ -3,11 +3,11 @@ package domain
 import (
 	"context"
 
-	"github.com/sp-medlink/medlink-api/internal/doctor/models"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/docdepts"
 )
 
 type DoctorDepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*models.DoctorDepartment, error)
+	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*docdepts.DoctorDepartment, error)
 }
 
 type GetDoctorDepartmentInput struct {

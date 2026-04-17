@@ -4,12 +4,12 @@ import (
 	"context"
 
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/docdepts"
 )
 
 type DoctorDepartmentsRepository interface {
-	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*models.DoctorDepartment, error)
-	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*models.DoctorDepartment, error)
+	GetOne(ctx context.Context, input GetDoctorDepartmentInput) (*docdepts.DoctorDepartment, error)
+	GetMany(ctx context.Context, input GetManyDoctorDepartmentsInput) ([]*docdepts.DoctorDepartment, error)
 	SetAdminStatus(ctx context.Context, input SetDoctorDepartmentAdminStatusInput) error
 }
 

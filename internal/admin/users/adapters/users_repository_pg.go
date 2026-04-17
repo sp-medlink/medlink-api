@@ -30,37 +30,7 @@ func (r *UsersRepositoryPg) GetOne(ctx context.Context, input domain.GetUserInpu
 }
 
 func selectUser(input domain.GetUserInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"u.iin",
-		"u.phone_number",
-		"u.email",
-		"u.birth_date",
-		"u.gender",
-		"u.address",
-		"array_agg(r.name)",
-		"u.created_at",
-		"u.updated_at",
-	).From("users u").
-		Join("users_roles ur ON u.id = ur.user_id").
-		Join("roles r ON ur.role_id = r.id").
-		GroupBy(
-			"u.id",
-			"u.avatar_path",
-			"u.first_name",
-			"u.last_name",
-			"u.iin",
-			"u.phone_number",
-			"u.email",
-			"u.birth_date",
-			"u.gender",
-			"u.address",
-			"u.created_at",
-			"u.updated_at",
-		)
+	stmt := selectUserQuery()
 
 	stmt = pgxhelper.SelectWhereEq(stmt, "u.id", input.UserID)
 
@@ -77,37 +47,7 @@ func (r *UsersRepositoryPg) GetMany(ctx context.Context, input domain.GetManyUse
 }
 
 func selectManyUsers(input domain.GetManyUsersInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"u.id",
-		"u.avatar_path",
-		"u.first_name",
-		"u.last_name",
-		"u.iin",
-		"u.phone_number",
-		"u.email",
-		"u.birth_date",
-		"u.gender",
-		"u.address",
-		"array_agg(r.name)",
-		"u.created_at",
-		"u.updated_at",
-	).From("users u").
-		Join("users_roles ur ON u.id = ur.user_id").
-		Join("roles r ON ur.role_id = r.id").
-		GroupBy(
-			"u.id",
-			"u.avatar_path",
-			"u.first_name",
-			"u.last_name",
-			"u.iin",
-			"u.phone_number",
-			"u.email",
-			"u.birth_date",
-			"u.gender",
-			"u.address",
-			"u.created_at",
-			"u.updated_at",
-		)
+	stmt := selectUserQuery()
 
 	stmt = stmt.Where(squirrel.NotEq{"u.id": input.UserID})
 
@@ -127,4 +67,38 @@ func deleteUser(input domain.DeleteUserInput) squirrel.DeleteBuilder {
 	return pgxhelper.Builder.
 		Delete("users").
 		Where(squirrel.Eq{"id": input.UserID})
+}
+
+func selectUserQuery() squirrel.SelectBuilder {
+	return pgxhelper.Builder.Select(
+		"u.id",
+		"u.avatar_path",
+		"u.first_name",
+		"u.last_name",
+		"u.iin",
+		"u.phone_number",
+		"u.email",
+		"u.birth_date",
+		"u.gender",
+		"u.address",
+		"array_agg(r.name)",
+		"u.created_at",
+		"u.updated_at",
+	).From("users u").
+		Join("users_roles ur ON u.id = ur.user_id").
+		Join("roles r ON ur.role_id = r.id").
+		GroupBy(
+			"u.id",
+			"u.avatar_path",
+			"u.first_name",
+			"u.last_name",
+			"u.iin",
+			"u.phone_number",
+			"u.email",
+			"u.birth_date",
+			"u.gender",
+			"u.address",
+			"u.created_at",
+			"u.updated_at",
+		)
 }

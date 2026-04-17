@@ -4,13 +4,13 @@ import (
 	"context"
 
 	"github.com/ory/herodot"
-	"github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
 )
 
 type OrgAdminsRepository interface {
 	Create(ctx context.Context, input CreateOrgAdminInput) error
-	GetOne(ctx context.Context, input GetOrgAdminInput) (*models.OrgAdmin, error)
-	GetMany(ctx context.Context, input GetManyOrgAdminsInput) ([]*models.OrgAdmin, error)
+	GetOne(ctx context.Context, input GetOrgAdminInput) (*orgadmins.OrgAdmin, error)
+	GetMany(ctx context.Context, input GetManyOrgAdminsInput) ([]*orgadmins.OrgAdmin, error)
 	Delete(ctx context.Context, input DeleteOrgAdminInput) error
 }
 

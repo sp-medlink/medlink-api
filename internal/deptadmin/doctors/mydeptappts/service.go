@@ -6,7 +6,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts/domain"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/departments"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/docdepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 )
 
@@ -48,7 +49,7 @@ type getDepartmentInput struct {
 	DepartmentID string `json:"department_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*departments.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
@@ -63,7 +64,7 @@ func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (
 	}
 
 	if !myDocDep.IsDeptAdmin || !myDocDep.IsActive {
-		return nil, models.ErrIsNotDeptAdmin
+		return nil, docdepts.ErrIsNotDeptAdmin
 	}
 
 	return dep, nil
@@ -74,14 +75,14 @@ type getDoctorDepartmentInput struct {
 	DoctorDepartmentID string `json:"doctor_department_id"`
 }
 
-func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*models.DoctorDepartment, error) {
+func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepartmentInput) (*docdepts.DoctorDepartment, error) {
 	doc, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if doc.DepartmentID != input.DepartmentID {
-		return nil, models.ErrDocDepNotFound
+		return nil, docdepts.ErrDocDepNotFound
 	}
 
 	return doc, nil

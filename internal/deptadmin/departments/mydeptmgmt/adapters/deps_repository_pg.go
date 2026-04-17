@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt/domain"
-	"github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/repository/departments"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -46,8 +46,8 @@ func createDepartment(input domain.CreateDepartmentInput) squirrel.InsertBuilder
 		}).Suffix("RETURNING id")
 }
 
-func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*models.Department, error) {
-	dep, err := pgxhelper.NewRL[models.Department](models.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
+func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDepartmentInput) (*departments.Department, error) {
+	dep, err := pgxhelper.NewRL[departments.Department](departments.ErrDepNotFound).GetOne(ctx, r.pg, selectDepartment(input))
 	if err != nil {
 		return nil, err
 	}
@@ -56,26 +56,15 @@ func (r *DepartmentsRepositoryPg) GetOne(ctx context.Context, input domain.GetDe
 }
 
 func selectDepartment(input domain.GetDepartmentInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"d.id",
-		"o.id",
-		"o.name",
-		"d.name",
-		"d.code",
-		"d.is_enabled",
-		"d.is_active",
-		"d.created_at",
-		"d.updated_at",
-	).From("departments d").
-		Join("organizations o ON o.id = d.org_id")
+	stmt := departments.SelectDepartment()
 
 	stmt = stmt.Where(squirrel.Eq{"d.id": input.DepartmentID})
 
 	return stmt
 }
 
-func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDepartmentsInput) ([]*models.Department, error) {
-	deps, err := pgxhelper.NewRL[models.Department](models.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
+func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyDepartmentsInput) ([]*departments.Department, error) {
+	deps, err := pgxhelper.NewRL[departments.Department](departments.ErrDepNotFound).GetMany(ctx, r.pg, selectManyDepartments(input))
 	if err != nil {
 		return nil, err
 	}
@@ -84,18 +73,7 @@ func (r *DepartmentsRepositoryPg) GetMany(ctx context.Context, input domain.GetM
 }
 
 func selectManyDepartments(input domain.GetManyDepartmentsInput) squirrel.SelectBuilder {
-	stmt := pgxhelper.Builder.Select(
-		"d.id",
-		"o.id",
-		"o.name",
-		"d.name",
-		"d.code",
-		"d.is_enabled",
-		"d.is_active",
-		"d.created_at",
-		"d.updated_at",
-	).From("departments d").
-		Join("organizations o ON o.id = d.org_id")
+	stmt := departments.SelectDepartment()
 
 	stmt = stmt.Where(squirrel.Eq{"d.org_id": input.OrganizationID})
 
