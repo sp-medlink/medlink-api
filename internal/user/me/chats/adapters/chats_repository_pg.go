@@ -6,6 +6,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chats/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -37,8 +38,8 @@ func createChat(input domain.CreateChatInput) squirrel.InsertBuilder {
 		}).Suffix("RETURNING id")
 }
 
-func (r *ChatsRepositoryPg) GetOne(ctx context.Context, input domain.GetChatInput) (*domain.Chat, error) {
-	chat, err := pgxhelper.NewRL[domain.Chat](domain.ErrChatNotFound).GetOne(ctx, r.pg, selectChat(input))
+func (r *ChatsRepositoryPg) GetOne(ctx context.Context, input domain.GetChatInput) (*models.Chat, error) {
+	chat, err := pgxhelper.NewRL[models.Chat](models.ErrChatNotFound).GetOne(ctx, r.pg, selectChat(input))
 	if err != nil {
 		return nil, err
 	}
@@ -77,8 +78,8 @@ func selectChat(input domain.GetChatInput) squirrel.SelectBuilder {
 	return stmt
 }
 
-func (r *ChatsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyChatsInput) ([]*domain.Chat, error) {
-	chats, err := pgxhelper.NewRL[domain.Chat](domain.ErrChatNotFound).GetMany(ctx, r.pg, selectManyChats(input))
+func (r *ChatsRepositoryPg) GetMany(ctx context.Context, input domain.GetManyChatsInput) ([]*models.Chat, error) {
+	chats, err := pgxhelper.NewRL[models.Chat](models.ErrChatNotFound).GetMany(ctx, r.pg, selectManyChats(input))
 	if err != nil {
 		return nil, err
 	}

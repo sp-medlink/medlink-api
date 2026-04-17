@@ -18,12 +18,12 @@ type ChatMessagesRepository interface {
 
 // swagger:model
 type ChatMessage struct {
-	ID          string    `json:"id"`
-	ChatID      string    `json:"chat_id"`
-	SenderID    string    `json:"sender_id"`
-	TextContent string    `json:"text_content"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID           string    `json:"id"`
+	ChatID       string    `json:"chat_id"`
+	SenderUserID string    `json:"sender_user_id"`
+	TextContent  string    `json:"text_content"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 type CreateChatMessageInput struct {

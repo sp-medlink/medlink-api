@@ -17,10 +17,6 @@ func NewAccessTokensRepositoryJWT(client *jwthelper.Client) *AccessTokensReposit
 	return &AccessTokensRepositoryJWT{jwtClient: client}
 }
 
-func (r *AccessTokensRepositoryJWT) CreateToken(_ context.Context, input domain.CreateTokenInput) (string, error) {
-	return jwthelper.NewTokenString(r.jwtClient, &input, jwthelper.WithExpireIn(domain.JWTTokenTTL))
-}
-
 func (r *AccessTokensRepositoryJWT) ParseToken(_ context.Context, input domain.ParseTokenInput) (*domain.TokenClaims, error) {
 	return jwthelper.Parse[domain.TokenClaims](r.jwtClient, input.Token)
 }

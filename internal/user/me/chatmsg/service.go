@@ -9,6 +9,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -20,7 +21,7 @@ type Service interface {
 }
 
 type ChatService interface {
-	GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error)
+	GetChat(ctx context.Context, input GetChatInput) (*models.Chat, error)
 }
 
 type service struct {
@@ -63,14 +64,14 @@ type GetChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error) {
+func (s *service) GetChat(ctx context.Context, input GetChatInput) (*models.Chat, error) {
 	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
 	}
 
 	if chat.UserID != auth.GetCurrentUser(ctx).ID && chat.DoctorUserID != auth.GetCurrentUser(ctx).ID {
-		return nil, domain.ErrChatNotFound
+		return nil, models.ErrChatNotFound
 	}
 
 	return chat, nil
@@ -90,7 +91,7 @@ func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput)
 	if msg.ChatID != input.ChatID {
 		return nil, domain.ErrChatMsgNotFound
 	}
-	if msg.SenderID != auth.GetCurrentUser(ctx).ID {
+	if msg.SenderUserID != auth.GetCurrentUser(ctx).ID {
 		return nil, domain.ErrInvalidUpdOrDelMsgAttempt
 	}
 
@@ -112,7 +113,7 @@ func mapDBMsgToMsgWithAttachs(msg *domain.ChatMessage, attachments []*domain.Mes
 	return &ChatMessageWithAttachments{
 		ID:          msg.ID,
 		ChatID:      msg.ChatID,
-		SenderID:    msg.SenderID,
+		SenderID:    msg.SenderUserID,
 		TextContent: msg.TextContent,
 		Attachments: attachments,
 		CreatedAt:   msg.CreatedAt,

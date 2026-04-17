@@ -6,6 +6,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/departments/adapters"
 	"github.com/sp-medlink/medlink-api/internal/user/departments/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/models"
 )
 
 type Service interface {
@@ -42,14 +43,14 @@ type getOrganizationInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*domain.Organization, error) {
+func (s *service) getOrganization(ctx context.Context, input getOrganizationInput) (*models.Organization, error) {
 	org, err := s.organizations.GetOne(ctx, domain.GetOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return nil, err
 	}
 
 	if !org.IsActive {
-		return nil, domain.ErrOrgNotFound
+		return nil, models.ErrOrgNotFound
 	}
 
 	return org, nil
@@ -60,18 +61,18 @@ type getDepartmentInput struct {
 	OrganizationID string `json:"organization_id"`
 }
 
-func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*domain.Department, error) {
+func (s *service) getDepartment(ctx context.Context, input getDepartmentInput) (*models.Department, error) {
 	dep, err := s.departments.GetOne(ctx, domain.GetDepartmentInput{DepartmentID: input.DepartmentID})
 	if err != nil {
 		return nil, err
 	}
 
 	if dep.OrganizationID != input.OrganizationID {
-		return nil, domain.ErrDepNotFound
+		return nil, models.ErrDepNotFound
 	}
 
 	if !dep.IsActive {
-		return nil, domain.ErrDepNotFound
+		return nil, models.ErrDepNotFound
 	}
 
 	return dep, nil
@@ -90,7 +91,7 @@ type getDepartmentResponseWrapper struct {
 
 // swagger:model GetDepartmentResponseForUser
 type GetDepartmentResponse struct {
-	Department *domain.Department `json:"department"`
+	Department *models.Department `json:"department"`
 }
 
 func (s *service) GetDepartment(ctx context.Context, input GetDepartmentInput) (*GetDepartmentResponse, error) {
@@ -122,7 +123,7 @@ type getManyDepartmentsResponseWrapper struct {
 
 // swagger:model GetManyDepartmentsResponseForUser
 type GetManyDepartmentsResponse struct {
-	Departments []*domain.Department `json:"departments"`
+	Departments []*models.Department `json:"departments"`
 }
 
 func (s *service) GetManyDepartments(ctx context.Context, input GetManyDepartmentsInput) (*GetManyDepartmentsResponse, error) {

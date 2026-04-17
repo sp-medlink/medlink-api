@@ -6,6 +6,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg/domain"
+	"github.com/sp-medlink/medlink-api/internal/user/models"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -19,8 +20,8 @@ func NewChatsRepositoryPg(pg *pgxpool.Pool) *ChatsRepositoryPg {
 	return &ChatsRepositoryPg{pg: pg}
 }
 
-func (r *ChatsRepositoryPg) GetOne(ctx context.Context, input domain.GetChatInput) (*domain.Chat, error) {
-	chat, err := pgxhelper.NewRL[domain.Chat](domain.ErrChatNotFound).GetOne(ctx, r.pg, selectChat(input))
+func (r *ChatsRepositoryPg) GetOne(ctx context.Context, input domain.GetChatInput) (*models.Chat, error) {
+	chat, err := pgxhelper.NewRL[models.Chat](models.ErrChatNotFound).GetOne(ctx, r.pg, selectChat(input))
 	if err != nil {
 		return nil, err
 	}
