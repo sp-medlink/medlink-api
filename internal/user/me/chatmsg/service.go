@@ -100,24 +100,24 @@ func (s *service) getChatMessage(ctx context.Context, input getChatMessageInput)
 
 // swagger:model
 type ChatMessageWithAttachments struct {
-	ID          string                      `json:"id"`
-	ChatID      string                      `json:"chat_id"`
-	SenderID    string                      `json:"sender_id"`
-	TextContent string                      `json:"text_content"`
-	Attachments []*domain.MessageAttachment `json:"attachments"`
-	CreatedAt   time.Time                   `json:"created_at"`
-	UpdatedAt   time.Time                   `json:"updated_at"`
+	ID           string                      `json:"id"`
+	ChatID       string                      `json:"chat_id"`
+	SenderUserID string                      `json:"sender_user_id"`
+	TextContent  string                      `json:"text_content"`
+	Attachments  []*domain.MessageAttachment `json:"attachments"`
+	CreatedAt    time.Time                   `json:"created_at"`
+	UpdatedAt    time.Time                   `json:"updated_at"`
 }
 
 func mapDBMsgToMsgWithAttachs(msg *domain.ChatMessage, attachments []*domain.MessageAttachment) *ChatMessageWithAttachments {
 	return &ChatMessageWithAttachments{
-		ID:          msg.ID,
-		ChatID:      msg.ChatID,
-		SenderID:    msg.SenderUserID,
-		TextContent: msg.TextContent,
-		Attachments: attachments,
-		CreatedAt:   msg.CreatedAt,
-		UpdatedAt:   msg.UpdatedAt,
+		ID:           msg.ID,
+		ChatID:       msg.ChatID,
+		SenderUserID: msg.SenderUserID,
+		TextContent:  msg.TextContent,
+		Attachments:  attachments,
+		CreatedAt:    msg.CreatedAt,
+		UpdatedAt:    msg.UpdatedAt,
 	}
 }
 
@@ -155,6 +155,10 @@ func (s *service) SendChatMessage(ctx context.Context, input SendChatMessageInpu
 	_, err := s.GetChat(ctx, GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err
+	}
+
+	if input.TextContent == "" && (input.AttachmentUrls == nil || len(input.AttachmentUrls) == 0) {
+		return nil, domain.ErrEmptyMsgAttempt
 	}
 
 	var messageId string
@@ -282,6 +286,10 @@ func (s *service) UpdateChatMessage(ctx context.Context, input UpdateChatMessage
 	_, err = s.getChatMessage(ctx, getChatMessageInput{ChatID: input.ChatID, MessageID: input.MessageID})
 	if err != nil {
 		return nil, err
+	}
+
+	if input.TextContent == "" {
+		return nil, domain.ErrEmptyMsgAttempt
 	}
 
 	if err := s.chatMessages.Update(ctx, domain.UpdateChatMessageInput{

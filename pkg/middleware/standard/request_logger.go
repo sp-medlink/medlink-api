@@ -2,6 +2,7 @@ package standard
 
 import (
 	"net/http"
+	"strings"
 )
 
 type responseRecorder struct {
@@ -23,6 +24,12 @@ func (r *responseRecorder) Write(b []byte) (int, error) {
 
 func (m *middleware) RequestLogger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Detect WebSocket upgrade
+		if isWSRequest(r) {
+			next.ServeHTTP(w, r)
+			return
+		}
+
 		rr := &responseRecorder{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(rr, r)
 
@@ -34,4 +41,9 @@ func (m *middleware) RequestLogger(next http.Handler) http.Handler {
 			"bytes", rr.respSizeInBytes,
 		)
 	})
+}
+
+func isWSRequest(r *http.Request) bool {
+	return strings.Contains(strings.ToLower(r.Header.Get("Connection")), "upgrade") &&
+		strings.ToLower(r.Header.Get("Upgrade")) == "websocket"
 }
