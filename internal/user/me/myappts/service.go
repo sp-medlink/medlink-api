@@ -228,9 +228,16 @@ type DeleteAppointmentInput struct {
 }
 
 func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error {
-	_, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
+	appt, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
 	if err != nil {
 		return err
+	}
+
+	if !appt.IsEnabled {
+		return domain.ErrApptParentsInactive
+	}
+	if !appt.IsOnSchedule {
+		return domain.ErrApptInactive
 	}
 
 	return s.appointments.Delete(ctx, domain.DeleteAppointmentInput{AppointmentID: input.AppointmentID})

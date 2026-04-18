@@ -190,7 +190,7 @@ func (s *service) GetManyDoctorDepartments(ctx context.Context, input GetManyDoc
 	return &GetManyDoctorDepartmentsResponse{DoctorDepartments: docDeps}, nil
 }
 
-// swagger:parameters setDepartmentStatus
+// swagger:parameters setDoctorDepartmentAdminStatus
 type setDoctorDepartmentAdminStatusParamsWrapper struct {
 	// in: body
 	// required: true

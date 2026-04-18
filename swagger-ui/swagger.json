@@ -1534,6 +1534,16 @@
         ],
         "summary": "Set department admin status for a doctor - True/False",
         "operationId": "setDoctorDepartmentAdminStatus",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SetDoctorDepartmentAdminStatusParams"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -1675,7 +1685,7 @@
       "get": {
         "description": "WebSocket messages:\n\nServer → Client:\n\n{\n\"type\": \"message.created\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"attachments\": [\n{\n\"id\": \"msg_123\",\n\"message_id\": \"msg_123\",\n\"file_path\": \"https://s3.com/file.png\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n],\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.updated\",\n\"payload\": {\n\"id\": \"msg_123\",\n\"chat_id\": \"chat_456\",\n\"sender_id\": \"user_789\",\n\"text_content\": \"Hello!\",\n\"attachments\": [\n{\n\"id\": \"msg_123\",\n\"message_id\": \"msg_123\",\n\"file_path\": \"https://s3.com/file.png\",\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n],\n\"created_at\": \"2025-01-01T12:00:00Z\",\n\"updated_at\": \"2025-01-01T12:00:00Z\"\n}\n}\n\n{\n\"type\": \"message.deleted\",\n\"payload\": {\n\"id\": \"msg_123\"\n}\n}",
         "tags": [
-          "USER.MyChats.Messaging"
+          "USER.MyChats"
         ],
         "summary": "WebSocket connection for live chat updates",
         "operationId": "connectChatWS",
@@ -2173,6 +2183,10 @@
           "type": "string",
           "x-go-name": "DoctorLastName"
         },
+        "doctor_user_id": {
+          "type": "string",
+          "x-go-name": "DoctorUserID"
+        },
         "id": {
           "type": "string",
           "x-go-name": "ID"
@@ -2193,7 +2207,7 @@
         }
       },
       "x-go-name": "Chat",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/repository/chats"
     },
     "ChatMessage": {
       "type": "object",
@@ -2211,9 +2225,9 @@
           "type": "string",
           "x-go-name": "ID"
         },
-        "sender_id": {
+        "sender_user_id": {
           "type": "string",
-          "x-go-name": "SenderID"
+          "x-go-name": "SenderUserID"
         },
         "text_content": {
           "type": "string",
@@ -2516,7 +2530,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/repository/departments"
     },
     "DepartmentInfoForDeptAdmin": {
       "type": "object",
@@ -2561,7 +2575,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/repository/departments"
     },
     "DepartmentInfoForOrgAdmin": {
       "type": "object",
@@ -2606,7 +2620,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/departments"
     },
     "DepartmentInfoForUser": {
       "type": "object",
@@ -2651,7 +2665,7 @@
         }
       },
       "x-go-name": "Department",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/departments/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/repository/departments"
     },
     "DoctorAppointmentInfoForUser": {
       "type": "object",
@@ -2769,7 +2783,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/repository/docdepts"
     },
     "DoctorDepartmentInfoForDeptAdmin": {
       "type": "object",
@@ -2856,7 +2870,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/repository/docdepts"
     },
     "DoctorDepartmentInfoForDoctor": {
       "type": "object",
@@ -2927,7 +2941,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/repository/docdepts"
     },
     "DoctorDepartmentInfoForOrgAdmin": {
       "type": "object",
@@ -3018,7 +3032,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/docdepts"
     },
     "DoctorDepartmentInfoForUser": {
       "type": "object",
@@ -3052,6 +3066,10 @@
         "doctor_department_id": {
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_id": {
+          "type": "string",
+          "x-go-name": "DoctorID"
         },
         "education": {
           "type": "string",
@@ -3105,7 +3123,7 @@
         }
       },
       "x-go-name": "DoctorDepartment",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/doctors/doctors/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/repository/docdepts"
     },
     "DoctorProfileInfoForDoctor": {
       "type": "object",
@@ -3150,7 +3168,7 @@
         }
       },
       "x-go-name": "Doctor",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/repository/doctors"
     },
     "DoctorScheduleInfoForDeptAdmin": {
       "type": "object",
@@ -3268,6 +3286,14 @@
         "id": {
           "type": "string",
           "x-go-name": "ID"
+        },
+        "is_active": {
+          "type": "boolean",
+          "x-go-name": "IsActive"
+        },
+        "is_enabled": {
+          "type": "boolean",
+          "x-go-name": "IsEnabled"
         },
         "start_time": {
           "type": "string",
@@ -4175,7 +4201,7 @@
         }
       },
       "x-go-name": "OrgAdmin",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
     },
     "OrganizationInfoForAdmin": {
       "type": "object",
@@ -4234,7 +4260,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/repository/organizations"
     },
     "OrganizationInfoForOrgAdmin": {
       "type": "object",
@@ -4293,7 +4319,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/organizations"
     },
     "OrganizationInfoForUser": {
       "type": "object",
@@ -4343,7 +4369,7 @@
         }
       },
       "x-go-name": "Organization",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/organizations/domain"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/repository/organizations"
     },
     "SendChatMessageParams": {
       "type": "object",
@@ -4409,7 +4435,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "SetDoctorDepartmentAdminStatusParams": {
       "type": "object",
@@ -4951,7 +4977,7 @@
         }
       },
       "x-go-name": "User",
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/models"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/users"
     },
     "UserRoleInfoForAdmin": {
       "type": "object",
