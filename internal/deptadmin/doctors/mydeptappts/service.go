@@ -142,7 +142,11 @@ func (s *service) GetAppointment(ctx context.Context, input GetAppointmentInput)
 		return nil, err
 	}
 
-	appt, err := s.getAppointment(ctx, getAppointmentInput{DoctorDepartmentID: input.DoctorDepartmentID, AppointmentID: input.AppointmentID})
+	appt, err := s.getAppointment(ctx, getAppointmentInput{
+		DepartmentID:       input.DepartmentID,
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		AppointmentID:      input.AppointmentID,
+	})
 	if err != nil {
 		return nil, err
 	}
