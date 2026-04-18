@@ -64,6 +64,7 @@ func setDoctorDepartmentAdminStatusHandler(endpoint endpoint.Endpoint, options .
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorDepartmentsHandler(endpoints.getManyDoctorDepartments, options...))
+	// TODO: [endpoint] delete doctor from department
 	router.Methods(http.MethodPatch).Path("/{doc_dept_id}/admin").Handler(setDoctorDepartmentAdminStatusHandler(endpoints.setDoctorDepartmentAdminStatus, options...))
 }
 

@@ -132,7 +132,7 @@ type GetManyChatsResponse struct {
 func (s *service) GetManyChats(ctx context.Context) (*GetManyChatsResponse, error) {
 	chats, err := s.chats.GetMany(ctx, domain.GetManyChatsInput{
 		UserID:  auth.GetCurrentUser(ctx).ID,
-		OrderBy: "ORDER BY COALESCE(MAX(cm.created_at), c.created_at) DESC",
+		OrderBy: "last_message_created_at DESC",
 	})
 	if err != nil {
 		return nil, err

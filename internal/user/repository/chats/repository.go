@@ -14,7 +14,7 @@ func SelectChat() squirrel.SelectBuilder {
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",
-		"MAX(cm.created_at)",
+		"COALESCE(MAX(cm.created_at), c.created_at) AS last_message_created_at",
 		"c.created_at",
 		"c.updated_at",
 	).From("chats c").

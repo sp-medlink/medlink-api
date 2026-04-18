@@ -148,7 +148,7 @@ func (s *service) GetManyChats(ctx context.Context, input GetManyChatsInput) (*G
 
 	chats, err := s.chats.GetMany(ctx, domain.GetManyChatsInput{
 		DoctorDepartmentID: input.DoctorDepartmentID,
-		OrderBy:            "ORDER BY COALESCE(MAX(cm.created_at), c.created_at) DESC",
+		OrderBy:            "last_message_created_at DESC",
 	})
 	if err != nil {
 		return nil, err
