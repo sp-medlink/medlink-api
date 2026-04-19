@@ -77,7 +77,6 @@ type UpdateProfileInput struct {
 	IIN         string `json:"iin"`
 	PhoneNumber string `json:"phone_number"`
 	Email       string `json:"email"`
-	Password    string `json:"password"`
 	BirthDate   string `json:"birth_date"`
 	Gender      string `json:"gender"`
 	Address     string `json:"address"`

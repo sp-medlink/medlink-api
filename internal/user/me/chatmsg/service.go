@@ -21,7 +21,7 @@ type Service interface {
 }
 
 type ChatService interface {
-	GetChat(ctx context.Context, input GetChatInput) (*chats.Chat, error)
+	GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error)
 }
 
 type service struct {
@@ -64,7 +64,7 @@ type GetChatInput struct {
 	ChatID string `json:"chat_id"`
 }
 
-func (s *service) GetChat(ctx context.Context, input GetChatInput) (*chats.Chat, error) {
+func (s *service) GetChat(ctx context.Context, input GetChatInput) (*domain.Chat, error) {
 	chat, err := s.chats.GetOne(ctx, domain.GetChatInput{ChatID: input.ChatID})
 	if err != nil {
 		return nil, err

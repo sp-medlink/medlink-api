@@ -9,6 +9,7 @@ import (
 // swagger:model DoctorDepartmentInfoForAdmin
 type DoctorDepartment struct {
 	DoctorDepartmentID    string    `json:"doctor_department_id"`
+	UserID                string    `json:"user_id"`
 	AvatarPath            string    `json:"avatar_path"`
 	FirstName             string    `json:"first_name"`
 	LastName              string    `json:"last_name"`

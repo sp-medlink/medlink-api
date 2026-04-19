@@ -2183,10 +2183,6 @@
           "type": "string",
           "x-go-name": "DoctorLastName"
         },
-        "doctor_user_id": {
-          "type": "string",
-          "x-go-name": "DoctorUserID"
-        },
         "id": {
           "type": "string",
           "x-go-name": "ID"
@@ -2264,9 +2260,9 @@
           "type": "string",
           "x-go-name": "ID"
         },
-        "sender_id": {
+        "sender_user_id": {
           "type": "string",
-          "x-go-name": "SenderID"
+          "x-go-name": "SenderUserID"
         },
         "text_content": {
           "type": "string",
@@ -2780,6 +2776,10 @@
           "type": "string",
           "format": "date-time",
           "x-go-name": "UpdatedAt"
+        },
+        "user_id": {
+          "type": "string",
+          "x-go-name": "UserID"
         }
       },
       "x-go-name": "DoctorDepartment",
@@ -4435,7 +4435,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
     },
     "SetDoctorDepartmentAdminStatusParams": {
       "type": "object",
@@ -4605,7 +4605,7 @@
           "x-go-name": "Name"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
     },
     "UpdateDoctorDepartmentParams": {
       "type": "object",
@@ -4694,10 +4694,6 @@
         "last_name": {
           "type": "string",
           "x-go-name": "LastName"
-        },
-        "password": {
-          "type": "string",
-          "x-go-name": "Password"
         },
         "phone_number": {
           "type": "string",

@@ -11,7 +11,6 @@ type Chat struct {
 	ID                   string    `json:"id"`
 	UserID               string    `json:"user_id"`
 	DoctorDepartmentID   string    `json:"doctor_department_id"`
-	DoctorUserID         string    `json:"doctor_user_id"`
 	DoctorAvatarPath     string    `json:"doctor_avatar_path"`
 	DoctorFirstName      string    `json:"doctor_first_name"`
 	DoctorLastName       string    `json:"doctor_last_name"`
