@@ -8,6 +8,7 @@ import (
 )
 
 type endpoints struct {
+	createOrganization   endpoint.Endpoint
 	getOrganization      endpoint.Endpoint
 	getManyOrganizations endpoint.Endpoint
 	deleteOrganization   endpoint.Endpoint
@@ -15,9 +16,16 @@ type endpoints struct {
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 	return endpoints{
+		createOrganization:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("admin.organizations.orgmgmt.createOrganization"))(newEndpointCreateOrganization(s)),
 		getOrganization:      kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("admin.organizations.orgmgmt.getOrganization"))(newEndpointGetOrganization(s)),
 		getManyOrganizations: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("admin.organizations.orgmgmt.getManyOrganizations"))(newEndpointGetManyOrganizations(s)),
 		deleteOrganization:   kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("admin.organizations.orgmgmt.deleteOrganization"))(newEndpointDeleteOrganization(s)),
+	}
+}
+
+func newEndpointCreateOrganization(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.CreateOrganization(ctx, request.(CreateOrganizationInput))
 	}
 }
 
