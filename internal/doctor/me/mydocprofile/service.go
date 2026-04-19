@@ -72,17 +72,37 @@ func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) e
 		return domain.ErrLicenseCountryMissing
 	}
 
-	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
+	userID := auth.GetCurrentUser(ctx).ID
+
+	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: userID})
 	if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 		return err
 	}
+
+	// Resubmission path: a prior submission was rejected or the doctor
+	// was revoked. Overwrite the existing row in place and reset
+	// verification state to pending — the `doctor` role stays on the
+	// user_roles table across this transition, so we don't touch it.
 	if doc != nil {
-		return domain.ErrDocExists
+		if doc.VerificationStatus != doctors.VerificationStatusRejected &&
+			doc.VerificationStatus != doctors.VerificationStatusRevoked {
+			return domain.ErrDocExists
+		}
+
+		return s.doctors.Resubmit(ctx, domain.ResubmitDoctorInput{
+			UserID:           userID,
+			Education:        input.Education,
+			Experience:       input.Experience,
+			LicenseNumber:    input.LicenseNumber,
+			LicenseCountry:   input.LicenseCountry,
+			LicenseIssuedAt:  input.LicenseIssuedAt,
+			LicenseExpiresAt: input.LicenseExpiresAt,
+		})
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
-			UserID:           auth.GetCurrentUser(ctx).ID,
+			UserID:           userID,
 			Education:        input.Education,
 			Experience:       input.Experience,
 			LicenseNumber:    input.LicenseNumber,
@@ -94,7 +114,7 @@ func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) e
 		}
 
 		if err := s.userRoles.Create(ctx, tx, domain.CreateUserRoleInput{
-			UserID: auth.GetCurrentUser(ctx).ID,
+			UserID: userID,
 			RoleID: 3,
 		}); err != nil {
 			return err

@@ -311,11 +311,17 @@ func main() {
 
 	// ---------------DOCTOR-SIDE---------------
 
+	// Profile CRUD also accepts the plain "user" role because POST /user/doctor
+	// is how a newly-signed-up user becomes a doctor in the first place — they
+	// don't hold the "doctor" role until this handler inserts the users_roles
+	// row. DELETE /user/doctor likewise strips the doctor role, so a user
+	// resubmitting after a prior deletion needs the "user" fallback too.
 	mydocprofile.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor").Subrouter(),
 		mydocprofile.MakeEndpoints(mydocprofile.NewService(
 			mydocprofile.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"user":   struct{}{},
 			"doctor": struct{}{},
 		})),
 		kithelper.ServerOptions(serverOpts),

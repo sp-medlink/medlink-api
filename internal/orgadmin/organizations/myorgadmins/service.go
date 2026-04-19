@@ -56,6 +56,12 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 		return nil, err
 	}
 
+	// Platform admins bypass the orgs_admins ownership check so they
+	// can manage admins of any organization.
+	if auth.GetCurrentUser(ctx).IsPlatformAdmin() {
+		return org, nil
+	}
+
 	_, err = s.orgAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		if errors.Is(err, orgadmins.ErrOrgAdminNotFound) {

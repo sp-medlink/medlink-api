@@ -20,6 +20,26 @@ type User struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// HasRole reports whether the user holds the given base role.
+func (u *User) HasRole(role string) bool {
+	if u == nil {
+		return false
+	}
+	for _, r := range u.Roles {
+		if r == role {
+			return true
+		}
+	}
+	return false
+}
+
+// IsPlatformAdmin is a convenience wrapper for the `admin` base role —
+// the Medlink operator who can bypass per-resource ownership checks
+// (e.g. orgs_admins rows) at the service layer.
+func (u *User) IsPlatformAdmin() bool {
+	return u.HasRole("admin")
+}
+
 type GetUserInput struct {
 	ID string
 }

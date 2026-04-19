@@ -49,11 +49,19 @@ func (r *DoctorDepartmentsRepositoryPg) GetMany(ctx context.Context, input domai
 func selectManyDoctors(input domain.GetManyDoctorDepartmentsInput) squirrel.SelectBuilder {
 	stmt := docdepts.SelectDoctorDepartment()
 
-	stmt = stmt.Where(squirrel.And{
+	// The "exclude self" filter only makes sense when the caller is
+	// actually a doctor. Patients hit this endpoint too (via the
+	// `allowRequest=true` variant of AuthDoctorMiddleware), in which
+	// case no doctor id is set in context and DoctorID comes through
+	// as "". Feeding "" into a uuid comparison errors out in Postgres.
+	where := squirrel.And{
 		squirrel.Eq{"dep.id": input.DepartmentID},
 		squirrel.Eq{"dd.is_active": input.IsActive},
-		squirrel.NotEq{"doc.id": input.DoctorID},
-	})
+	}
+	if input.DoctorID != "" {
+		where = append(where, squirrel.NotEq{"doc.id": input.DoctorID})
+	}
+	stmt = stmt.Where(where)
 
 	return stmt
 }

@@ -70,6 +70,14 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 		return nil, err
 	}
 
+	// Platform admins (the Medlink operator role) are allowed through
+	// every org-admin endpoint without needing an `orgs_admins` row,
+	// so they can run oversight actions (update, delete, toggle status)
+	// on any organization.
+	if auth.GetCurrentUser(ctx).IsPlatformAdmin() {
+		return org, nil
+	}
+
 	_, err = s.orgsAdmins.GetOne(ctx, domain.GetOrgAdminInput{OrganizationID: input.OrganizationID, AdminID: auth.GetCurrentUser(ctx).ID})
 	if err != nil {
 		if errors.Is(err, orgadmins.ErrOrgAdminNotFound) {
