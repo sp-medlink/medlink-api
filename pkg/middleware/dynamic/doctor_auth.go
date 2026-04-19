@@ -27,6 +27,10 @@ func AuthDoctorMiddleware(s authdoc.Service, allowRequest bool) endpoint.Middlew
 				return nil, err
 			}
 
+			if !allowRequest && resp.VerificationStatus != doctors.VerificationStatusApproved {
+				return nil, herodot.ErrForbidden.WithReason(fmt.Sprintf("Doctor not verified: %s", resp.VerificationStatus))
+			}
+
 			newCtx := context.WithValue(ctx, authdoc.ContextKeyDoctorID, resp.DoctorID)
 			return next(newCtx, request)
 		}

@@ -16,9 +16,13 @@ type DoctorsRepository interface {
 }
 
 type CreateDoctorInput struct {
-	UserID     string
-	Education  string
-	Experience string
+	UserID           string
+	Education        string
+	Experience       string
+	LicenseNumber    string
+	LicenseCountry   string
+	LicenseIssuedAt  string
+	LicenseExpiresAt string
 }
 
 type GetDoctorInput struct {
@@ -36,5 +40,7 @@ type DeleteDoctorInput struct {
 }
 
 var (
-	ErrDocExists = herodot.ErrConflict.WithReason("DATABASE: Doctor exists")
+	ErrDocExists             = herodot.ErrConflict.WithReason("DATABASE: Doctor exists")
+	ErrLicenseNumberMissing  = herodot.ErrBadRequest.WithReason("DOCTOR: License number is required")
+	ErrLicenseCountryMissing = herodot.ErrBadRequest.WithReason("DOCTOR: License country is required")
 )

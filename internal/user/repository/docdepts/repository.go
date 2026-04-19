@@ -2,6 +2,7 @@ package docdepts
 
 import (
 	"github.com/Masterminds/squirrel"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/doctors"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
 
@@ -31,5 +32,6 @@ func SelectDoctorDepartment() squirrel.SelectBuilder {
 		Join("doctors doc ON doc.id = dd.doctor_id").
 		Join("users u ON u.id = doc.user_id").
 		Join("departments dep ON dep.id = dd.department_id").
-		Join("organizations org ON org.id = dep.org_id")
+		Join("organizations org ON org.id = dep.org_id").
+		Where(squirrel.Eq{"doc.verification_status": doctors.VerificationStatusApproved})
 }

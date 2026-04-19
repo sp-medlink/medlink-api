@@ -37,7 +37,8 @@ func WithPostgres(pg *pgxpool.Pool) option {
 }
 
 type AuthenticateResponse struct {
-	DoctorID string `json:"doctor_id"`
+	DoctorID           string `json:"doctor_id"`
+	VerificationStatus string `json:"verification_status"`
 }
 
 func (s *service) AuthenticateDoctorRequest(ctx context.Context) (*AuthenticateResponse, error) {
@@ -46,7 +47,10 @@ func (s *service) AuthenticateDoctorRequest(ctx context.Context) (*AuthenticateR
 		return nil, err
 	}
 
-	return &AuthenticateResponse{DoctorID: doc.ID}, nil
+	return &AuthenticateResponse{
+		DoctorID:           doc.ID,
+		VerificationStatus: doc.VerificationStatus,
+	}, nil
 }
 
 type contextKey string

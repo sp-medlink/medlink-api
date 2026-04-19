@@ -19,6 +19,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgsched"
+	docverification "github.com/sp-medlink/medlink-api/internal/admin/doctors/verification"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
 	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
@@ -31,6 +32,7 @@ import (
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/myverification"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts"
@@ -205,6 +207,16 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	docverification.RegisterHTTPHandlers(
+		router.PathPrefix("/user/admin/doctors/verifications").Subrouter(),
+		docverification.MakeEndpoints(docverification.NewService(
+			docverification.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
 	// ---------------ORG-ADMIN-SIDE---------------
 
 	myorgmgmt.RegisterHTTPHandlers(
@@ -306,6 +318,16 @@ func main() {
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	myverification.RegisterHTTPHandlers(
+		router.PathPrefix("/user/doctor/verification").Subrouter(),
+		myverification.MakeEndpoints(myverification.NewService(
+			myverification.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
 

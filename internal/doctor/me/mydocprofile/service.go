@@ -56,11 +56,22 @@ type createProfileParams struct {
 
 // swagger:model CreateProfileInputForDoctor
 type CreateProfileInput struct {
-	Education  string `json:"education"`
-	Experience string `json:"experience"`
+	Education        string `json:"education"`
+	Experience       string `json:"experience"`
+	LicenseNumber    string `json:"license_number"`
+	LicenseCountry   string `json:"license_country"`
+	LicenseIssuedAt  string `json:"license_issued_at"`
+	LicenseExpiresAt string `json:"license_expires_at"`
 }
 
 func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) error {
+	if input.LicenseNumber == "" {
+		return domain.ErrLicenseNumberMissing
+	}
+	if input.LicenseCountry == "" {
+		return domain.ErrLicenseCountryMissing
+	}
+
 	doc, err := s.doctors.GetOne(ctx, domain.GetDoctorInput{UserID: auth.GetCurrentUser(ctx).ID})
 	if err != nil && !errors.Is(err, domain.ErrUserRoleNotFound) {
 		return err
@@ -71,9 +82,13 @@ func (s *service) CreateProfile(ctx context.Context, input CreateProfileInput) e
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.doctors.Create(ctx, tx, domain.CreateDoctorInput{
-			UserID:     auth.GetCurrentUser(ctx).ID,
-			Education:  input.Education,
-			Experience: input.Experience,
+			UserID:           auth.GetCurrentUser(ctx).ID,
+			Education:        input.Education,
+			Experience:       input.Experience,
+			LicenseNumber:    input.LicenseNumber,
+			LicenseCountry:   input.LicenseCountry,
+			LicenseIssuedAt:  input.LicenseIssuedAt,
+			LicenseExpiresAt: input.LicenseExpiresAt,
 		}); err != nil {
 			return err
 		}

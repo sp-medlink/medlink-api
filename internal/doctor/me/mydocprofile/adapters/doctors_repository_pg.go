@@ -36,13 +36,24 @@ func (r *DoctorsRepositoryPg) Create(ctx context.Context, tx pgx.Tx, input domai
 }
 
 func createDoctor(input domain.CreateDoctorInput) squirrel.InsertBuilder {
+	setMap := squirrel.Eq{
+		"user_id":             input.UserID,
+		"education":           input.Education,
+		"experience":          input.Experience,
+		"license_number":      input.LicenseNumber,
+		"license_country":     input.LicenseCountry,
+		"verification_status": doctors.VerificationStatusPending,
+	}
+	if input.LicenseIssuedAt != "" {
+		setMap["license_issued_at"] = input.LicenseIssuedAt
+	}
+	if input.LicenseExpiresAt != "" {
+		setMap["license_expires_at"] = input.LicenseExpiresAt
+	}
+
 	return pgxhelper.Builder.
 		Insert("doctors").
-		SetMap(squirrel.Eq{
-			"user_id":    input.UserID,
-			"education":  input.Education,
-			"experience": input.Experience,
-		})
+		SetMap(setMap)
 }
 
 func (r *DoctorsRepositoryPg) GetOne(ctx context.Context, input domain.GetDoctorInput) (*doctors.Doctor, error) {

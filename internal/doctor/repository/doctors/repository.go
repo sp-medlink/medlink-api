@@ -16,6 +16,14 @@ func SelectDoctor() squirrel.SelectBuilder {
 		"d.experience",
 		"d.created_at",
 		"d.updated_at",
+		"d.license_number",
+		"d.license_country",
+		"d.license_issued_at",
+		"d.license_expires_at",
+		"d.verification_status",
+		"d.verified_by",
+		"d.verified_at",
+		"d.rejection_reason",
 	).From("doctors d").
 		Join("users u ON d.user_id = u.id")
 }
