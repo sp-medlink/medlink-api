@@ -249,10 +249,6 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 		return domain.ErrDocDeptParentsInactive
 	}
 
-	if docDep.IsActive == input.IsActive {
-		return nil
-	}
-
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.doctorDepartments.SetActiveStatus(ctx, tx, domain.SetDoctorDepartmentActiveStatusInput{
 			DoctorDepartmentID: input.DoctorDepartmentID,

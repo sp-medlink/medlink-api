@@ -278,10 +278,6 @@ func (s *service) SetOrganizationActiveStatus(ctx context.Context, input SetOrga
 		return err
 	}
 
-	if input.IsActive == org.IsActive {
-		return nil
-	}
-
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
 		if err := s.organizations.SetActiveStatus(ctx, tx, domain.SetOrganizationActiveStatusInput{
 			OrganizationID: input.OrganizationID,

@@ -8,6 +8,7 @@ import (
 func SelectDoctorDepartment() squirrel.SelectBuilder {
 	return pgxhelper.Builder.Select(
 		"dd.id",
+		"doc.id",
 		"u.avatar_path",
 		"u.first_name",
 		"u.last_name",

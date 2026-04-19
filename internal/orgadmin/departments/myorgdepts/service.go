@@ -306,7 +306,7 @@ type SetDepartmentActiveStatusInput struct {
 }
 
 func (s *service) SetDepartmentActiveStatus(ctx context.Context, input SetDepartmentActiveStatusInput) error {
-	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.DepartmentID})
+	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return err
 	}
@@ -315,16 +315,12 @@ func (s *service) SetDepartmentActiveStatus(ctx context.Context, input SetDepart
 		return domain.ErrDepParentsInactive
 	}
 
-	dep, err := s.getDepartment(ctx, getDepartmentInput{
+	_, err = s.getDepartment(ctx, getDepartmentInput{
 		DepartmentID:   input.DepartmentID,
 		OrganizationID: input.OrganizationID,
 	})
 	if err != nil {
 		return err
-	}
-
-	if input.IsActive == dep.IsActive {
-		return nil
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {

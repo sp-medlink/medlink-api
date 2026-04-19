@@ -159,6 +159,29 @@ func (s *service) GetManyDoctorDepartments(ctx context.Context, input GetManyDoc
 	return &GetManyDoctorDepartmentsResponse{DoctorDepartments: docDeps}, nil
 }
 
+type DeleteDoctorDepartmentInput struct {
+	DepartmentID       string `json:"department_id"`
+	DoctorDepartmentID string `json:"doctor_department_id"`
+}
+
+func (s *service) DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error {
+	_, err := s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID})
+	if err != nil {
+		return err
+	}
+
+	docDep, err := s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+	if err != nil {
+		return err
+	}
+
+	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
+		return domain.ErrInvalidUpdOrPatchAttempt
+	}
+
+	return s.doctorDepartments.Delete(ctx, domain.DeleteDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
+}
+
 // swagger:parameters setDoctorDepartmentActiveStatusForDeptAdmin
 type setDoctorDepartmentActiveStatusParamsWrapper struct {
 	// in: body
@@ -194,9 +217,8 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 	if !docDep.IsEnabled {
 		return domain.ErrDocDeptParentsInactive
 	}
-
-	if docDep.IsActive == input.IsActive {
-		return nil
+	if docDep.DoctorID == authdoc.GetCurrentDoctorID(ctx) {
+		return domain.ErrInvalidUpdOrPatchAttempt
 	}
 
 	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
@@ -228,23 +250,4 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 	}
 
 	return nil
-}
-
-type DeleteDoctorDepartmentInput struct {
-	DepartmentID       string `json:"department_id"`
-	DoctorDepartmentID string `json:"doctor_department_id"`
-}
-
-func (s *service) DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error {
-	_, err := s.getDepartment(ctx, getDepartmentInput{DepartmentID: input.DepartmentID})
-	if err != nil {
-		return err
-	}
-
-	_, err = s.getDoctorDepartment(ctx, getDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
-	if err != nil {
-		return err
-	}
-
-	return s.doctorDepartments.Delete(ctx, domain.DeleteDoctorDepartmentInput{DoctorDepartmentID: input.DoctorDepartmentID})
 }

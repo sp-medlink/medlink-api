@@ -35,5 +35,6 @@ type SetDoctorDepartmentActiveStatusInput struct {
 }
 
 var (
-	ErrDocDeptParentsInactive = herodot.ErrConflict.WithReason("DEPT-ADMIN: Parent department/organization is inactive")
+	ErrDocDeptParentsInactive   = herodot.ErrConflict.WithReason("DEPT-ADMIN: Parent department/organization is inactive")
+	ErrInvalidUpdOrPatchAttempt = herodot.ErrConflict.WithReason("DEPT-ADMIN: Attempt to update/patch own doctor department profile")
 )
