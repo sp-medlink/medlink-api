@@ -6,11 +6,12 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/adapters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts/domain"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/ddrequests"
+	"github.com/sp-medlink/medlink-api/internal/doctor/repository/ddrstatuses"
 	"github.com/sp-medlink/medlink-api/internal/doctor/repository/docdepts"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -22,6 +23,8 @@ type Service interface {
 	UpdateDoctorDepartment(ctx context.Context, input UpdateDoctorDepartmentInput) error
 	DeleteDoctorDepartment(ctx context.Context, input DeleteDoctorDepartmentInput) error
 	SetDoctorDepartmentActiveStatus(ctx context.Context, input SetDoctorDepartmentActiveStatusInput) error
+	GetDDRequest(ctx context.Context, input GetDDRequestInput) (*GetDDRequestResponse, error)
+	GetManyDDRequests(ctx context.Context) (*GetManyDDRequestsResponse, error)
 }
 
 type service struct {
@@ -30,6 +33,8 @@ type service struct {
 	schedule          domain.ScheduleRepository
 	appointments      domain.AppointmentsRepository
 	departments       domain.DepartmentsRepository
+	ddRequests        domain.DDRequestsRepository
+	ddrStatuses       domain.DDRStatusesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -52,6 +57,8 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.schedule = adapters.NewScheduleRepositoryPg(pg)
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 		d.departments = adapters.NewDepartmentsRepositoryPg(pg)
+		d.ddRequests = adapters.NewDDRequestsRepositoryPg(pg)
+		d.ddrStatuses = adapters.NewDDRStatusesRepositoryPg(pg)
 	}
 }
 
@@ -72,7 +79,7 @@ func (s *service) getDoctorDepartment(ctx context.Context, input getDoctorDepart
 	return docDep, nil
 }
 
-// swagger:parameters createDoctorDepartment
+// swagger:parameters createDDRequest
 type createDoctorDepartmentParams struct {
 	// in: body
 	// required: true
@@ -95,7 +102,7 @@ type createDoctorDepartmentResponseWrapper struct {
 
 // swagger:model
 type CreateDoctorDepartmentResponse struct {
-	DoctorDepartmentID string `json:"doctor_department_id"`
+	RequestID string `json:"request_id"`
 }
 
 func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctorDepartmentInput) (*CreateDoctorDepartmentResponse, error) {
@@ -108,7 +115,18 @@ func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctor
 		return nil, domain.ErrDepNotFound
 	}
 
-	docDeptId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
+	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
+		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
+		DepartmentID: input.DepartmentID,
+	})
+	if err != nil && !errors.Is(err, docdepts.ErrDocDepNotFound) {
+		return nil, err
+	}
+	if docDep != nil {
+		return nil, domain.ErrDocDepExists
+	}
+
+	reqId, err := s.ddRequests.Create(ctx, nil, domain.CreateDDRequestInput{
 		DoctorID:              authdoc.GetCurrentDoctorID(ctx),
 		DepartmentID:          input.DepartmentID,
 		Position:              input.Position,
@@ -116,17 +134,30 @@ func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctor
 		ApptDurationInMinutes: input.ApptDurationInMinutes,
 	})
 	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) {
-			if pgErr.Code == "23505" {
-				return nil, domain.ErrDocDepExists
-			}
-		}
-
 		return nil, err
 	}
 
-	return &CreateDoctorDepartmentResponse{DoctorDepartmentID: docDeptId}, nil
+	/*
+		docDeptId, err := s.doctorDepartments.Create(ctx, nil, domain.CreateDoctorDepartmentInput{
+			DoctorID:              authdoc.GetCurrentDoctorID(ctx),
+			DepartmentID:          input.DepartmentID,
+			Position:              input.Position,
+			Description:           input.Description,
+			ApptDurationInMinutes: input.ApptDurationInMinutes,
+		})
+		if err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) {
+				if pgErr.Code == "23505" {
+					return nil, domain.ErrDocDepExists
+				}
+			}
+
+			return nil, err
+		}
+	*/
+
+	return &CreateDoctorDepartmentResponse{RequestID: reqId}, nil
 }
 
 type GetDoctorDepartmentInput struct {
@@ -278,4 +309,54 @@ func (s *service) SetDoctorDepartmentActiveStatus(ctx context.Context, input Set
 	}
 
 	return nil
+}
+
+type GetDDRequestInput struct {
+	RequestID string `json:"request_id"`
+}
+
+// swagger:response getDDRequestResponseForDoctor
+type getDDRequestResponseWrapper struct {
+	// in: body
+	Body GetDDRequestResponse
+}
+
+// swagger:model GetDDRequestResponseForDoctor
+type GetDDRequestResponse struct {
+	Request *ddrequests.DDRequest  `json:"request"`
+	Status  *ddrstatuses.DDRStatus `json:"status"`
+}
+
+func (s *service) GetDDRequest(ctx context.Context, input GetDDRequestInput) (*GetDDRequestResponse, error) {
+	req, err := s.ddRequests.GetOne(ctx, domain.GetDDRequestInput{RequestID: input.RequestID})
+	if err != nil {
+		return nil, err
+	}
+
+	status, err := s.ddrStatuses.GetOne(ctx, domain.GetDDRStatusInput{RequestID: input.RequestID})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetDDRequestResponse{Request: req, Status: status}, nil
+}
+
+// swagger:response getManyDDRequestsResponseForDoctor
+type getManyDDRequestsResponseWrapper struct {
+	// in: body
+	Body GetManyDDRequestsResponse
+}
+
+// swagger:model GetManyDDRequestsResponseForDoctor
+type GetManyDDRequestsResponse struct {
+	Requests []*ddrequests.DDRequest `json:"requests"`
+}
+
+func (s *service) GetManyDDRequests(ctx context.Context) (*GetManyDDRequestsResponse, error) {
+	reqs, err := s.ddRequests.GetMany(ctx, domain.GetManyDDRequestsInput{DoctorID: authdoc.GetCurrentDoctorID(ctx)})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetManyDDRequestsResponse{Requests: reqs}, nil
 }

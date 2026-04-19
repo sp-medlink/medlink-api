@@ -13,9 +13,9 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/doctor/departments DOCTOR.MyDepartments createDoctorDepartment
+// swagger:route POST /user/doctor/requests DOCTOR.MyRequests createDDRequest
 //
-// # Assign myself to a department
+// # Create request to assign myself to a department
 //
 // Responses:
 //
@@ -109,13 +109,51 @@ func setDoctorDepartmentActiveStatusHandler(endpoint endpoint.Endpoint, options 
 	)
 }
 
+// swagger:route GET /user/doctor/requests/{req_id} DOCTOR.MyRequests getDDRequest
+//
+// # Get one request
+//
+// Responses:
+//
+//	200: getDDRequestResponseForDoctor
+func getDDRequestHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeGetDDRequest,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
+// swagger:route GET /user/doctor/requests DOCTOR.MyRequests getManyDDRequests
+//
+// # Get all requests
+//
+// Responses:
+//
+//	200: getManyDDRequestsResponseForDoctor
+func getManyDDRequestsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		kithelper.EmptyRequest,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
+func makePath(subpath string) string {
+	return "/departments" + subpath
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodPost).Path("").Handler(createDoctorDepartmentHandler(endpoints.createDoctorDepartment, options...))
-	router.Methods(http.MethodGet).Path("/{doc_dept_id}").Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
-	router.Methods(http.MethodGet).Path("").Handler(getManyDoctorsDepartmentsHandler(endpoints.getManyDoctorsDepartments, options...))
-	router.Methods(http.MethodPut).Path("/{doc_dept_id}").Handler(updateDoctorDepartmentHandler(endpoints.updateDoctorDepartment, options...))
-	router.Methods(http.MethodDelete).Path("/{doc_dept_id}").Handler(deleteDoctorDepartmentHandler(endpoints.deleteDoctorDepartment, options...))
-	router.Methods(http.MethodPatch).Path("/{doc_dept_id}/status").Handler(setDoctorDepartmentActiveStatusHandler(endpoints.setDoctorDepartmentActiveStatus, options...))
+	router.Methods(http.MethodPost).Path("/requests").Handler(createDoctorDepartmentHandler(endpoints.createDoctorDepartment, options...))
+	router.Methods(http.MethodGet).Path(makePath("/{doc_dept_id}")).Handler(getDoctorDepartmentHandler(endpoints.getDoctorDepartment, options...))
+	router.Methods(http.MethodGet).Path(makePath("")).Handler(getManyDoctorsDepartmentsHandler(endpoints.getManyDoctorsDepartments, options...))
+	router.Methods(http.MethodPut).Path(makePath("/{doc_dept_id}")).Handler(updateDoctorDepartmentHandler(endpoints.updateDoctorDepartment, options...))
+	router.Methods(http.MethodDelete).Path(makePath("/{doc_dept_id}")).Handler(deleteDoctorDepartmentHandler(endpoints.deleteDoctorDepartment, options...))
+	router.Methods(http.MethodPatch).Path(makePath("/{doc_dept_id}/status")).Handler(setDoctorDepartmentActiveStatusHandler(endpoints.setDoctorDepartmentActiveStatus, options...))
+	router.Methods(http.MethodGet).Path("/requests/{req_id}").Handler(getDDRequestHandler(endpoints.getDDRequest, options...))
+	router.Methods(http.MethodGet).Path("/requests").Handler(getManyDDRequestsHandler(endpoints.getManyDDRequests, options...))
 }
 
 func decodeCreateDoctorDepartment(_ context.Context, r *http.Request) (interface{}, error) {
@@ -201,4 +239,18 @@ func decodeSetDoctorDepartmentActiveStatus(_ context.Context, r *http.Request) (
 	input.DoctorDepartmentID = docDeptId
 
 	return input, nil
+}
+
+func decodeGetDDRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	reqId, ok := mux.Vars(r)["req_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (req_id)")
+	}
+
+	_, err := uuid.Parse(reqId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	return GetDDRequestInput{RequestID: reqId}, nil
 }

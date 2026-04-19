@@ -14,6 +14,8 @@ type endpoints struct {
 	updateOrganization    endpoint.Endpoint
 	deleteOrganization    endpoint.Endpoint
 	setOrganizationStatus endpoint.Endpoint
+	getOrgRequest         endpoint.Endpoint
+	getManyOrgRequests    endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
@@ -24,6 +26,8 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 		updateOrganization:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.organizations.myorgmgmt.updateOrganization"))(newEndpointUpdateOrganization(s)),
 		deleteOrganization:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.organizations.myorgmgmt.deleteOrganization"))(newEndpointDeleteOrganization(s)),
 		setOrganizationStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.organizations.myorgmgmt.setOrganizationStatus"))(newEndpointSetOrganizationStatus(s)),
+		getOrgRequest:         kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.organizations.myorgmgmt.getOrgRequest"))(newEndpointGetOrgRequest(s)),
+		getManyOrgRequests:    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("orgadmin.organizations.myorgmgmt.getManyOrgRequests"))(newEndpointGetManyOrgRequests(s)),
 	}
 }
 
@@ -60,5 +64,17 @@ func newEndpointDeleteOrganization(s Service) endpoint.Endpoint {
 func newEndpointSetOrganizationStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return nil, s.SetOrganizationActiveStatus(ctx, request.(SetOrganizationActiveStatusInput))
+	}
+}
+
+func newEndpointGetOrgRequest(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetOrgRequest(ctx, request.(GetOrgRequestInput))
+	}
+}
+
+func newEndpointGetManyOrgRequests(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetManyOrgRequests(ctx)
 	}
 }

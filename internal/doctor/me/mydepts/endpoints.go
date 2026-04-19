@@ -14,6 +14,8 @@ type endpoints struct {
 	updateDoctorDepartment          endpoint.Endpoint
 	deleteDoctorDepartment          endpoint.Endpoint
 	setDoctorDepartmentActiveStatus endpoint.Endpoint
+	getDDRequest                    endpoint.Endpoint
+	getManyDDRequests               endpoint.Endpoint
 }
 
 func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
@@ -24,6 +26,8 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 		updateDoctorDepartment:          kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.updateDoctorDepartment"))(newEndpointUpdateDoctorDepartment(s)),
 		deleteDoctorDepartment:          kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.deleteDoctorDepartment"))(newEndpointDeleteDoctorDepartment(s)),
 		setDoctorDepartmentActiveStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.setDoctorDepartmentActiveStatus"))(newEndpointSetDoctorDepartmentActiveStatus(s)),
+		getDDRequest:                    kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.getDDRequest"))(newEndpointGetDDRequest(s)),
+		getManyDDRequests:               kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.mydepts.getManyDDRequests"))(newEndpointGetManyDDRequests(s)),
 	}
 }
 
@@ -60,5 +64,17 @@ func newEndpointDeleteDoctorDepartment(s Service) endpoint.Endpoint {
 func newEndpointSetDoctorDepartmentActiveStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return nil, s.SetDoctorDepartmentActiveStatus(ctx, request.(SetDoctorDepartmentActiveStatusInput))
+	}
+}
+
+func newEndpointGetDDRequest(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetDDRequest(ctx, request.(GetDDRequestInput))
+	}
+}
+
+func newEndpointGetManyDDRequests(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return s.GetManyDDRequests(ctx)
 	}
 }

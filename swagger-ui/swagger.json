@@ -193,6 +193,58 @@
         }
       }
     },
+    "/user/admin/organizations/requests": {
+      "get": {
+        "tags": [
+          "ADMIN.Organizations.Requests"
+        ],
+        "summary": "Get all requests",
+        "operationId": "getManyDDRequestsForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyOrgRequestsResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/requests/{req_id}": {
+      "get": {
+        "tags": [
+          "ADMIN.Organizations.Requests"
+        ],
+        "summary": "Get one request",
+        "operationId": "getDDRequestForAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getOrgRequestResponseForAdmin"
+          }
+        }
+      }
+    },
+    "/user/admin/organizations/requests/{req_id}/status": {
+      "post": {
+        "tags": [
+          "ADMIN.Organizations.Requests"
+        ],
+        "summary": "Approve/reject a request to create an organization (STATUS = 1 -\u003e APPROVE, STATUS = 2 -\u003e REJECT)",
+        "operationId": "createORStatusForAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateORStatusForAdminParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/admin/organizations/{org_id}": {
       "get": {
         "tags": [
@@ -557,6 +609,58 @@
         }
       }
     },
+    "/user/dept-admin/departments/{dept_id}/requests": {
+      "get": {
+        "tags": [
+          "DEPT-ADMIN.Departments.Doctors.Requests"
+        ],
+        "summary": "Get all requests",
+        "operationId": "getManyDDRequests",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDDRequestsResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{dept_id}/requests/{req_id}": {
+      "get": {
+        "tags": [
+          "DEPT-ADMIN.Departments.Doctors.Requests"
+        ],
+        "summary": "Get one request",
+        "operationId": "getDDRequest",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDDRequestResponseForDeptAdmin"
+          }
+        }
+      }
+    },
+    "/user/dept-admin/departments/{dept_id}/requests/{req_id}/status": {
+      "post": {
+        "tags": [
+          "DEPT-ADMIN.Departments.Doctors.Requests"
+        ],
+        "summary": "Approve/reject request to assign doctor to department (STATUS = 1 -\u003e APPROVE, STATUS = 2 -\u003e REJECT)",
+        "operationId": "createDDRStatusForDeptAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateDoctorDepartmentParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/dept-admin/departments/{dept_id}/status": {
       "patch": {
         "tags": [
@@ -661,28 +765,6 @@
         "responses": {
           "200": {
             "$ref": "#/responses/getManyDoctorDepartmentsResponseForDoctor"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "DOCTOR.MyDepartments"
-        ],
-        "summary": "Assign myself to a department",
-        "operationId": "createDoctorDepartment",
-        "parameters": [
-          {
-            "name": "Body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/CreateDoctorDepartmentInput"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/responses/createDoctorDepartmentResponse"
           }
         }
       }
@@ -973,6 +1055,56 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/user/doctor/requests": {
+      "get": {
+        "tags": [
+          "DOCTOR.MyRequests"
+        ],
+        "summary": "Get all requests",
+        "operationId": "getManyDDRequests",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDDRequestsResponseForDoctor"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "DOCTOR.MyRequests"
+        ],
+        "summary": "Create request to assign myself to a department",
+        "operationId": "createDDRequest",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateDoctorDepartmentInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/createDoctorDepartmentResponse"
+          }
+        }
+      }
+    },
+    "/user/doctor/requests/{req_id}": {
+      "get": {
+        "tags": [
+          "DOCTOR.MyRequests"
+        ],
+        "summary": "Get one request",
+        "operationId": "getDDRequest",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDDRequestResponseForDoctor"
           }
         }
       }
@@ -1293,28 +1425,6 @@
             "$ref": "#/responses/getManyOrganizationsResponse"
           }
         }
-      },
-      "post": {
-        "tags": [
-          "ORG-ADMIN.Organizations"
-        ],
-        "summary": "Create an organization",
-        "operationId": "createOrganization",
-        "parameters": [
-          {
-            "name": "Body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/CreateOrganizationInput"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/responses/createOrganizationResponse"
-          }
-        }
       }
     },
     "/user/org-admin/organizations/{org_id}": {
@@ -1633,6 +1743,58 @@
         }
       }
     },
+    "/user/org-admin/organizations/{org_id}/requests": {
+      "get": {
+        "tags": [
+          "ORG-ADMIN.Organizations.Doctors.Requests"
+        ],
+        "summary": "Get all requests",
+        "operationId": "getManyDDRequestsForOrgAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDDRequestsResponseForOrgAdmin"
+          }
+        }
+      }
+    },
+    "/user/org-admin/organizations/{org_id}/requests/{req_id}": {
+      "get": {
+        "tags": [
+          "ORG-ADMIN.Organizations.Doctors.Requests"
+        ],
+        "summary": "Get one request",
+        "operationId": "getDDRequestForOrgAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDDRequestResponseForOrgAdmin"
+          }
+        }
+      }
+    },
+    "/user/org-admin/organizations/{org_id}/requests/{req_id}/status": {
+      "post": {
+        "tags": [
+          "ORG-ADMIN.Organizations.Doctors.Requests"
+        ],
+        "summary": "Approve/reject request to assign doctor to department (STATUS = 1 -\u003e APPROVE, STATUS = 2 -\u003e REJECT)",
+        "operationId": "createDDRStatusForOrgAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateDoctorDepartmentParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
     "/user/org-admin/organizations/{org_id}/status": {
       "patch": {
         "tags": [
@@ -1653,6 +1815,56 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/user/org-admin/requests": {
+      "get": {
+        "tags": [
+          "ORG-ADMIN.MyRequests"
+        ],
+        "summary": "Get all requests",
+        "operationId": "getManyDDRequestsForOrgAdmin",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getManyDDRequestsResponseForDoctor"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ORG-ADMIN.MyRequests"
+        ],
+        "summary": "Create a request to create an organization",
+        "operationId": "createOrgRequestForOrgAdmin",
+        "parameters": [
+          {
+            "name": "Body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateOrgRequestForOrgAdminInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/responses/createOrganizationResponseForOrgAdmin"
+          }
+        }
+      }
+    },
+    "/user/org-admin/requests/{req_id}": {
+      "get": {
+        "tags": [
+          "ORG-ADMIN.MyRequests"
+        ],
+        "summary": "Get one request",
+        "operationId": "getDDRequest",
+        "responses": {
+          "200": {
+            "$ref": "#/responses/getDDRequestResponseForDoctor"
           }
         }
       }
@@ -2385,15 +2597,46 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
+    "CreateDoctorDepartmentParams": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "x-go-name": "Comments"
+        },
+        "status_id": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "StatusID"
+        }
+      },
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/ddrequests"
+    },
     "CreateDoctorDepartmentResponse": {
       "type": "object",
       "properties": {
-        "doctor_department_id": {
+        "request_id": {
           "type": "string",
-          "x-go-name": "DoctorDepartmentID"
+          "x-go-name": "RequestID"
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+    },
+    "CreateORStatusForAdminParams": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "x-go-name": "Comments"
+        },
+        "status_id": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "StatusID"
+        }
+      },
+      "x-go-name": "CreateOrganizationParams",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/orgrequests"
     },
     "CreateOrgAdminParams": {
       "type": "object",
@@ -2405,7 +2648,7 @@
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgadmins"
     },
-    "CreateOrganizationInput": {
+    "CreateOrgRequestForOrgAdminInput": {
       "type": "object",
       "properties": {
         "address": {
@@ -2437,16 +2680,18 @@
           "x-go-name": "WorkingHours"
         }
       },
+      "x-go-name": "CreateOrganizationInput",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
-    "CreateOrganizationResponse": {
+    "CreateOrganizationResponseForOrgAdmin": {
       "type": "object",
       "properties": {
-        "organization_id": {
+        "request_id": {
           "type": "string",
-          "x-go-name": "OrganizationID"
+          "x-go-name": "RequestID"
         }
       },
+      "x-go-name": "CreateOrganizationResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt"
     },
     "CreateProfileInputForDoctor": {
@@ -2482,6 +2727,105 @@
         }
       },
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
+    },
+    "DDRStatusInfoForDoctor": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "x-go-name": "Comments"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "request_id": {
+          "type": "string",
+          "x-go-name": "RequestID"
+        },
+        "status": {
+          "type": "string",
+          "x-go-name": "Status"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "DDRStatus",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/ddrstatuses"
+    },
+    "DDRequestInfoForDoctor": {
+      "type": "object",
+      "properties": {
+        "appt_duration_in_minutes": {
+          "type": "integer",
+          "format": "int64",
+          "x-go-name": "ApptDurationInMinutes"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "department_id": {
+          "type": "string",
+          "x-go-name": "DepartmentID"
+        },
+        "department_name": {
+          "type": "string",
+          "x-go-name": "DepartmentName"
+        },
+        "description": {
+          "type": "string",
+          "x-go-name": "Description"
+        },
+        "doctor_id": {
+          "type": "string",
+          "x-go-name": "DoctorID"
+        },
+        "first_name": {
+          "type": "string",
+          "x-go-name": "FirstName"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "last_name": {
+          "type": "string",
+          "x-go-name": "LastName"
+        },
+        "organization_id": {
+          "type": "string",
+          "x-go-name": "OrganizationID"
+        },
+        "organization_name": {
+          "type": "string",
+          "x-go-name": "OrganizationName"
+        },
+        "position": {
+          "type": "string",
+          "x-go-name": "Position"
+        },
+        "status": {
+          "type": "string",
+          "x-go-name": "Status"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "DDRequest",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/repository/ddrequests"
     },
     "DepartmentInfoForAdmin": {
       "type": "object",
@@ -2817,6 +3161,10 @@
         "doctor_department_id": {
           "type": "string",
           "x-go-name": "DoctorDepartmentID"
+        },
+        "doctor_id": {
+          "type": "string",
+          "x-go-name": "DoctorID"
         },
         "education": {
           "type": "string",
@@ -3419,6 +3767,58 @@
       "x-go-name": "GetChatResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
     },
+    "GetDDRequestResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/definitions/OrgRequestInfoForAdmin"
+        },
+        "status": {
+          "$ref": "#/definitions/ORStatusInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetOrgRequestResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/orgrequests"
+    },
+    "GetDDRequestResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/definitions/DDRequestInfoForDoctor"
+        },
+        "status": {
+          "$ref": "#/definitions/DDRStatusInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetDDRequestResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/ddrequests"
+    },
+    "GetDDRequestResponseForDoctor": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/definitions/DDRequestInfoForDoctor"
+        },
+        "status": {
+          "$ref": "#/definitions/DDRStatusInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetDDRequestResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+    },
+    "GetDDRequestResponseForOrgAdmin": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "$ref": "#/definitions/DDRequestInfoForDoctor"
+        },
+        "status": {
+          "$ref": "#/definitions/DDRStatusInfoForDoctor"
+        }
+      },
+      "x-go-name": "GetDDRequestResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/ddrequests"
+    },
     "GetDepartmentResponseForAdmin": {
       "type": "object",
       "properties": {
@@ -3632,6 +4032,62 @@
       },
       "x-go-name": "GetManyChatsResponse",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/user/me/chats"
+    },
+    "GetManyDDRequestsResponseForAdmin": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OrgRequestInfoForAdmin"
+          },
+          "x-go-name": "Requests"
+        }
+      },
+      "x-go-name": "GetManyOrgRequestsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/orgrequests"
+    },
+    "GetManyDDRequestsResponseForDeptAdmin": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DDRequestInfoForDoctor"
+          },
+          "x-go-name": "Requests"
+        }
+      },
+      "x-go-name": "GetManyDDRequestsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/ddrequests"
+    },
+    "GetManyDDRequestsResponseForDoctor": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DDRequestInfoForDoctor"
+          },
+          "x-go-name": "Requests"
+        }
+      },
+      "x-go-name": "GetManyDDRequestsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
+    },
+    "GetManyDDRequestsResponseForOrgAdmin": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DDRequestInfoForDoctor"
+          },
+          "x-go-name": "Requests"
+        }
+      },
+      "x-go-name": "GetManyDDRequestsResponse",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/ddrequests"
     },
     "GetManyDepartmentsResponseForAdmin": {
       "type": "object",
@@ -4129,6 +4585,35 @@
       "x-go-name": "Schedule",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mysched/domain"
     },
+    "ORStatusInfoForDoctor": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "x-go-name": "Comments"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "request_id": {
+          "type": "string",
+          "x-go-name": "RequestID"
+        },
+        "status": {
+          "type": "string",
+          "x-go-name": "Status"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        }
+      },
+      "x-go-name": "ORStatus",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/repository/orstatuses"
+    },
     "OrgAdminInfoForAdmin": {
       "type": "object",
       "properties": {
@@ -4202,6 +4687,122 @@
       },
       "x-go-name": "OrgAdmin",
       "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
+    },
+    "OrgRequestInfoForAdmin": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "launch_date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "LaunchDate"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "status": {
+          "type": "string",
+          "x-go-name": "Status"
+        },
+        "uin": {
+          "type": "string",
+          "x-go-name": "UIN"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "user_id": {
+          "type": "string",
+          "x-go-name": "UserID"
+        },
+        "working_hours": {
+          "type": "string",
+          "x-go-name": "WorkingHours"
+        }
+      },
+      "x-go-name": "OrgRequest",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/admin/repository/orgrequests"
+    },
+    "OrgRequestInfoForOrgAdmin": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "x-go-name": "Address"
+        },
+        "avatar_path": {
+          "type": "string",
+          "x-go-name": "AvatarPath"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "CreatedAt"
+        },
+        "id": {
+          "type": "string",
+          "x-go-name": "ID"
+        },
+        "launch_date": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "LaunchDate"
+        },
+        "name": {
+          "type": "string",
+          "x-go-name": "Name"
+        },
+        "phone_number": {
+          "type": "string",
+          "x-go-name": "PhoneNumber"
+        },
+        "status": {
+          "type": "string",
+          "x-go-name": "Status"
+        },
+        "uin": {
+          "type": "string",
+          "x-go-name": "UIN"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-go-name": "UpdatedAt"
+        },
+        "user_id": {
+          "type": "string",
+          "x-go-name": "UserID"
+        },
+        "working_hours": {
+          "type": "string",
+          "x-go-name": "WorkingHours"
+        }
+      },
+      "x-go-name": "OrgRequest",
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgrequests"
     },
     "OrganizationInfoForAdmin": {
       "type": "object",
@@ -4435,7 +5036,7 @@
           "x-go-name": "IsActive"
         }
       },
-      "x-go-package": "github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
+      "x-go-package": "github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
     },
     "SetDoctorDepartmentAdminStatusParams": {
       "type": "object",
@@ -5039,10 +5640,10 @@
         "$ref": "#/definitions/CreateDoctorDepartmentResponse"
       }
     },
-    "createOrganizationResponse": {
+    "createOrganizationResponseForOrgAdmin": {
       "description": "",
       "schema": {
-        "$ref": "#/definitions/CreateOrganizationResponse"
+        "$ref": "#/definitions/CreateOrganizationResponseForOrgAdmin"
       }
     },
     "eventMessage": {
@@ -5097,6 +5698,24 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetChatResponseForUser"
+      }
+    },
+    "getDDRequestResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDDRequestResponseForDeptAdmin"
+      }
+    },
+    "getDDRequestResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDDRequestResponseForDoctor"
+      }
+    },
+    "getDDRequestResponseForOrgAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDDRequestResponseForOrgAdmin"
       }
     },
     "getDepartmentResponseForAdmin": {
@@ -5207,6 +5826,24 @@
         "$ref": "#/definitions/GetManyChatsResponseForUser"
       }
     },
+    "getManyDDRequestsResponseForDeptAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDDRequestsResponseForDeptAdmin"
+      }
+    },
+    "getManyDDRequestsResponseForDoctor": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDDRequestsResponseForDoctor"
+      }
+    },
+    "getManyDDRequestsResponseForOrgAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDDRequestsResponseForOrgAdmin"
+      }
+    },
     "getManyDepartmentsResponseForAdmin": {
       "description": "",
       "schema": {
@@ -5273,6 +5910,12 @@
         "$ref": "#/definitions/GetManyOrgAdminsResponseForOrgAdmin"
       }
     },
+    "getManyOrgRequestsResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetManyDDRequestsResponseForAdmin"
+      }
+    },
     "getManyOrganizationsResponse": {
       "description": "",
       "schema": {
@@ -5319,6 +5962,12 @@
       "description": "",
       "schema": {
         "$ref": "#/definitions/GetManyUsersResponseForAdmin"
+      }
+    },
+    "getOrgRequestResponseForAdmin": {
+      "description": "",
+      "schema": {
+        "$ref": "#/definitions/GetDDRequestResponseForAdmin"
       }
     },
     "getOrganizationResponse": {

@@ -27,6 +27,8 @@ type CreateDoctorDepartmentInput struct {
 
 type GetDoctorDepartmentInput struct {
 	DoctorDepartmentID string
+	DoctorID           string
+	DepartmentID       string
 }
 
 type GetManyDoctorsDepartmentsInput struct {

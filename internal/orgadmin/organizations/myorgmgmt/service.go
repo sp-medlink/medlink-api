@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/adapters"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/organizations/myorgmgmt/domain"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgadmins"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/organizations"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orgrequests"
+	"github.com/sp-medlink/medlink-api/internal/orgadmin/repository/orstatuses"
 	"github.com/sp-medlink/medlink-api/internal/user/auth"
 	"github.com/sp-medlink/medlink-api/pkg/pgxhelper"
 )
@@ -23,6 +24,8 @@ type Service interface {
 	UpdateOrganization(ctx context.Context, input UpdateOrganizationInput) error
 	DeleteOrganization(ctx context.Context, input DeleteOrganizationInput) error
 	SetOrganizationActiveStatus(ctx context.Context, input SetOrganizationActiveStatusInput) error
+	GetOrgRequest(ctx context.Context, input GetOrgRequestInput) (*GetOrgRequestResponse, error)
+	GetManyOrgRequests(ctx context.Context) (*GetManyOrgRequestsResponse, error)
 }
 
 type service struct {
@@ -33,6 +36,8 @@ type service struct {
 	doctorDepartments domain.DoctorDepartmentsRepository
 	doctorSchedule    domain.ScheduleRepository
 	appointments      domain.AppointmentsRepository
+	orgRequests       domain.OrgRequestsRepository
+	orStatuses        domain.ORStatusesRepository
 }
 
 var _ Service = (*service)(nil)
@@ -57,6 +62,8 @@ func WithPostgres(pg *pgxpool.Pool) option {
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
 		d.doctorSchedule = adapters.NewScheduleRepositoryPg(pg)
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
+		d.orgRequests = adapters.NewOrgRequestsRepositoryPg(pg)
+		d.orStatuses = adapters.NewORStatusesRepositoryPg(pg)
 	}
 }
 
@@ -81,14 +88,14 @@ func (s *service) getOrganization(ctx context.Context, input getOrganizationInpu
 	return org, nil
 }
 
-// swagger:parameters createOrganization
+// swagger:parameters createOrgRequestForOrgAdmin
 type createOrganizationParams struct {
 	// in: body
 	// required: true
 	Body CreateOrganizationInput
 }
 
-// swagger:model
+// swagger:model CreateOrgRequestForOrgAdminInput
 type CreateOrganizationInput struct {
 	AvatarPath   string `json:"avatar_path"`
 	Name         string `json:"name"`
@@ -99,56 +106,72 @@ type CreateOrganizationInput struct {
 	WorkingHours string `json:"working_hours"`
 }
 
-// swagger:response createOrganizationResponse
+// swagger:response createOrganizationResponseForOrgAdmin
 type createOrganizationResponseWrapper struct {
 	// in: body
 	Body CreateOrganizationResponse
 }
 
-// swagger:model
+// swagger:model CreateOrganizationResponseForOrgAdmin
 type CreateOrganizationResponse struct {
-	OrganizationID string `json:"organization_id"`
+	RequestID string `json:"request_id"`
 }
 
 func (s *service) CreateOrganization(ctx context.Context, input CreateOrganizationInput) (*CreateOrganizationResponse, error) {
-	var orgId string
-
-	if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
-		organizationId, err := s.organizations.Create(ctx, tx, domain.CreateOrganizationInput{
-			AvatarPath:   input.AvatarPath,
-			Name:         input.Name,
-			UIN:          input.UIN,
-			Address:      input.Address,
-			PhoneNumber:  input.PhoneNumber,
-			LaunchDate:   input.LaunchDate,
-			WorkingHours: input.WorkingHours,
-		})
-		if err != nil {
-			var pgErr *pgconn.PgError
-			if errors.As(err, &pgErr) {
-				if pgErr.Code == "23505" {
-					return domain.ErrOrgExists
-				}
-			}
-
-			return err
-		}
-
-		orgId = organizationId
-
-		if err := s.orgsAdmins.Create(ctx, tx, domain.CreateOrgAdminInput{
-			OrganizationID: organizationId,
-			AdminID:        auth.GetCurrentUser(ctx).ID,
-		}); err != nil {
-			return err
-		}
-
-		return nil
-	}); err != nil {
+	reqId, err := s.orgRequests.Create(ctx, nil, domain.CreateOrgRequestInput{
+		UserID:       auth.GetCurrentUser(ctx).ID,
+		AvatarPath:   input.AvatarPath,
+		Name:         input.Name,
+		UIN:          input.UIN,
+		Address:      input.Address,
+		PhoneNumber:  input.PhoneNumber,
+		LaunchDate:   input.LaunchDate,
+		WorkingHours: input.WorkingHours,
+	})
+	if err != nil {
 		return nil, err
 	}
 
-	return &CreateOrganizationResponse{OrganizationID: orgId}, nil
+	/*
+		var orgId string
+
+		if err := pgxhelper.InTransaction(ctx, s.pg, func(ctx context.Context, tx pgx.Tx) error {
+			organizationId, err := s.organizations.Create(ctx, tx, domain.CreateOrganizationInput{
+				AvatarPath:   input.AvatarPath,
+				Name:         input.Name,
+				UIN:          input.UIN,
+				Address:      input.Address,
+				PhoneNumber:  input.PhoneNumber,
+				LaunchDate:   input.LaunchDate,
+				WorkingHours: input.WorkingHours,
+			})
+			if err != nil {
+				var pgErr *pgconn.PgError
+				if errors.As(err, &pgErr) {
+					if pgErr.Code == "23505" {
+						return domain.ErrOrgExists
+					}
+				}
+
+				return err
+			}
+
+			orgId = organizationId
+
+			if err := s.orgsAdmins.Create(ctx, tx, domain.CreateOrgAdminInput{
+				OrganizationID: organizationId,
+				AdminID:        auth.GetCurrentUser(ctx).ID,
+			}); err != nil {
+				return err
+			}
+
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+	*/
+
+	return &CreateOrganizationResponse{RequestID: reqId}, nil
 }
 
 type GetOrganizationInput struct {
@@ -273,7 +296,7 @@ type SetOrganizationActiveStatusInput struct {
 }
 
 func (s *service) SetOrganizationActiveStatus(ctx context.Context, input SetOrganizationActiveStatusInput) error {
-	org, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
+	_, err := s.getOrganization(ctx, getOrganizationInput{OrganizationID: input.OrganizationID})
 	if err != nil {
 		return err
 	}
@@ -321,4 +344,54 @@ func (s *service) SetOrganizationActiveStatus(ctx context.Context, input SetOrga
 	}
 
 	return nil
+}
+
+type GetOrgRequestInput struct {
+	RequestID string `json:"request_id"`
+}
+
+// swagger:response getDDRequestResponseForDoctor
+type getDDRequestResponseWrapper struct {
+	// in: body
+	Body GetOrgRequestResponse
+}
+
+// swagger:model GetDDRequestResponseForDoctor
+type GetOrgRequestResponse struct {
+	Request *orgrequests.OrgRequest `json:"request"`
+	Status  *orstatuses.ORStatus    `json:"status"`
+}
+
+func (s *service) GetOrgRequest(ctx context.Context, input GetOrgRequestInput) (*GetOrgRequestResponse, error) {
+	req, err := s.orgRequests.GetOne(ctx, domain.GetOrgRequestInput{RequestID: input.RequestID})
+	if err != nil {
+		return nil, err
+	}
+
+	status, err := s.orStatuses.GetOne(ctx, domain.GetORStatusInput{RequestID: input.RequestID})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetOrgRequestResponse{Request: req, Status: status}, nil
+}
+
+// swagger:response getManyDDRequestsResponseForDoctor
+type getManyDDRequestsResponseWrapper struct {
+	// in: body
+	Body GetManyOrgRequestsResponse
+}
+
+// swagger:model GetManyDDRequestsResponseForDoctor
+type GetManyOrgRequestsResponse struct {
+	Requests []*orgrequests.OrgRequest `json:"requests"`
+}
+
+func (s *service) GetManyOrgRequests(ctx context.Context) (*GetManyOrgRequestsResponse, error) {
+	reqs, err := s.orgRequests.GetMany(ctx, domain.GetManyOrgRequestsInput{UserID: auth.GetCurrentUser(ctx).ID})
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetManyOrgRequestsResponse{Requests: reqs}, nil
 }

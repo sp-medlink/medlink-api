@@ -13,13 +13,13 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 )
 
-// swagger:route POST /user/org-admin/organizations ORG-ADMIN.Organizations createOrganization
+// swagger:route POST /user/org-admin/requests ORG-ADMIN.MyRequests createOrgRequestForOrgAdmin
 //
-// # Create an organization
+// # Create a request to create an organization
 //
 // Responses:
 //
-//	200: createOrganizationResponse
+//	200: createOrganizationResponseForOrgAdmin
 func createOrganizationHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
@@ -109,13 +109,51 @@ func setOrganizationStatusHandler(endpoint endpoint.Endpoint, options ...kithttp
 	)
 }
 
+// swagger:route GET /user/org-admin/requests/{req_id} ORG-ADMIN.MyRequests getDDRequest
+//
+// # Get one request
+//
+// Responses:
+//
+//	200: getDDRequestResponseForDoctor
+func getOrgRequestHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeGetOrgRequest,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
+// swagger:route GET /user/org-admin/requests ORG-ADMIN.MyRequests getManyDDRequestsForOrgAdmin
+//
+// # Get all requests
+//
+// Responses:
+//
+//	200: getManyDDRequestsResponseForDoctor
+func getManyOrgRequestsHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		kithelper.EmptyRequest,
+		kithttp.EncodeJSONResponse,
+		options...,
+	)
+}
+
+func makePath(subpath string) string {
+	return "/organizations" + subpath
+}
+
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
-	router.Methods(http.MethodPost).Path("").Handler(createOrganizationHandler(endpoints.createOrganization, options...))
-	router.Methods(http.MethodGet).Path("/{org_id}").Handler(getOrganizationHandler(endpoints.getOrganization, options...))
-	router.Methods(http.MethodGet).Path("").Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
-	router.Methods(http.MethodPut).Path("/{org_id}").Handler(updateOrganizationHandler(endpoints.updateOrganization, options...))
-	router.Methods(http.MethodDelete).Path("/{org_id}").Handler(deleteOrganizationHandler(endpoints.deleteOrganization, options...))
-	router.Methods(http.MethodPatch).Path("/{org_id}/status").Handler(setOrganizationStatusHandler(endpoints.setOrganizationStatus, options...))
+	router.Methods(http.MethodPost).Path("/requests").Handler(createOrganizationHandler(endpoints.createOrganization, options...))
+	router.Methods(http.MethodGet).Path(makePath("/{org_id}")).Handler(getOrganizationHandler(endpoints.getOrganization, options...))
+	router.Methods(http.MethodGet).Path(makePath("")).Handler(getManyOrganizationsHandler(endpoints.getManyOrganizations, options...))
+	router.Methods(http.MethodPut).Path(makePath("/{org_id}")).Handler(updateOrganizationHandler(endpoints.updateOrganization, options...))
+	router.Methods(http.MethodDelete).Path(makePath("/{org_id}")).Handler(deleteOrganizationHandler(endpoints.deleteOrganization, options...))
+	router.Methods(http.MethodPatch).Path(makePath("/{org_id}/status")).Handler(setOrganizationStatusHandler(endpoints.setOrganizationStatus, options...))
+	router.Methods(http.MethodGet).Path("/requests/{req_id}").Handler(getOrgRequestHandler(endpoints.getOrgRequest, options...))
+	router.Methods(http.MethodGet).Path("/requests").Handler(getManyOrgRequestsHandler(endpoints.getManyOrgRequests, options...))
 }
 
 func decodeCreateOrganization(_ context.Context, r *http.Request) (interface{}, error) {
@@ -201,4 +239,18 @@ func decodeSetOrganizationStatus(_ context.Context, r *http.Request) (interface{
 	input.OrganizationID = orgId
 
 	return input, nil
+}
+
+func decodeGetOrgRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	reqId, ok := mux.Vars(r)["req_id"]
+	if !ok {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid path parameter (req_id)")
+	}
+
+	_, err := uuid.Parse(reqId)
+	if err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	return GetOrgRequestInput{RequestID: reqId}, nil
 }
