@@ -127,7 +127,10 @@ func queryRowsPointer[S any](
 	}
 	defer rows.Close()
 
-	var slice []*S
+	// Initialised to a non-nil empty slice so an empty result set
+	// marshals as `[]` (not `null`) — frontends can then iterate
+	// without null-guards.
+	slice := make([]*S, 0)
 	for rows.Next() {
 		value, err := pgx.RowToStructByPos[S](rows)
 		if err != nil {
@@ -159,7 +162,17 @@ func queryRows[S any](
 	}
 	defer rows.Close()
 
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[S])
+	// pgx.CollectRows returns a nil slice on empty results, which then
+	// encodes as `null` in JSON. Normalise to an empty slice so the
+	// wire format stays `[]` and the frontend never has to null-check.
+	out, err := pgx.CollectRows(rows, pgx.RowToStructByPos[S])
+	if err != nil {
+		return nil, err
+	}
+	if out == nil {
+		return make([]S, 0), nil
+	}
+	return out, nil
 }
 
 func (q *rlBase[S]) GetMany(ctx context.Context, querier Querier, stmt squirrel.SelectBuilder) ([]*S, error) {
