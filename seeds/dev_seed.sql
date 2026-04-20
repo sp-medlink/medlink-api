@@ -455,23 +455,23 @@ INSERT INTO doctors_departments (id, doctor_id, department_id, position,
 -- =============================================================================
 -- DOCTORS_SCHEDULE
 -- =============================================================================
--- Every active doctors_departments row gets a Mon-Fri 09:00-17:00 roster.
+-- Every active doctors_departments row gets a Mon-Fri 09:00-20:00 roster.
 INSERT INTO doctors_schedule (doctor_dept_id, weekday, start_time, end_time, is_enabled, is_active)
 SELECT dd.id,
        wd::int,
        '09:00:00'::time,
-       '17:00:00'::time,
+       '20:00:00'::time,
        TRUE,
        TRUE
 FROM doctors_departments dd
 CROSS JOIN generate_series(1, 5) AS wd;
 
--- Heads of department (is_dept_admin=TRUE) also take Saturday mornings.
+-- Heads of department (is_dept_admin=TRUE) also take Saturday 09:00-20:00.
 INSERT INTO doctors_schedule (doctor_dept_id, weekday, start_time, end_time, is_enabled, is_active)
 SELECT dd.id,
        6,
-       '10:00:00'::time,
-       '14:00:00'::time,
+       '09:00:00'::time,
+       '20:00:00'::time,
        TRUE,
        TRUE
 FROM doctors_departments dd
@@ -725,6 +725,129 @@ WHERE m.chat_id = 'ffffffff-cccc-cccc-cccc-000000000006'
 LIMIT 1;
 
 -- =============================================================================
+-- APRIL 20 DEMO (Astana Cardiology head — Dr Gulmira Bekova)
+-- =============================================================================
+-- Matches the platform-wide 09:00-20:00 roster — this block is kept for
+-- symmetry with the earlier one-off override and as the hook point for
+-- any future April-20-specific tweaks.
+DELETE FROM doctors_schedule
+ WHERE doctor_dept_id = 'eeeeeeee-eeee-eeee-eeee-000000000009'
+   AND weekday = 1;
+INSERT INTO doctors_schedule (doctor_dept_id, weekday, start_time, end_time,
+                              is_enabled, is_active)
+VALUES ('eeeeeeee-eeee-eeee-eeee-000000000009', 1,
+        '09:00:00', '20:00:00', TRUE, TRUE);
+
+-- Deterministic-id appointments so encounter/prescription/notification
+-- seeds below can link by FK without `gen_random_uuid` chasing.
+INSERT INTO appointments (id, user_id, doctor_dept_id, date, time,
+                          is_online, is_enabled, is_on_schedule, status) VALUES
+    -- Completed earlier in the day (encounter + prescription attached).
+    ('99999999-9999-9999-9999-000000000001',
+     'aaaaaaaa-aaaa-aaaa-aaaa-000000000028',
+     'eeeeeeee-eeee-eeee-eeee-000000000009',
+     DATE '2026-04-20', '09:30', TRUE,  TRUE, TRUE, 'completed'),
+    -- Confirmed, upcoming (notification seeded).
+    ('99999999-9999-9999-9999-000000000002',
+     'aaaaaaaa-aaaa-aaaa-aaaa-000000000029',
+     'eeeeeeee-eeee-eeee-eeee-000000000009',
+     DATE '2026-04-20', '11:00', TRUE,  TRUE, TRUE, 'confirmed'),
+    -- Scheduled, upcoming (fresh booking target).
+    ('99999999-9999-9999-9999-000000000003',
+     'aaaaaaaa-aaaa-aaaa-aaaa-000000000030',
+     'eeeeeeee-eeee-eeee-eeee-000000000009',
+     DATE '2026-04-20', '13:30', FALSE, TRUE, TRUE, 'scheduled');
+
+-- Flip past-dated, still-`scheduled` visits to `completed` so the "Past"
+-- tab and flat prescriptions history don't look suspiciously empty.
+UPDATE appointments
+   SET status = 'completed'
+ WHERE date < CURRENT_DATE
+   AND is_on_schedule = TRUE
+   AND status = 'scheduled';
+
+-- The one cancelled row in the past-appointments block uses the
+-- cancelled status + reason so the UI renders the red "Reason" pill.
+UPDATE appointments
+   SET status = 'cancelled',
+       cancellation_reason = 'Feeling better, no longer need the visit',
+       cancelled_by = user_id
+ WHERE date = CURRENT_DATE - 5
+   AND is_on_schedule = FALSE
+   AND status = 'scheduled';
+
+-- =============================================================================
+-- PATIENT HEALTH PROFILES
+-- =============================================================================
+-- Arman carries a penicillin allergy — when the doctor opens his
+-- appointment the amber alert in PatientHealthSnapshot lights up.
+INSERT INTO patient_health_profiles (user_id, blood_type, height_cm, weight_kg,
+                                     allergies, chronic_conditions,
+                                     current_medications,
+                                     emergency_contact_name,
+                                     emergency_contact_phone, notes) VALUES
+    ('aaaaaaaa-aaaa-aaaa-aaaa-000000000028',
+     'O+', 178, 82.5,
+     'Penicillin (severe rash + swelling)',
+     'Mild hypertension',
+     'Lisinopril 10 mg daily',
+     'Aigul Bekova', '+77019001234',
+     'Prefers morning visits.'),
+    ('aaaaaaaa-aaaa-aaaa-aaaa-000000000029',
+     'A-', 165, 60.0,
+     'No known allergies',
+     '', '', '', '', ''),
+    ('aaaaaaaa-aaaa-aaaa-aaaa-000000000030',
+     'B+', 182, 90.0,
+     'Shellfish',
+     'Asthma (well-controlled)',
+     'Salbutamol inhaler PRN',
+     'Askhat Nurseit', '+77019002345', '');
+
+-- =============================================================================
+-- ENCOUNTERS (clinical notes for the demo completed visit)
+-- =============================================================================
+INSERT INTO encounters (appointment_id, doctor_id, note, diagnosis, follow_up)
+VALUES
+    ('99999999-9999-9999-9999-000000000001',
+     'dddddddd-dddd-dddd-dddd-000000000016',
+     'Patient presented with occasional chest tightness during exertion. '
+     'ECG normal. Reviewed medications and confirmed compliance.',
+     'Stable hypertension. No acute ischemic findings.',
+     'Continue lisinopril. Follow-up in 3 months with repeat ECG.');
+
+-- =============================================================================
+-- PRESCRIPTIONS
+-- =============================================================================
+INSERT INTO prescriptions (appointment_id, doctor_id, drug_name, dose,
+                           frequency, duration_days, notes) VALUES
+    ('99999999-9999-9999-9999-000000000001',
+     'dddddddd-dddd-dddd-dddd-000000000016',
+     'Atorvastatin', '20 mg', 'Once daily at night', 90,
+     'Monitor LFT at next visit.'),
+    ('99999999-9999-9999-9999-000000000001',
+     'dddddddd-dddd-dddd-dddd-000000000016',
+     'Aspirin', '75 mg', 'Once daily with food', 180, '');
+
+-- =============================================================================
+-- NOTIFICATIONS (patient-facing bell content)
+-- =============================================================================
+INSERT INTO notifications (user_id, kind, title, body, payload) VALUES
+    ('aaaaaaaa-aaaa-aaaa-aaaa-000000000028', 'appt.completed',
+     'Appointment completed',
+     'Your visit with Dr. Gulmira Bekova is marked complete. Notes and '
+     'prescriptions are in your records.',
+     jsonb_build_object(
+        'appointment_id', '99999999-9999-9999-9999-000000000001',
+        'status', 'completed')),
+    ('aaaaaaaa-aaaa-aaaa-aaaa-000000000029', 'appt.confirmed',
+     'Appointment confirmed',
+     'Dr. Gulmira Bekova confirmed your upcoming visit.',
+     jsonb_build_object(
+        'appointment_id', '99999999-9999-9999-9999-000000000002',
+        'status', 'confirmed'));
+
+-- =============================================================================
 -- Summary (handy when running interactively)
 -- =============================================================================
 DO $$
@@ -733,20 +856,24 @@ DECLARE
 BEGIN
     RAISE NOTICE '---------------- Medlink seed summary ----------------';
     FOR r IN
-        SELECT 'users'                AS tbl, COUNT(*)::bigint AS n FROM users
-        UNION ALL SELECT 'users_roles',          COUNT(*) FROM users_roles
-        UNION ALL SELECT 'organizations',        COUNT(*) FROM organizations
-        UNION ALL SELECT 'orgs_admins',          COUNT(*) FROM orgs_admins
-        UNION ALL SELECT 'departments',          COUNT(*) FROM departments
-        UNION ALL SELECT 'doctors',              COUNT(*) FROM doctors
-        UNION ALL SELECT 'doctors_departments',  COUNT(*) FROM doctors_departments
-        UNION ALL SELECT 'doctors_schedule',     COUNT(*) FROM doctors_schedule
-        UNION ALL SELECT 'appointments',         COUNT(*) FROM appointments
-        UNION ALL SELECT 'chats',                COUNT(*) FROM chats
-        UNION ALL SELECT 'chat_messages',        COUNT(*) FROM chat_messages
-        UNION ALL SELECT 'message_attachments',  COUNT(*) FROM message_attachments
+        SELECT 'users'                   AS tbl, COUNT(*)::bigint AS n FROM users
+        UNION ALL SELECT 'users_roles',             COUNT(*) FROM users_roles
+        UNION ALL SELECT 'organizations',           COUNT(*) FROM organizations
+        UNION ALL SELECT 'orgs_admins',             COUNT(*) FROM orgs_admins
+        UNION ALL SELECT 'departments',             COUNT(*) FROM departments
+        UNION ALL SELECT 'doctors',                 COUNT(*) FROM doctors
+        UNION ALL SELECT 'doctors_departments',     COUNT(*) FROM doctors_departments
+        UNION ALL SELECT 'doctors_schedule',        COUNT(*) FROM doctors_schedule
+        UNION ALL SELECT 'appointments',            COUNT(*) FROM appointments
+        UNION ALL SELECT 'patient_health_profiles', COUNT(*) FROM patient_health_profiles
+        UNION ALL SELECT 'encounters',              COUNT(*) FROM encounters
+        UNION ALL SELECT 'prescriptions',           COUNT(*) FROM prescriptions
+        UNION ALL SELECT 'notifications',           COUNT(*) FROM notifications
+        UNION ALL SELECT 'chats',                   COUNT(*) FROM chats
+        UNION ALL SELECT 'chat_messages',           COUNT(*) FROM chat_messages
+        UNION ALL SELECT 'message_attachments',     COUNT(*) FROM message_attachments
     LOOP
-        RAISE NOTICE '  % %', rpad(r.tbl, 22), r.n;
+        RAISE NOTICE '  % %', rpad(r.tbl, 26), r.n;
     END LOOP;
     RAISE NOTICE 'Default password for every user: password123';
     RAISE NOTICE '------------------------------------------------------';

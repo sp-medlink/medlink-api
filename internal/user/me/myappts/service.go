@@ -403,16 +403,16 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 		return nil, err
 	}
 
-	// A.3 wall-clock guard: the token is usable only for
-	// [start-10m, start+duration+10m]. Prevents a doctor or patient
-	// from minting a valid token days in advance or well after the
-	// visit ends.
-	apptStart := combineDateAndTime(appt.Date, appt.Time)
-	apptEnd := apptStart.Add(time.Duration(docDept.ApptDurationInMinutes) * time.Minute)
-	now := time.Now()
-	if now.Before(apptStart.Add(-vcGracePeriod)) || now.After(apptEnd.Add(vcGracePeriod)) {
-		return nil, domain.ErrApptVCOutsideWindow
-	}
+	// TEMP-VC-WINDOW-OFF: wall-clock guard disabled for demo testing.
+	// Revert by restoring the block below.
+	//
+	// apptStart := combineDateAndTime(appt.Date, appt.Time)
+	// apptEnd := apptStart.Add(time.Duration(docDept.ApptDurationInMinutes) * time.Minute)
+	// now := time.Now()
+	// if now.Before(apptStart.Add(-vcGracePeriod)) || now.After(apptEnd.Add(vcGracePeriod)) {
+	//     return nil, domain.ErrApptVCOutsideWindow
+	// }
+	_ = docDept
 
 	user := auth.GetCurrentUser(ctx)
 	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{

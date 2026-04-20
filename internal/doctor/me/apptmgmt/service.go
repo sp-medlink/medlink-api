@@ -422,14 +422,16 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 		return nil, domain.ErrApptInactive
 	}
 
-	// A.3 wall-clock guard mirrors the patient side. Doctor and
-	// patient land on the same room id, so both need the same window.
-	apptStart := combineDateAndTime(appt.Date, appt.Time)
-	apptEnd := apptStart.Add(time.Duration(docDept.ApptDurationInMinutes) * time.Minute)
-	now := time.Now()
-	if now.Before(apptStart.Add(-vcGracePeriod)) || now.After(apptEnd.Add(vcGracePeriod)) {
-		return nil, domain.ErrApptVCOutsideWindow
-	}
+	// TEMP-VC-WINDOW-OFF: wall-clock guard disabled for demo testing.
+	// Revert by restoring the block below.
+	//
+	// apptStart := combineDateAndTime(appt.Date, appt.Time)
+	// apptEnd := apptStart.Add(time.Duration(docDept.ApptDurationInMinutes) * time.Minute)
+	// now := time.Now()
+	// if now.Before(apptStart.Add(-vcGracePeriod)) || now.After(apptEnd.Add(vcGracePeriod)) {
+	//     return nil, domain.ErrApptVCOutsideWindow
+	// }
+	_ = docDept
 
 	user := auth.GetCurrentUser(ctx)
 	token, err := s.LKClient.GenerateToken(livekit.GenerateTokenInput{
