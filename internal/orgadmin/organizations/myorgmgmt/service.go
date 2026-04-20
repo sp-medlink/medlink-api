@@ -369,7 +369,7 @@ func (s *service) GetOrgRequest(ctx context.Context, input GetOrgRequestInput) (
 	}
 
 	status, err := s.orStatuses.GetOne(ctx, domain.GetORStatusInput{RequestID: input.RequestID})
-	if err != nil {
+	if err != nil && !errors.Is(err, orstatuses.ErrORStatusNotFound) {
 		return nil, err
 	}
 

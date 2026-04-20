@@ -20,7 +20,7 @@ func SelectDDRequest() squirrel.SelectBuilder {
 		"ddr.created_at",
 		"ddr.updated_at",
 	).From("dd_requests ddr").
-		Join("departments dep ON dep.id = dd.department_id").
+		Join("departments dep ON dep.id = ddr.department_id").
 		Join("organizations o ON o.id = dep.org_id").
 		LeftJoin("ddr_statuses ddrs ON ddrs.request_id = ddr.id").
 		LeftJoin("req_status_types rst ON rst.id = ddrs.status_id")

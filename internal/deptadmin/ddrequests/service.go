@@ -2,6 +2,7 @@ package ddrequests
 
 import (
 	"context"
+	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -127,7 +128,7 @@ func (s *service) GetDDRequest(ctx context.Context, input GetDDRequestInput) (*G
 	}
 
 	status, err := s.ddrStatuses.GetOne(ctx, domain.GetDDRStatusInput{RequestID: input.RequestID})
-	if err != nil {
+	if err != nil && !errors.Is(err, ddrstatuses.ErrDDRStatusNotFound) {
 		return nil, err
 	}
 

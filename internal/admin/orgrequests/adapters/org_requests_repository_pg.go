@@ -67,7 +67,7 @@ func (r *OrgRequestsRepositoryPg) GetOne(ctx context.Context, tx pgx.Tx, input d
 func selectOrgRequest(input domain.GetOrgRequestInput) squirrel.SelectBuilder {
 	stmt := orgrequests.SelectOrgRequest()
 
-	stmt = stmt.Where(squirrel.Eq{"or.id": input.RequestID})
+	stmt = stmt.Where(squirrel.Eq{"orq.id": input.RequestID})
 
 	return stmt
 }
@@ -84,7 +84,7 @@ func (r *OrgRequestsRepositoryPg) GetMany(ctx context.Context, input domain.GetM
 func selectManyOrgRequests(input domain.GetManyOrgRequestsInput) squirrel.SelectBuilder {
 	stmt := orgrequests.SelectOrgRequest()
 
-	stmt = stmt.Where(squirrel.Eq{"or.user_id": input.UserID})
+	stmt = stmt.Where(squirrel.Eq{"orq.user_id": input.UserID})
 
 	return stmt
 }

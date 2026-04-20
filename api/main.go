@@ -23,6 +23,7 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/admin/organizations/orgmgmt"
 	"github.com/sp-medlink/medlink-api/internal/admin/orgrequests"
 	usersForAdmin "github.com/sp-medlink/medlink-api/internal/admin/users"
+	"github.com/sp-medlink/medlink-api/internal/deptadmin/ddrequests"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/departments/mydeptmgmt"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptappts"
 	"github.com/sp-medlink/medlink-api/internal/deptadmin/doctors/mydeptdocs"
@@ -284,6 +285,14 @@ func main() {
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	ddrequests.RegisterHTTPHandlers(
+		router.PathPrefix("/user/dept-admin/departments/{dept_id}/requests").Subrouter(),
+		ddrequests.MakeEndpoints(ddrequests.NewService(
+			ddrequests.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
 		kithelper.ServerOptions(serverOpts),
 	)
 

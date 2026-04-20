@@ -115,16 +115,18 @@ func (s *service) CreateDoctorDepartment(ctx context.Context, input CreateDoctor
 		return nil, domain.ErrDepNotFound
 	}
 
-	docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
-		DoctorID:     authdoc.GetCurrentDoctorID(ctx),
-		DepartmentID: input.DepartmentID,
-	})
-	if err != nil && !errors.Is(err, docdepts.ErrDocDepNotFound) {
-		return nil, err
-	}
-	if docDep != nil {
-		return nil, domain.ErrDocDepExists
-	}
+	/*
+		docDep, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{
+			DoctorID:     authdoc.GetCurrentDoctorID(ctx),
+			DepartmentID: input.DepartmentID,
+		})
+		if err != nil && !errors.Is(err, docdepts.ErrDocDepNotFound) {
+			return nil, err
+		}
+		if docDep != nil {
+			return nil, domain.ErrDocDepExists
+		}
+	*/
 
 	reqId, err := s.ddRequests.Create(ctx, nil, domain.CreateDDRequestInput{
 		DoctorID:              authdoc.GetCurrentDoctorID(ctx),
@@ -334,7 +336,7 @@ func (s *service) GetDDRequest(ctx context.Context, input GetDDRequestInput) (*G
 	}
 
 	status, err := s.ddrStatuses.GetOne(ctx, domain.GetDDRStatusInput{RequestID: input.RequestID})
-	if err != nil {
+	if err != nil && !errors.Is(err, ddrstatuses.ErrDDRStatusNotFound) {
 		return nil, err
 	}
 
