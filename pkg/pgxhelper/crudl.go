@@ -163,9 +163,15 @@ func queryRows[S any](
 }
 
 func (q *rlBase[S]) GetMany(ctx context.Context, querier Querier, stmt squirrel.SelectBuilder) ([]*S, error) {
+	defaultSliceOfS := []*S{}
+
 	entities, err := queryRowsPointer[S](ctx, querier, stmt)
 	if err != nil {
 		return nil, err
+	}
+
+	if len(entities) == 0 {
+		return defaultSliceOfS, nil
 	}
 
 	return entities, nil
