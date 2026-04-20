@@ -203,9 +203,10 @@ func (s *service) UpdateDoctorDepartment(ctx context.Context, input UpdateDoctor
 	}
 
 	return s.doctorDepartments.Update(ctx, domain.UpdateDoctorDepartmentInput{
-		DoctorDepartmentID: input.DoctorDepartmentID,
-		Position:           input.Position,
-		Description:        input.Description,
+		DoctorDepartmentID:    input.DoctorDepartmentID,
+		Position:              input.Position,
+		Description:           input.Description,
+		ApptDurationInMinutes: input.ApptDurationInMinutes,
 	})
 }
 

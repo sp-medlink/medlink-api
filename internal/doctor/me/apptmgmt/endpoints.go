@@ -11,6 +11,7 @@ type endpoints struct {
 	getAppointment                 endpoint.Endpoint
 	getManyAppointments            endpoint.Endpoint
 	setAppointmentOnScheduleStatus endpoint.Endpoint
+	setAppointmentStatus           endpoint.Endpoint
 	getVCToken                     endpoint.Endpoint
 }
 
@@ -19,6 +20,7 @@ func MakeEndpoints(s Service, middlewares ...endpoint.Middleware) endpoints {
 		getAppointment:                 kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.apptmgmt.getAppointment"))(newEndpointGetAppointment(s)),
 		getManyAppointments:            kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.apptmgmt.getManyAppointments"))(newEndpointGetManyAppointments(s)),
 		setAppointmentOnScheduleStatus: kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.apptmgmt.setAppointmentOnScheduleStatus"))(newEndpointSetAppointmentOnScheduleStatus(s)),
+		setAppointmentStatus:           kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.apptmgmt.setAppointmentStatus"))(newEndpointSetAppointmentStatus(s)),
 		getVCToken:                     kithelper.ChainMiddlewares(middlewares, kithelper.OperationNameMiddleware("doctor.me.apptmgmt.getVCToken"))(newEndpointGetVCToken(s)),
 	}
 }
@@ -38,6 +40,12 @@ func newEndpointGetManyAppointments(s Service) endpoint.Endpoint {
 func newEndpointSetAppointmentOnScheduleStatus(s Service) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return nil, s.SetAppointmentOnScheduleStatus(ctx, request.(SetAppointmentOnScheduleStatusInput))
+	}
+}
+
+func newEndpointSetAppointmentStatus(s Service) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		return nil, s.SetAppointmentStatus(ctx, request.(SetAppointmentStatusInput))
 	}
 }
 

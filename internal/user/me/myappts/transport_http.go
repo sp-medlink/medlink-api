@@ -77,6 +77,22 @@ func updateAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.Ser
 	)
 }
 
+// swagger:route PATCH /user/me/appointments/{appt_id}/cancel USER.MyAppointments cancelAppointment
+//
+// # Cancel one of my appointments
+//
+// Responses:
+//
+//	200:
+func cancelAppointmentHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeCancelAppointment,
+		kithelper.EmptyResponse,
+		options...,
+	)
+}
+
 // swagger:route DELETE /user/me/appointments/{appt_id} USER.MyAppointments deleteAppointment
 //
 // # Delete an appointment
@@ -114,6 +130,7 @@ func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...ki
 	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getAppointmentsHistoryHandler(endpoints.getAppointmentsHistory, options...))
 	router.Methods(http.MethodPut).Path("/{appt_id}").Handler(updateAppointmentHandler(endpoints.updateAppointment, options...))
+	router.Methods(http.MethodPatch).Path("/{appt_id}/cancel").Handler(cancelAppointmentHandler(endpoints.cancelAppointment, options...))
 	router.Methods(http.MethodDelete).Path("/{appt_id}").Handler(deleteAppointmentHandler(endpoints.deleteAppointment, options...))
 	router.Methods(http.MethodGet).Path("/{appt_id}/vc").Handler(getVCTokenHandler(endpoints.getVCToken, options...))
 }
@@ -160,6 +177,28 @@ func decodeUpdateAppointment(_ context.Context, r *http.Request) (interface{}, e
 	}
 
 	var input UpdateAppointmentInput
+
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		return nil, ErrInvalidReqBody
+	}
+	defer r.Body.Close()
+
+	input.AppointmentID = apptId
+
+	return input, nil
+}
+
+func decodeCancelAppointment(_ context.Context, r *http.Request) (interface{}, error) {
+	apptId, ok := mux.Vars(r)["appt_id"]
+	if !ok {
+		return nil, ErrInvalidApptID
+	}
+
+	if _, err := uuid.Parse(apptId); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	var input CancelAppointmentInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, ErrInvalidReqBody

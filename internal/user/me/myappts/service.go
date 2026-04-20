@@ -3,6 +3,7 @@ package myappts
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -15,11 +16,17 @@ import (
 	"github.com/sp-medlink/medlink-api/pkg/livekit"
 )
 
+// Grace window around an appointment's start for VC token minting.
+// Lets either party join a little early and keeps the token usable
+// if the visit runs slightly over.
+const vcGracePeriod = 10 * time.Minute
+
 type Service interface {
 	CreateAppointment(ctx context.Context, input CreateAppointmentInput) (*CreateAppointmentResponse, error)
 	GetAppointment(ctx context.Context, input GetAppointmentInput) (*GetAppointmentResponse, error)
 	GetAppointmentsHistory(ctx context.Context) (*GetAppointmentsHistoryResponse, error)
 	UpdateAppointment(ctx context.Context, input UpdateAppointmentInput) error
+	CancelAppointment(ctx context.Context, input CancelAppointmentInput) error
 	DeleteAppointment(ctx context.Context, input DeleteAppointmentInput) error
 	GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVCTokenResponse, error)
 }
@@ -27,6 +34,7 @@ type Service interface {
 type service struct {
 	appointments      domain.AppointmentsRepository
 	doctorDepartments domain.DoctorDepartmentsRepository
+	schedule          domain.ScheduleRepository
 	LKClient          *livekit.Client
 }
 
@@ -47,6 +55,7 @@ func WithPostgres(pg *pgxpool.Pool) option {
 	return func(d *service) {
 		d.appointments = adapters.NewAppointmentsRepositoryPg(pg)
 		d.doctorDepartments = adapters.NewDoctorDepartmentsRepositoryPg(pg)
+		d.schedule = adapters.NewScheduleRepositoryPg(pg)
 	}
 }
 
@@ -54,6 +63,17 @@ func WithLivekit(client *livekit.Client) option {
 	return func(d *service) {
 		d.LKClient = client
 	}
+}
+
+// isTerminal reports whether the appointment has moved past an
+// editable state. Cancel, complete and no-show are one-way doors —
+// downstream mutations reject instead of updating them silently.
+func isTerminal(status string) bool {
+	switch status {
+	case domain.StatusCancelled, domain.StatusCompleted, domain.StatusNoShow:
+		return true
+	}
+	return false
 }
 
 type getAppointmentInput struct {
@@ -113,6 +133,13 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 		return nil, docdepts.ErrDocDepNotFound
 	}
 
+	// Booking guard (Phase A.2): the requested slot must live inside
+	// an active `doctors_schedule` row for the right weekday. Keeps
+	// patients from booking outside the doctor's published hours.
+	if err := s.assertBookable(ctx, input); err != nil {
+		return nil, err
+	}
+
 	apptId, err := s.appointments.Create(ctx, domain.CreateAppointmentInput{
 		UserID:             auth.GetCurrentUser(ctx).ID,
 		DoctorDepartmentID: input.DoctorDepartmentID,
@@ -132,6 +159,40 @@ func (s *service) CreateAppointment(ctx context.Context, input CreateAppointment
 	}
 
 	return &CreateAppointmentResponse{AppointmentID: apptId}, nil
+}
+
+// assertBookable verifies the requested (date, time) falls inside an
+// active schedule slot for the doctor's weekday. Bad input (invalid
+// format, outside all slots) surfaces as ErrApptNotBookable — it
+// came from the client and should be a 400, not a 500.
+func (s *service) assertBookable(ctx context.Context, input CreateAppointmentInput) error {
+	date, err := time.Parse("2006-01-02", input.Date)
+	if err != nil {
+		return domain.ErrApptNotBookable
+	}
+	t := strings.TrimSpace(input.Time)
+	if len(t) == 5 {
+		t = t + ":00"
+	}
+	if _, err := time.Parse("15:04:05", t); err != nil {
+		return domain.ErrApptNotBookable
+	}
+
+	weekday := int(date.Weekday())
+	slots, err := s.schedule.GetActiveByWeekday(ctx, domain.GetScheduleByWeekdayInput{
+		DoctorDepartmentID: input.DoctorDepartmentID,
+		Weekday:            weekday,
+	})
+	if err != nil {
+		return err
+	}
+
+	for _, sl := range slots {
+		if t >= sl.StartTime && t < sl.EndTime {
+			return nil
+		}
+	}
+	return domain.ErrApptNotBookable
 }
 
 type GetAppointmentInput struct {
@@ -214,12 +275,68 @@ func (s *service) UpdateAppointment(ctx context.Context, input UpdateAppointment
 	if !appt.IsOnSchedule {
 		return domain.ErrApptInactive
 	}
+	if isTerminal(appt.Status) {
+		return domain.ErrApptAlreadyTerminal
+	}
+
+	// Rescheduling runs through the same booking guard so the patient
+	// can't move an appointment to a slot the doctor no longer covers.
+	if err := s.assertBookable(ctx, CreateAppointmentInput{
+		DoctorDepartmentID: appt.DoctorDepartmentID,
+		Date:               input.Date,
+		Time:               input.Time,
+		IsOnline:           input.IsOnline,
+	}); err != nil {
+		return err
+	}
 
 	return s.appointments.Update(ctx, domain.UpdateAppointmentInput{
 		AppointmentID: input.AppointmentID,
 		Date:          input.Date,
 		Time:          input.Time,
 		IsOnline:      input.IsOnline,
+	})
+}
+
+// swagger:parameters cancelAppointment
+type cancelAppointmentParamsWrapper struct {
+	// in: body
+	// required: true
+	Body CancelAppointmentParams
+}
+
+// swagger:model
+type CancelAppointmentParams struct {
+	Reason string `json:"reason"`
+}
+
+type CancelAppointmentInput struct {
+	AppointmentID string `json:"appointment_id"`
+	Reason        string `json:"reason"`
+}
+
+// CancelAppointment flips a patient's own appointment into the
+// terminal `cancelled` state. Distinct from DeleteAppointment —
+// cancellation preserves the history row for auditing + emailing
+// the doctor, while DELETE is a hard removal.
+func (s *service) CancelAppointment(ctx context.Context, input CancelAppointmentInput) error {
+	reason := strings.TrimSpace(input.Reason)
+	if reason == "" {
+		return domain.ErrApptCancellationReason
+	}
+
+	appt, err := s.getAppointment(ctx, getAppointmentInput{UserID: auth.GetCurrentUser(ctx).ID, AppointmentID: input.AppointmentID})
+	if err != nil {
+		return err
+	}
+	if isTerminal(appt.Status) {
+		return domain.ErrApptAlreadyTerminal
+	}
+
+	return s.appointments.Cancel(ctx, domain.CancelAppointmentInput{
+		AppointmentID: input.AppointmentID,
+		Reason:        reason,
+		CancelledBy:   auth.GetCurrentUser(ctx).ID,
 	})
 }
 
@@ -238,6 +355,9 @@ func (s *service) DeleteAppointment(ctx context.Context, input DeleteAppointment
 	}
 	if !appt.IsOnSchedule {
 		return domain.ErrApptInactive
+	}
+	if isTerminal(appt.Status) {
+		return domain.ErrApptAlreadyTerminal
 	}
 
 	return s.appointments.Delete(ctx, domain.DeleteAppointmentInput{AppointmentID: input.AppointmentID})
@@ -268,17 +388,30 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 	if !appt.IsOnline {
 		return nil, domain.ErrApptNotOnline
 	}
-
 	if !appt.IsEnabled {
 		return nil, domain.ErrApptParentsInactive
 	}
 	if !appt.IsOnSchedule {
 		return nil, domain.ErrApptInactive
 	}
+	if isTerminal(appt.Status) {
+		return nil, domain.ErrApptAlreadyTerminal
+	}
 
 	docDept, err := s.doctorDepartments.GetOne(ctx, domain.GetDoctorDepartmentInput{DoctorDepartmentID: appt.DoctorDepartmentID})
 	if err != nil {
 		return nil, err
+	}
+
+	// A.3 wall-clock guard: the token is usable only for
+	// [start-10m, start+duration+10m]. Prevents a doctor or patient
+	// from minting a valid token days in advance or well after the
+	// visit ends.
+	apptStart := combineDateAndTime(appt.Date, appt.Time)
+	apptEnd := apptStart.Add(time.Duration(docDept.ApptDurationInMinutes) * time.Minute)
+	now := time.Now()
+	if now.Before(apptStart.Add(-vcGracePeriod)) || now.After(apptEnd.Add(vcGracePeriod)) {
+		return nil, domain.ErrApptVCOutsideWindow
 	}
 
 	user := auth.GetCurrentUser(ctx)
@@ -293,4 +426,16 @@ func (s *service) GetVCToken(ctx context.Context, input GetVCTokenInput) (*GetVC
 	})
 
 	return &GetVCTokenResponse{Token: token, URL: s.LKClient.URL}, nil
+}
+
+// combineDateAndTime stitches the separately-stored `date` + `time`
+// columns back into a single wall-clock timestamp in the server's
+// local timezone. The DB keeps both columns naive (no TZ) — we
+// interpret them as appointment-local.
+func combineDateAndTime(date, t time.Time) time.Time {
+	return time.Date(
+		date.Year(), date.Month(), date.Day(),
+		t.Hour(), t.Minute(), t.Second(), 0,
+		time.Local,
+	)
 }

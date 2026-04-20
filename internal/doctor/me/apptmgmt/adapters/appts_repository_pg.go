@@ -84,6 +84,28 @@ func setAppointmentStatus(input domain.SetAppointmentStatusInput) squirrel.Updat
 		Where(squirrel.Eq{"id": input.AppointmentID})
 }
 
+// SetStatus writes a lifecycle transition. Cancellation carries a
+// reason + the actor; other transitions leave those columns alone so
+// a later audit can reconstruct *why* a row is cancelled.
+func (r *AppointmentsRepositoryPg) SetStatus(ctx context.Context, input domain.SetStatusInput) error {
+	return pgxhelper.Update(ctx, r.pg, setStatus(input))
+}
+
+func setStatus(input domain.SetStatusInput) squirrel.UpdateBuilder {
+	setMap := squirrel.Eq{
+		"status":     input.Status,
+		"updated_at": time.Now(),
+	}
+	if input.Status == domain.StatusCancelled {
+		setMap["cancellation_reason"] = input.CancellationReason
+		setMap["cancelled_by"] = input.CancelledBy
+	}
+	return pgxhelper.Builder.
+		Update("appointments").
+		SetMap(setMap).
+		Where(squirrel.Eq{"id": input.AppointmentID})
+}
+
 func selectAppointmentQuery() squirrel.SelectBuilder {
 	return pgxhelper.Builder.Select(
 		"a.id",
@@ -97,8 +119,13 @@ func selectAppointmentQuery() squirrel.SelectBuilder {
 		"a.is_online",
 		"a.is_enabled",
 		"a.is_on_schedule",
+		"a.status",
+		"a.cancellation_reason",
+		"a.cancelled_by",
 		"a.created_at",
 		"a.updated_at",
+		"dd.appt_duration_in_minutes",
 	).From("appointments a").
-		Join("users u ON u.id = a.user_id")
+		Join("users u ON u.id = a.user_id").
+		Join("doctors_departments dd ON dd.id = a.doctor_dept_id")
 }

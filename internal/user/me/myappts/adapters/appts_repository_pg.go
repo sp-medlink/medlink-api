@@ -100,6 +100,26 @@ func updateAppointment(input domain.UpdateAppointmentInput) squirrel.UpdateBuild
 		Where(squirrel.Eq{"id": input.AppointmentID})
 }
 
+// Cancel flips an appointment into the `cancelled` terminal state and
+// records who did it and why. Split from Update because cancellation
+// is a state transition, not a data edit — keeps the "valid status
+// preconditions" check contained to one place in the service.
+func (r *AppointmentsRepositoryPg) Cancel(ctx context.Context, input domain.CancelAppointmentInput) error {
+	return pgxhelper.Update(ctx, r.pg, cancelAppointment(input))
+}
+
+func cancelAppointment(input domain.CancelAppointmentInput) squirrel.UpdateBuilder {
+	return pgxhelper.Builder.
+		Update("appointments").
+		SetMap(squirrel.Eq{
+			"status":              domain.StatusCancelled,
+			"cancellation_reason": input.Reason,
+			"cancelled_by":        input.CancelledBy,
+			"updated_at":          time.Now(),
+		}).
+		Where(squirrel.Eq{"id": input.AppointmentID})
+}
+
 func (r *AppointmentsRepositoryPg) Delete(ctx context.Context, input domain.DeleteAppointmentInput) error {
 	err := pgxhelper.Delete(ctx, r.pg, deleteAppointment(input))
 	if err != nil {
@@ -132,8 +152,12 @@ func selectAppointmentQuery() squirrel.SelectBuilder {
 		"a.is_online",
 		"a.is_enabled",
 		"a.is_on_schedule",
+		"a.status",
+		"a.cancellation_reason",
+		"a.cancelled_by",
 		"a.created_at",
 		"a.updated_at",
+		"dd.appt_duration_in_minutes",
 	).From("appointments a").
 		Join("doctors_departments dd ON dd.id = a.doctor_dept_id").
 		Join("doctors doc ON doc.id = dd.doctor_id").

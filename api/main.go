@@ -15,6 +15,7 @@ import (
 	"github.com/justinas/alice"
 	"github.com/rs/cors"
 	"github.com/sp-medlink/medlink-api/internal/admin/admins"
+	adminaudit "github.com/sp-medlink/medlink-api/internal/admin/audit"
 	"github.com/sp-medlink/medlink-api/internal/admin/departments/orgdepts"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgappts"
 	"github.com/sp-medlink/medlink-api/internal/admin/doctors/orgdocs"
@@ -30,10 +31,13 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/doctor/authdoc"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/apptmgmt"
 	docChats "github.com/sp-medlink/medlink-api/internal/doctor/me/chats"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/encounters"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydepts"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mydocprofile"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/myverification"
 	"github.com/sp-medlink/medlink-api/internal/doctor/me/mysched"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/patienthealth"
+	"github.com/sp-medlink/medlink-api/internal/doctor/me/prescriptions"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/departments/myorgdepts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgappts"
 	"github.com/sp-medlink/medlink-api/internal/orgadmin/doctors/myorgdocs"
@@ -48,8 +52,12 @@ import (
 	"github.com/sp-medlink/medlink-api/internal/user/login"
 	"github.com/sp-medlink/medlink-api/internal/user/me/chatmsg"
 	userChats "github.com/sp-medlink/medlink-api/internal/user/me/chats"
+	"github.com/sp-medlink/medlink-api/internal/notifications"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myappts"
+	"github.com/sp-medlink/medlink-api/internal/user/me/myhealth"
+	"github.com/sp-medlink/medlink-api/internal/user/me/mynotifications"
 	"github.com/sp-medlink/medlink-api/internal/user/me/myprofile"
+	"github.com/sp-medlink/medlink-api/internal/user/me/myrecords"
 	"github.com/sp-medlink/medlink-api/internal/user/organizations"
 	"github.com/sp-medlink/medlink-api/pkg/kithelper"
 	"github.com/sp-medlink/medlink-api/pkg/middleware/dynamic"
@@ -217,6 +225,16 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	adminaudit.RegisterHTTPHandlers(
+		router.PathPrefix("/user/admin/audit").Subrouter(),
+		adminaudit.MakeEndpoints(adminaudit.NewService(
+			adminaudit.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"admin": struct{}{},
+		})),
+		kithelper.ServerOptions(serverOpts),
+	)
+
 	// ---------------ORG-ADMIN-SIDE---------------
 
 	myorgmgmt.RegisterHTTPHandlers(
@@ -357,11 +375,44 @@ func main() {
 		kithelper.ServerOptions(serverOpts),
 	)
 
+	notifier := notifications.NewPgEmitter(deps.postgres)
+
 	apptmgmt.RegisterHTTPHandlers(
 		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/appointments").Subrouter(),
 		apptmgmt.MakeEndpoints(apptmgmt.NewService(
 			apptmgmt.WithPostgres(deps.postgres),
 			apptmgmt.WithLivekit(deps.livekit),
+			apptmgmt.WithNotifier(notifier),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	encounters.RegisterHTTPHandlers(
+		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/encounter").Subrouter(),
+		encounters.MakeEndpoints(encounters.NewService(
+			encounters.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	patienthealth.RegisterHTTPHandlers(
+		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/patient-health").Subrouter(),
+		patienthealth.MakeEndpoints(patienthealth.NewService(
+			patienthealth.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
+			"doctor": struct{}{},
+		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	prescriptions.RegisterHTTPHandlers(
+		router.PathPrefix("/user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/prescriptions").Subrouter(),
+		prescriptions.MakeEndpoints(prescriptions.NewService(
+			prescriptions.WithPostgres(deps.postgres),
 		), dynamic.RequireUserMiddleware(), dynamic.RBACMiddleware(map[string]interface{}{
 			"doctor": struct{}{},
 		}), dynamic.AuthDoctorMiddleware(docAuthSvc, false)),
@@ -436,6 +487,40 @@ func main() {
 		), dynamic.RequireUserMiddleware(), dynamic.AuthDoctorMiddleware(docAuthSvc, true)),
 		kithelper.ServerOptions(serverOpts),
 	)
+
+	myhealth.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/health").Subrouter(),
+		myhealth.MakeEndpoints(myhealth.NewService(
+			myhealth.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	mynotifications.RegisterHTTPHandlers(
+		router.PathPrefix("/user/me/notifications").Subrouter(),
+		mynotifications.MakeEndpoints(mynotifications.NewService(
+			mynotifications.WithPostgres(deps.postgres),
+		), dynamic.RequireUserMiddleware()),
+		kithelper.ServerOptions(serverOpts),
+	)
+
+	// myrecords: encounter + prescriptions are read-only for the
+	// patient, mounted under /user/me/appointments/{appt_id}/…
+	// (per-appt reads) and /user/me/prescriptions (flat history).
+	{
+		svc := myrecords.NewService(myrecords.WithPostgres(deps.postgres))
+		eps := myrecords.MakeEndpoints(svc, dynamic.RequireUserMiddleware())
+		myrecords.RegisterAppointmentSubRoutes(
+			router.PathPrefix("/user/me/appointments/{appt_id}").Subrouter(),
+			eps,
+			kithelper.ServerOptions(serverOpts),
+		)
+		myrecords.RegisterPrescriptionsRoutes(
+			router.PathPrefix("/user/me/prescriptions").Subrouter(),
+			eps,
+			kithelper.ServerOptions(serverOpts),
+		)
+	}
 
 	userChats.RegisterHTTPHandlers(
 		router.PathPrefix("/user/me/chats").Subrouter(),

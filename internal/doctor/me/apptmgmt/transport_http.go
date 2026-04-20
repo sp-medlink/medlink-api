@@ -46,17 +46,34 @@ func getManyAppointmentsHandler(endpoint endpoint.Endpoint, options ...kithttp.S
 	)
 }
 
-// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/status DOCTOR.MyDepartments.Appointments setAppointmentStatus
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/status DOCTOR.MyDepartments.Appointments setAppointmentOnScheduleStatus
 //
-// # Set appointment status to - On Schedule/Cancelled
+// # Toggle the on-schedule flag (doctor accepts/declines an off-schedule request)
 //
 // Responses:
 //
 //	200:
-func setAppointmentStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+func setAppointmentOnScheduleStatusHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
 	return kithttp.NewServer(
 		endpoint,
-		decodeSetAppointmentStatus,
+		decodeSetAppointmentOnScheduleStatus,
+		kithelper.EmptyResponse,
+		options...,
+	)
+}
+
+// swagger:route PATCH /user/doctor/departments/{doc_dept_id}/appointments/{appt_id}/lifecycle DOCTOR.MyDepartments.Appointments setAppointmentLifecycle
+//
+// # Move the appointment through the lifecycle — confirm / start / complete / cancel / no-show.
+// Body: { status, cancellation_reason }. Transition legality is enforced server-side.
+//
+// Responses:
+//
+//	200:
+func setAppointmentLifecycleHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOption) http.Handler {
+	return kithttp.NewServer(
+		endpoint,
+		decodeSetAppointmentLifecycle,
 		kithelper.EmptyResponse,
 		options...,
 	)
@@ -81,7 +98,8 @@ func getVCTokenHandler(endpoint endpoint.Endpoint, options ...kithttp.ServerOpti
 func RegisterHTTPHandlers(router *mux.Router, endpoints endpoints, options ...kithttp.ServerOption) {
 	router.Methods(http.MethodGet).Path("/{appt_id}").Handler(getAppointmentHandler(endpoints.getAppointment, options...))
 	router.Methods(http.MethodGet).Path("").Handler(getManyAppointmentsHandler(endpoints.getManyAppointments, options...))
-	router.Methods(http.MethodPatch).Path("/{appt_id}/status").Handler(setAppointmentStatusHandler(endpoints.setAppointmentOnScheduleStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{appt_id}/status").Handler(setAppointmentOnScheduleStatusHandler(endpoints.setAppointmentOnScheduleStatus, options...))
+	router.Methods(http.MethodPatch).Path("/{appt_id}/lifecycle").Handler(setAppointmentLifecycleHandler(endpoints.setAppointmentStatus, options...))
 	router.Methods(http.MethodGet).Path("/{appt_id}/vc").Handler(getVCTokenHandler(endpoints.getVCToken, options...))
 }
 
@@ -147,7 +165,7 @@ func decodeGetManyAppointments(_ context.Context, r *http.Request) (interface{},
 	}, nil
 }
 
-func decodeSetAppointmentStatus(_ context.Context, r *http.Request) (interface{}, error) {
+func decodeSetAppointmentOnScheduleStatus(_ context.Context, r *http.Request) (interface{}, error) {
 	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
 	if !ok {
 		return nil, ErrInvalidDocDeptId
@@ -169,6 +187,36 @@ func decodeSetAppointmentStatus(_ context.Context, r *http.Request) (interface{}
 	}
 
 	var input SetAppointmentOnScheduleStatusInput
+
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
+	}
+	defer r.Body.Close()
+
+	input.DoctorDepartmentID = docDeptId
+	input.AppointmentID = apptId
+
+	return input, nil
+}
+
+func decodeSetAppointmentLifecycle(_ context.Context, r *http.Request) (interface{}, error) {
+	docDeptId, ok := mux.Vars(r)["doc_dept_id"]
+	if !ok {
+		return nil, ErrInvalidDocDeptId
+	}
+	if _, err := uuid.Parse(docDeptId); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	apptId, ok := mux.Vars(r)["appt_id"]
+	if !ok {
+		return nil, ErrInvalidApptId
+	}
+	if _, err := uuid.Parse(apptId); err != nil {
+		return nil, herodot.ErrBadRequest.WithReason(err.Error())
+	}
+
+	var input SetAppointmentStatusInput
 
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		return nil, herodot.ErrBadRequest.WithReason("Invalid request body")
